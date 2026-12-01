@@ -42,7 +42,13 @@ select:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
   background:rgba(18,16,14,.86);border:1px solid rgba(255,255,255,.14);border-radius:10px;font-size:15px;color:var(--ink)}
 .corner:hover{background:rgba(52,45,39,.95)}
 .corner svg{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#menuBtn{left:12px}#viewBtn{right:12px}
+#menuBtn{left:12px}
+/* top-right group: Replay and Overview (or, during a replay, Again / Slow-mo / Done) */
+#rightBtns{position:absolute;top:12px;right:12px;z-index:3;display:flex;gap:8px}
+#rightBtns .corner{position:static}
+#rightBtns .corner[hidden]{display:none}
+#replaySlow[aria-pressed=true]{border-color:var(--brass);color:var(--brass)}
+#overReplay{margin-right:8px}
 #viewBtn:disabled{display:none}
 #viewBtn[aria-pressed=true]{border-color:var(--brass);color:var(--brass)}
 #menuBtn.on::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:#6fae7c;box-shadow:0 0 0 2px var(--bg)}
@@ -210,14 +216,20 @@ body.notips #hint.tip{display:none}
 @media(max-width:760px){.corner span{display:none}.corner{padding:0;width:44px;justify-content:center}#banner{max-width:calc(100% - 124px);padding:6px 10px}#players{display:none}}
 @media(max-width:600px){#turnText{font-size:16px}#hint{font-size:12px;line-height:1.3}#score{font-size:15px;gap:7px}#score b{font-size:20px}#score .bo{font-size:11px}
   footer{gap:4px 12px;padding:6px 10px}.power{flex:1 1 150px;gap:7px}.power>b:first-child{display:none}.meter{flex:1;width:auto}#report{flex-basis:100%;font-size:13px;order:3}#lastShot{display:none}}
-@media(max-height:500px){footer{padding-top:5px;padding-bottom:5px}#players{display:none}.corner{top:8px}#menuBtn{left:8px}#viewBtn{right:8px}#banner{top:8px;padding:4px 10px}#hint{font-size:12px;line-height:1.25}#score{padding-bottom:2px;margin-bottom:2px}}
+@media(max-height:500px){footer{padding-top:5px;padding-bottom:5px}#players{display:none}.corner{top:8px}#menuBtn{left:8px}#rightBtns{top:8px;right:8px}#banner{top:8px;padding:4px 10px}#hint{font-size:12px;line-height:1.25}#score{padding-bottom:2px;margin-bottom:2px}}
 
 </style>
 </head>
 <body>
 <div id="stage">
   <button id="menuBtn" class="corner" aria-expanded="false" aria-controls="menu" title="Menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
-  <button id="viewBtn" class="corner" aria-pressed="false" title="Look down on the whole table without shooting (T)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Overview</span></button>
+  <div id="rightBtns">
+    <button id="replayBtn" class="corner" hidden title="Watch the last shot again from above (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M10 9l5 3-5 3z"/></svg><span>Replay</span></button>
+    <button id="replayAgain" class="corner" hidden title="Watch it again from the start (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Again</span></button>
+    <button id="replaySlow" class="corner" hidden aria-pressed="false" title="Slow motion on/off (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M10 2h4"/></svg><span>Slow-mo</span></button>
+    <button id="replayDone" class="corner" hidden title="Back to the game (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Done</span></button>
+    <button id="viewBtn" class="corner" aria-pressed="false" title="Look down on the whole table without shooting (T)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Overview</span></button>
+  </div>
   <div id="menuScrim"></div>
   <aside id="menu" role="dialog" aria-label="Menu">
     <div class="mh"><h1>Pool</h1><button id="menuClose" aria-label="Close menu" title="Close (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -291,7 +303,7 @@ body.notips #hint.tip{display:none}
     </section>
     <section><h3>Readout</h3><pre id="admRead"></pre></section>
   </div>
-  <div id="over" hidden><div class="card"><h2 id="overTitle">Player 1 wins</h2><p id="overWhy"></p><p id="overScore" class="score"></p><div id="overHist" class="hist"></div><button id="nextBtn">Next frame</button></div></div>
+  <div id="over" hidden><div class="card"><h2 id="overTitle">Player 1 wins</h2><p id="overWhy"></p><p id="overScore" class="score"></p><div id="overHist" class="hist"></div><button id="overReplay" hidden>Watch the last shot</button><button id="nextBtn">Next frame</button></div></div>
   <div id="matchCard" hidden><div class="card" role="dialog" aria-labelledby="matchTitle">
     <h2 id="matchTitle">Match</h2>
     <label for="mName0">Player 1</label><input id="mName0" maxlength="16" autocomplete="off" placeholder="Player 1">
@@ -768,6 +780,7 @@ function updateUI() {
     if (game.freeShot) t += ' · <em>free shot + 1 visit</em>';
     else if (game.extraVisit) t += ' · <em>+1 visit to come</em>';
   }
+  if (typeof replay !== 'undefined' && replay && replay.on) t = 'Replay · last shot' + (replay.slow ? ' · <em>slow-mo</em>' : '');
   document.getElementById('turnText').innerHTML = t;
   const h = document.getElementById('hint');
   const v = typeof view === 'undefined' ? 'top' : view;
@@ -797,6 +810,7 @@ function updateUI() {
       ? 'Drag the white back into baulk if you want · press anywhere else to get down on the shot'
       : 'Drag the white to place it' + (game.ballInHand === 'baulk' ? ' behind the baulk line' : '') + ' · press anywhere else to get down on the shot';
   else h.hidden = true;
+  if (typeof replay !== 'undefined' && replay) replayUI(h);
   // How-to hints can be switched off in the menu; "waiting for…" / "watching…" lines always show
   h.classList.toggle('tip', !(!net.on && cpuAt(game.turn)) && !(net.on && !myTurn()));
 }
@@ -1130,6 +1144,7 @@ function makeBall(n, x, z) {
 }
 
 function rack() {
+  stopReplay(); replayRec = null;   // a new rack: the last shot's replay no longer fits the table
   for (const b of balls) scene.remove(b.mesh);
   falling = [];
   balls = [];
@@ -1400,8 +1415,11 @@ function strike(p) {
   adminSnapshot();   // admin panel: lets you undo this shot (yours, or your friend's when you're watching it)
   startFollow(p);    // the cue carries on through the white after it hits (just for looks)
   const mis = isMiscue(p);
+  recStart();   // last shot replay: start recording this shot
+  recSounds = true;
   if (mis) sfxMiscue(p.power, cue.x, cue.z);
   else sfxStrike(p.power * (p.ps > 0 ? Math.min(2, p.ps) : 1), cue.x, cue.z, p.brk !== undefined ? p.brk : game.isBreak);
+  recSounds = false;
   chalkPuff(p, mis);
   showLastShot(p, mis);
   shotFx = makeFx(p); game.fx = []; game.walls = [];
@@ -2153,7 +2171,7 @@ handGhost.renderOrder = 2; scene.add(handGhost);
 let handFade = 0;
 const handAxis = new THREE.Vector3(), handQ = new THREE.Quaternion();
 function updateHand(dt) {
-  const on = !!game.ballInHand && state === 'aim' && !game.over && !cue.potted && view === 'top' && !looking && !pendingView;
+  const on = !!game.ballInHand && state === 'aim' && !game.over && !cue.potted && view === 'top' && !looking && !pendingView && !(replay && replay.on);
   handFade += Math.sign((on ? 1 : 0) - handFade) * Math.min(Math.abs((on ? 1 : 0) - handFade), dt * 5);
   if (game.ballInHand && state === 'aim' && !cue.potted) {
     // glide the white's mesh to its spot (quick, so it never feels laggy), rolling it as it moves
@@ -2504,6 +2522,7 @@ function placeSound(x, z) {
 // x/z = where on the table (leave out for things off the table, like the ball return).
 // key = what made it (a pair of balls, a ball and a cushion…), so the same contact can't machine-gun.
 function play(name, hard, vol, x, z, key) {
+  if (recSounds && replayRec && replayRec.live) replayRec.sounds.push([replayRec.clock, name, hard, vol, x, z, key]);   // for the replay
   if (!audioReady() || vol < 0.004) return;
   const ctx = sound.ctx, t = Math.max(ctx.currentTime, sound.at);
   if (key !== undefined) {
@@ -2982,7 +3001,8 @@ function frame(now) {
     for (let i = 0; physTime >= PHYS_H && i < 40; i++) {
       physTime -= PHYS_H;
       sound.at = audioT + i * PHYS_H / admin.timeScale;   // each hit sounds at its own moment, not all at once per frame
-      step(PHYS_H);
+      if (replayRec && replayRec.live) replayRec.clock += PHYS_H;
+      recSounds = true; step(PHYS_H); recSounds = false;
       if (!anyMoving()) { stopped = true; break; }
     }
     sound.at = 0;
@@ -2994,11 +3014,13 @@ function frame(now) {
   }
   netTick(now);
   updateFalling(dt);
+  recTick(dt);
   updateRack(dt);
   updateAimVisuals();
   updateCamera(dt);
   updateHand(dt);
   updateFxVisuals(dt);
+  replayTick(dt);   // during a replay the balls show the recording, not the table
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
@@ -3082,6 +3104,7 @@ function netHostReset() {
 
 // ---- Applying what arrives ----
 function applyBalls(list) {
+  stopReplay();   // the table is being changed: put the real balls back first
   for (const [n, x, z, p] of list) {
     const b = balls.find(q => q.n === n);
     if (!b) continue;
@@ -4455,6 +4478,179 @@ function cpuTick(now) {
   }
 }
 requestAnimationFrame(cpuTick);
+
+// ================================================================
+// LAST SHOT REPLAY
+// ================================================================
+// Every shot is recorded as it plays: each frame, where every ball is, which way it's turned, and how far
+// it has dropped into a pocket, plus every hit sound at its own moment. Replay plays that recording back
+// from the overhead view (the same camera move as Overview, no chasing or turning while it plays),
+// at normal speed or in slow motion. It only changes what's drawn: the real balls are put back exactly
+// as they were when it ends. It's just on your own screen, so online your friend never waits for it.
+// The clock is physics time, so admin slow motion or a slow computer doesn't change how it plays back.
+var replayRec = null;   // { balls, frames: [{ t, s }], sounds: [[t, name, hard, vol, x, z, key]], clock, live }
+var recSounds = false;  // true while the shot's own sounds are being made (so the ball-return gully isn't recorded)
+var replay = { on: false, ready: false, t: 0, i: 0, si: 0, hold: 0, slow: false, saved: null, prevView: 'top', wasOver: false };
+const REPLAY_PER = 10;          // numbers kept per ball each frame: position (3), turn (4), size, darkness, shown
+const REPLAY_MAX = 60 * 45;     // frames kept at most (about 45 seconds of action)
+const REPLAY_SLOW = 0.3;        // slow motion speed
+const REPLAY_HOLD = 1.2;        // seconds it rests on the last frame before going back to the game
+
+function recFrame() {
+  const r = replayRec, s = new Float32Array(balls.length * REPLAY_PER);
+  balls.forEach((b, k) => {
+    const m = b.mesh, o = k * REPLAY_PER;
+    s[o] = m.position.x; s[o + 1] = m.position.y; s[o + 2] = m.position.z;
+    s[o + 3] = m.quaternion.x; s[o + 4] = m.quaternion.y; s[o + 5] = m.quaternion.z; s[o + 6] = m.quaternion.w;
+    s[o + 7] = m.scale.x; s[o + 8] = m.material.color.r; s[o + 9] = m.visible ? 1 : 0;
+  });
+  const last = r.frames[r.frames.length - 1];
+  if (last && r.clock <= last.t + 1e-6) last.s = s;   // the clock hasn't moved (e.g. waiting on a friend's result)
+  else r.frames.push({ t: r.clock, s });
+}
+function recStart() {
+  replayRec = { balls, frames: [], sounds: [], clock: 0, live: true };
+  recFrame();
+  updateUI();   // hides the Replay button until this one's ready
+}
+// Called every frame: keeps recording until the balls have stopped and any pot has finished dropping
+function recTick(dt) {
+  const r = replayRec;
+  if (!r || !r.live) return;
+  if (r.balls !== balls) { replayRec = null; return; }
+  if (state !== 'moving') r.clock += dt;   // after the balls stop: the last pots finish dropping in real time
+  recFrame();
+  if ((state !== 'moving' && !falling.length) || r.frames.length > REPLAY_MAX) { r.live = false; updateUI(); }
+}
+
+function canReplay() {
+  const r = replayRec;
+  return !!r && !r.live && r.balls === balls && r.frames.length > 1 && !replay.on && state === 'aim' &&
+    !pendingView && glideT >= 1 && !stroke.on && !placing && !gesture && wallPick.i < 0 && !admin.open &&
+    (myTurn() || game.over);
+}
+function startReplay() {
+  if (!canReplay()) return;
+  replay.saved = balls.map(b => ({ p: b.mesh.position.clone(), q: b.mesh.quaternion.clone(), sc: b.mesh.scale.x,
+                                     c: b.mesh.material.color.r, v: b.mesh.visible }));
+  replay.on = true; replay.t = 0; replay.i = 0; replay.si = 0; replay.hold = 0;
+  replay.prevView = view; replay.wasOver = game.over;
+  document.getElementById('over').hidden = true;
+  power = 0; updatePower();
+  view = 'top';            // rises to the overhead view, the same move as Overview
+  showReplayFrame();
+  updateUI();
+}
+function restartReplay() {
+  if (!replay.on) return;
+  replay.t = 0; replay.i = 0; replay.si = 0; replay.hold = 0;
+}
+function stopReplay() {
+  if (!replay || !replay.on) return;
+  replay.on = false;
+  balls.forEach((b, k) => {
+    const v = replay.saved[k]; if (!v) return;
+    const m = b.mesh;
+    m.position.copy(v.p); m.quaternion.copy(v.q); m.scale.setScalar(v.sc); m.material.color.setScalar(v.c); m.visible = v.v;
+  });
+  replay.saved = null;
+  if (state === 'aim') view = replay.prevView;
+  if (replay.wasOver && game.over) document.getElementById('over').hidden = false;
+  updateUI();
+}
+
+// Put the balls where the recording had them at replay.t, blending between the two nearest frames
+const rpQa = new THREE.Quaternion(), rpQb = new THREE.Quaternion();
+function showReplayFrame() {
+  const fr = replayRec.frames;
+  while (replay.i < fr.length - 2 && fr[replay.i + 1].t <= replay.t) replay.i++;
+  const A = fr[replay.i], B = fr[Math.min(fr.length - 1, replay.i + 1)];
+  const k = B.t > A.t ? Math.max(0, Math.min(1, (replay.t - A.t) / (B.t - A.t))) : 0;
+  const a = A.s, b = B.s;
+  balls.forEach((ball, n) => {
+    const o = n * REPLAY_PER, m = ball.mesh, mix = j => a[o + j] + (b[o + j] - a[o + j]) * k;
+    m.position.set(mix(0), mix(1), mix(2));
+    rpQa.set(a[o + 3], a[o + 4], a[o + 5], a[o + 6]); rpQb.set(b[o + 3], b[o + 4], b[o + 5], b[o + 6]);
+    m.quaternion.copy(rpQa.slerp(rpQb, k));
+    m.scale.setScalar(mix(7)); m.material.color.setScalar(mix(8));
+    m.visible = (k < 0.5 ? a : b)[o + 9] > 0.5;
+  });
+}
+function replayTick(dt) {
+  if (!replay.on) {
+    // show or hide the Replay button as soon as watching becomes possible (or stops being)
+    const ok = canReplay();
+    if (ok !== replay.ready) { replay.ready = ok; updateUI(); }
+    return;
+  }
+  if (replayRec.balls !== balls || state !== 'aim') { stopReplay(); return; }
+  cueGroup.visible = false;   // no cue over the table while it plays
+  // wait until the camera is up top before the balls start moving
+  if (camBlend > 0) { showReplayFrame(); return; }
+  const fr = replayRec.frames, end = fr[fr.length - 1].t;
+  if (replay.t >= end) {
+    showReplayFrame();
+    replay.hold += dt;
+    if (replay.hold > REPLAY_HOLD) stopReplay();
+    return;
+  }
+  const speed = replay.slow ? REPLAY_SLOW : 1, t0 = replay.t;
+  replay.t = Math.min(end, replay.t + dt * speed);
+  // the hits, each at its own moment (spread out in slow motion, same sound)
+  const snd = replayRec.sounds;
+  if (sound.ctx) {
+    const now = sound.ctx.currentTime + 0.025;
+    while (replay.si < snd.length && snd[replay.si][0] <= replay.t) {
+      const [t, ...args] = snd[replay.si++];
+      if (t < t0 - 0.05) continue;   // long past (only after a hiccup)
+      sound.at = now + Math.max(0, t - t0) / speed;
+      play(...args);
+    }
+    sound.at = 0;
+  } else while (replay.si < snd.length && snd[replay.si][0] <= replay.t) replay.si++;
+  showReplayFrame();
+}
+function setReplaySlow(on) {
+  replay.slow = on;
+  updateUI();
+}
+
+// The buttons: Replay (top right, beside Overview) when there's a shot to watch; while it plays,
+// Again / Slow-mo / Done take its place. The frame-over card has its own "Watch the last shot".
+function replayUI(h) {
+  const on = replay.on, ok = !on && canReplay();
+  document.getElementById('replayBtn').hidden = !ok || game.over;
+  for (const id of ['replayAgain', 'replaySlow', 'replayDone']) document.getElementById(id).hidden = !on;
+  document.getElementById('replaySlow').setAttribute('aria-pressed', replay.slow);
+  document.getElementById('overReplay').hidden = !ok || !game.over;
+  if (on) {
+    document.getElementById('viewBtn').hidden = true;
+    h.hidden = false;
+    h.textContent = 'R plays it again · S slow motion · Esc back to the game';
+  } else document.getElementById('viewBtn').hidden = false;
+}
+document.getElementById('replayBtn').addEventListener('click', () => { audioInit(); startReplay(); });
+document.getElementById('overReplay').addEventListener('click', () => { audioInit(); startReplay(); });
+document.getElementById('replayAgain').addEventListener('click', restartReplay);
+document.getElementById('replaySlow').addEventListener('click', () => setReplaySlow(!replay.slow));
+document.getElementById('replayDone').addEventListener('click', stopReplay);
+// While it plays, the table ignores presses (nothing can aim, shoot or move the white)
+for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'wheel'])
+  addEventListener(ev, e => { if (replay.on && e.target === el) e.stopImmediatePropagation(); }, { capture: true, passive: false });
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input, select, textarea, #netCard, #admin, #menu, #matchCard')) return;
+  const k = e.key.toLowerCase();
+  if (!replay.on) {
+    if (k === 'r' && !e.repeat && !e.ctrlKey && !e.metaKey && canReplay()) { e.preventDefault(); e.stopImmediatePropagation(); audioInit(); startReplay(); }
+    return;
+  }
+  if (k === 'm') return;   // the menu still opens
+  e.stopImmediatePropagation(); e.preventDefault();
+  if (e.repeat) return;
+  if (k === 'r') restartReplay();
+  else if (k === 's') setReplaySlow(!replay.slow);
+  else if (k === 'escape' || k === ' ' || k === 'enter') stopReplay();
+}, true);
 
 useTable(startKey);
 requestAnimationFrame(frame);
