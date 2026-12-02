@@ -2349,7 +2349,7 @@ addEventListener('keydown', e => {
 //   - Timing: hits are timed to the physics step they happen in, not the screen frame, so a break
 //     rattles through the pack instead of landing in lumps.
 //   - Place: panned left/right by where they are relative to the camera, quieter further away.
-//   - Room: a little synthetic room echo, so it sounds like a table in a room rather than in your ear.
+//   - Room: just a whisper of room echo, so hits stay dry and up close.
 //   - No spam: the same pair of balls (or ball and cushion) can't re-sound within 60 ms unless it's
 //     much harder, and only so many quiet hits can sound at once. Resting balls nudging make no noise.
 // Your friend's shot, played back on your table online, runs the same physics, so you hear it too.
@@ -2375,7 +2375,7 @@ function audioInit() {
     lim.threshold.value = -9; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = 0.002; lim.release.value = 0.12;
     sound.master.connect(lim).connect(ctx.destination);
     const room = ctx.createConvolver(), wet = ctx.createGain();
-    room.buffer = roomEcho(ctx); wet.gain.value = 0.1;
+    room.buffer = roomEcho(ctx); wet.gain.value = 0.04;   // mostly dry: up close, like a game
     sound.master.connect(room).connect(wet).connect(lim);
     buildBank();
   } catch (e) { sound.ctx = null; }
@@ -2451,24 +2451,44 @@ function roomEcho(ctx) {
 }
 const rnd = (a, b) => a + Math.random() * (b - a);
 
+// A punchy low thump: a sine whose pitch drops from f0 to f1 as it dies away over `dec` seconds
+// (the same trick that makes a kick drum hit hard). Gives a hit weight without making it boomy.
+function thump(d, sr, f0, f1, dec, amp, at = 0) {
+  const i0 = Math.floor(at * sr), end = Math.min(d.length, i0 + Math.ceil(dec * 7 * sr));
+  let ph = 0;
+  for (let i = i0; i < end; i++) {
+    const t = (i - i0) / sr;
+    ph += 2 * Math.PI * (f1 + (f0 - f1) * Math.exp(-t / (dec * 0.5))) / sr;
+    d[i] += amp * Math.sin(ph) * Math.exp(-t / dec) * (1 - Math.exp(-t / 0.0004));
+  }
+}
+
 // Every sound, as takes[hardness level][take]
+// The style aims at the clean, close-up sound of mobile pool games: dry (barely any room), bright
+// and crisp on top with a short solid body underneath, and every hit clearly louder and brighter
+// the harder it is. Nothing here is copied from any game: it's all built from the pieces above.
 function buildBank() {
   const bank = sound.bank, levels = (hs, takes, len, make) => hs.map(h => Array.from({ length: takes }, () => render(len, (d, sr) => make(d, sr, h))));
-  // Ball on ball: two solid resin balls touch for only about a quarter of a millisecond, and that one
-  // sharp push of air IS the clack. So it's built from a single short pulse (shorter = harder = brighter)
-  // with a dab of noise for texture, and almost no ringing tone: ringing is what made it sound glassy.
-  bank.clack = levels([0.1, 0.45, 0.8, 1], 4, 0.05, (d, sr, h) => {
-    pulse(d, sr, 0.00042 - 0.00016 * h + rnd(-0.00003, 0.00003), 1);
-    pulse(d, sr, 0.0011, 0.35, 0.0002);                                   // the weight behind it
-    hiss(d, sr, 'bp', 2400 + 1200 * h, 0.6, 0.0012, 0.45 + 0.25 * h);
-    ring(d, sr, [[rnd(1700, 2100), 0.0014, 0.3]]);                        // a very damped knock, not a ring
+  // Ball on ball: a sharp click (a very short pulse plus a fizz of bright noise) on top of a short
+  // "clock" from the balls themselves: a few inharmonic tones that die in a few milliseconds, so it
+  // snaps rather than rings. Harder hits: sharper click, more top end, a touch longer.
+  bank.clack = levels([0.08, 0.3, 0.55, 0.8, 1], 4, 0.06, (d, sr, h) => {
+    const f = rnd(2550, 2900) * (0.94 + 0.08 * h);
+    pulse(d, sr, 0.00034 - 0.00018 * h + rnd(-0.00002, 0.00002), 1);
+    hiss(d, sr, 'hp', 3500 + 2500 * h, 0.7, 0.0007 + 0.0005 * h, 0.35 + 0.45 * h);
+    ring(d, sr, [[f, 0.004 + 0.0035 * h, 0.55],
+                 [f * rnd(1.55, 1.62), 0.003 + 0.002 * h, 0.35 * (0.4 + h)],
+                 [f * rnd(2.35, 2.45), 0.0018 + 0.0012 * h, 0.25 * h],
+                 [rnd(1050, 1200), 0.0035, 0.3]]);                        // the solid "body" under the click
   });
-  // Cue tip on the white: the leather tip stays on the ball about a millisecond, so it's a softer, lower "tock"
-  bank.strike = levels([0.1, 0.4, 0.7, 1], 3, 0.06, (d, sr, h) => {
-    pulse(d, sr, 0.0013 - 0.0005 * h + rnd(-0.0001, 0.0001), 1);
-    pulse(d, sr, 0.00045, 0.25 + 0.35 * h, 0.0003);                       // the ball itself clicking off the tip
-    hiss(d, sr, 'lp', 1600 + 1400 * h, 0.7, 0.002, 0.4);
-    ring(d, sr, [[rnd(320, 380), 0.004, 0.25]]);                         // a short knock up the cue
+  // Cue tip on the white: a meaty "thock": a low punch, a woody knock up the cue, and the ball
+  // clicking off the tip. Harder = more punch and more click.
+  bank.strike = levels([0.1, 0.4, 0.7, 1], 3, 0.09, (d, sr, h) => {
+    thump(d, sr, 300 + 120 * h, 140, 0.011 + 0.005 * h, 0.5 + 0.25 * h);
+    pulse(d, sr, 0.0011 - 0.0004 * h + rnd(-0.0001, 0.0001), 0.8);
+    ring(d, sr, [[rnd(640, 720), 0.005, 0.4], [rnd(1500, 1700), 0.0025, 0.3 + 0.25 * h]]);
+    pulse(d, sr, 0.0003, 0.3 + 0.5 * h, 0.0004);                          // the ball clicking off the tip
+    hiss(d, sr, 'bp', 2500 + 1500 * h, 0.8, 0.0015, 0.15 + 0.3 * h, 0.0003);
   });
   // Miscue: the tip skids off the edge of the ball: a dull, scuffed click with a bit of scrape, no solid knock
   bank.miscue = levels([1], 3, 0.09, (d, sr) => {
@@ -2476,30 +2496,34 @@ function buildBank() {
     hiss(d, sr, 'bp', 1300, 0.5, 0.018, 0.5);
     pulse(d, sr, 0.0006, 0.25, 0.004);
   });
-  // The break: a full-blooded strike with a sharp crack on top
-  bank.break = levels([1], 3, 0.08, (d, sr) => {
-    pulse(d, sr, 0.0008 + rnd(-0.00005, 0.00005), 1);
-    pulse(d, sr, 0.00028, 0.8, 0.0002);
-    hiss(d, sr, 'hp', 2000, 0.6, 0.0025, 0.7);
-    ring(d, sr, [[rnd(320, 380), 0.005, 0.3]]);
+  // The break: everything the strike has, harder, with a big crack on top and a low boom under it
+  // (the pack scattering is the real clacks from the physics, so they follow on their own)
+  bank.break = levels([1], 3, 0.16, (d, sr) => {
+    thump(d, sr, 420, 130, 0.02, 0.75);
+    pulse(d, sr, 0.0007 + rnd(-0.00005, 0.00005), 0.9);
+    pulse(d, sr, 0.00022, 0.8, 0.0003);
+    hiss(d, sr, 'hp', 3000, 0.7, 0.0018, 0.8, 0.0003);
+    ring(d, sr, [[rnd(640, 720), 0.007, 0.4], [rnd(2550, 2800), 0.006, 0.35, 0, 0.0004], [rnd(4000, 4300), 0.003, 0.2, 0, 0.0004]]);
   });
-  // Ball into a cushion: a dull, padded rubber thump; harder hits also knock the wooden rail behind it
-  bank.cushion = levels([0.15, 0.55, 1], 3, 0.12, (d, sr, h) => {
-    pulse(d, sr, 0.0045 - 0.0015 * h, 1);
-    hiss(d, sr, 'lp', 380 + 300 * h, 0.6, 0.012, 0.45);
-    pulse(d, sr, 0.0009, 0.35 * h, 0.0015);                               // the rail
-    ring(d, sr, [[rnd(110, 140), 0.012, 0.3]]);
+  // Ball into a cushion: a soft, padded thud: low and round, with just a hint of the felt
+  bank.cushion = levels([0.15, 0.55, 1], 3, 0.1, (d, sr, h) => {
+    thump(d, sr, 210 + 60 * h, 120, 0.011 + 0.004 * h, 1);
+    pulse(d, sr, 0.0035 - 0.0012 * h, 0.5);
+    hiss(d, sr, 'lp', 500 + 500 * h, 0.6, 0.004, 0.25 + 0.15 * h);
+    pulse(d, sr, 0.0008, 0.25 * h, 0.001);                                // harder hits just touch the wooden rail
   });
-  // Ball into a pocket: a knock on the leather/wood as it drops, and a second as it lands on the runway
-  // (no rolling sounds anywhere: Oscar asked for them to go)
-  bank.pocket = levels([0.3, 1], 3, 0.25, (d, sr, h) => {
-    hiss(d, sr, 'lp', 900, 0.8, 0.008, 0.5);
-    pulse(d, sr, 0.0022, 1);
-    ring(d, sr, [[rnd(170, 200), 0.015, 0.5], [rnd(380, 450), 0.006, 0.3]]);
-    const at = rnd(0.08, 0.11);
-    hiss(d, sr, 'lp', 700, 0.8, 0.007, 0.4, at);
-    pulse(d, sr, 0.0028, 0.7, at);
-    ring(d, sr, [[rnd(140, 165), 0.015, 0.35, 0, at]]);
+  // Ball into a pocket: a deep, hollow "thunk" as it drops into the pocket, then a couple of small
+  // bounces, quieter and closer together each time, as it settles (no rolling: Oscar asked for that to go)
+  bank.pocket = levels([0.3, 1], 3, 0.32, (d, sr, h) => {
+    const drop = (at, amp) => {
+      thump(d, sr, 260, 140, 0.02, amp, at);
+      ring(d, sr, [[rnd(310, 350), 0.018, 0.45 * amp, 0, at], [rnd(720, 800), 0.006, 0.25 * amp, 0, at]]);
+      pulse(d, sr, 0.0016, 0.5 * amp, at);
+      hiss(d, sr, 'lp', 1400, 0.7, 0.003, 0.25 * amp, at);
+    };
+    drop(0, 1);
+    let at = rnd(0.085, 0.1) - 0.02 * h, gap = at, amp = 0.45;
+    for (let k = 0; k < 2 + Math.round(h); k++) { drop(at, amp); gap *= 0.6; at += gap; amp *= 0.5; }
   });
   // Wooden knock: a ball reaching the end of the ball return, or dropping out of the chute into it
   bank.knock = levels([0.3, 1], 3, 0.12, (d, sr, h) => {
@@ -2515,7 +2539,7 @@ function placeSound(x, z) {
   camSpace.set(x, 0.03, z).applyMatrix4(camera.matrixWorldInverse);
   const pan = Math.max(-1, Math.min(1, camSpace.x / (Math.abs(camSpace.z) + 0.4))) * 0.7;
   const flat = Math.hypot(x - camera.position.x, z - camera.position.z);   // ignore height, so the top view isn't silent
-  return { pan, fade: 1 / (1 + flat * 0.3) };
+  return { pan, fade: 1 / (1 + flat * 0.15) };   // gentle, so far hits stay crisp
 }
 
 // Play sound `name`. hard = 0..1 picks the take (brighter when harder), vol = loudness,
@@ -2564,7 +2588,7 @@ function sfxMiscue(pw, x, z) { play('miscue', 1, 0.35 + Math.min(1, pw) * 0.35, 
 function sfxClick(speed, x, z, a, b) {
   if (speed < 0.03) return;
   const k = Math.min(1, speed / 5);
-  play('clack', k ** 0.6, 0.06 + 0.94 * k ** 0.7, x, z, Math.min(a.n, b.n) * 64 + Math.max(a.n, b.n));
+  play('clack', k ** 0.6, 0.08 + 0.92 * k ** 0.65, x, z, Math.min(a.n, b.n) * 64 + Math.max(a.n, b.n));
 }
 // Ball into a cushion (or a pocket jaw)
 function sfxThud(speed, x, z, b) {
