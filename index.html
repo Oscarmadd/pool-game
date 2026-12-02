@@ -2652,15 +2652,47 @@ function fitCamera() {
 const topPose = { pos: new THREE.Vector3(), look: new THREE.Vector3(), up: new THREE.Vector3(), fov: 10 };
 const cuePose = { pos: new THREE.Vector3(), look: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), fov: 50 };
 
-function updateTopPose() {
+// Room kept clear above and below the table in the top view, so the banner and corner buttons at the top
+// (and the power-up cards at the bottom) never sit over a pocket: the middle pockets are right under the
+// banner. Measured from the page each frame and eased, so the table drifts gently rather than jumping
+// when the banner grows or shrinks. It only shifts and zooms the overhead view, never turns it.
+const topClear = { top: 0, bottom: 0, ready: false };
+const clearEls = ['banner', 'menuBtn', 'rightBtns'].map(id => document.getElementById(id));
+function measureClear(dt) {
+  const s = stage.getBoundingClientRect();
+  let top = 0, bottom = 0;
+  for (const el of clearEls) {
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && r.top < s.top + s.height / 2) top = Math.max(top, r.bottom - s.top);
+  }
+  const pr = puBox.getBoundingClientRect();
+  if (pr.height > 0) bottom = Math.max(bottom, s.bottom - pr.top);
+  if (top) top += 6;
+  if (bottom) bottom += 6;
+  const k = topClear.ready ? 1 - Math.exp(-dt * 4) : 1;
+  topClear.top += (top - topClear.top) * k;
+  topClear.bottom += (bottom - topClear.bottom) * k;
+  topClear.ready = s.height > 0;
+}
+
+function updateTopPose(dt = 0) {
   // High overhead with a narrow view, so it looks almost flat. On a tall phone screen the table turns sideways.
   const aspect = camera.aspect, portrait = aspect < 0.9;
   topPose.up.set(portrait ? 1 : 0, 0, portrait ? 0 : -1);
   const tw = (portrait ? W : L) + 2 * (CUSHION + RAIL) + 0.08;
   const th = (portrait ? L : W) + 2 * (CUSHION + RAIL) + 0.08;
   const half = Math.tan(THREE.MathUtils.degToRad(topPose.fov / 2));
-  topPose.pos.set(0, Math.max(th / 2, tw / 2 / aspect) / half, 0);
-  topPose.look.set(0, 0, 0);
+  measureClear(dt);
+  // Fit the table into the strip between the top and bottom overlays (never less than 60% of the height).
+  // The overlays may cover the outer part of the wooden rail, just not the pockets.
+  const h = stage.clientHeight || 1;
+  const avail = Math.max(0.6 * h, h - topClear.top - topClear.bottom);
+  const spare = 0.04 + 0.3 * RAIL;
+  const dist = Math.max((th / 2 - spare) * h / avail, th / 2, tw / 2 / aspect) / half;
+  // then slide the view so the table sits in the middle of that strip
+  const shift = (topClear.top - topClear.bottom) / 2 * (2 * dist * half / h);
+  topPose.pos.set(0, dist, 0).addScaledVector(topPose.up, shift);
+  topPose.look.set(0, 0, 0).addScaledVector(topPose.up, shift);
 }
 
 function updateCuePose() {
@@ -2856,7 +2888,7 @@ function updateCamera(dt) {
     }
   } else goal = view === 'cue' && !game.over && !cue.potted ? 1 : 0;
   camBlend += Math.sign(goal - camBlend) * Math.min(Math.abs(goal - camBlend), dt / SWOOP_TIME);
-  updateTopPose();
+  updateTopPose(dt);
   updateViewLift(dt);
   updatePush(dt);
   if (!frozen) updateCuePose();
