@@ -2475,10 +2475,10 @@ function buildBank() {
   // for the weight behind it and a knock so damped it dies within two swings, so it adds body but
   // no pitch. Then it's smoothed so the top isn't harsh. Harder = shorter pulse = brighter.
   bank.clack = levels([0.08, 0.3, 0.55, 0.8, 1], 4, 0.03, (d, sr, h) => {
-    pulse(d, sr, 0.00036 - 0.00013 * h + rnd(-0.00002, 0.00002), 1);
-    pulse(d, sr, 0.0011 + rnd(-0.00005, 0.00005), 0.5, 0.0001);
-    ring(d, sr, [[(1500 + 500 * h) * rnd(0.95, 1.05), 0.0012, 0.45], [rnd(660, 740), 0.0015, 0.25]]);
-    biquad(d, sr, 'lp', 6000 + 4000 * h, 0.6);
+    pulse(d, sr, 0.0004 - 0.00013 * h + rnd(-0.00002, 0.00002), 1);
+    pulse(d, sr, 0.0014 + rnd(-0.00005, 0.00005), 0.65, 0.0001);
+    ring(d, sr, [[(1200 + 400 * h) * rnd(0.95, 1.05), 0.0014, 0.5], [rnd(520, 580), 0.0018, 0.3]]);
+    biquad(d, sr, 'lp', 5000 + 3000 * h, 0.6);
   });
   // Cue tip on the white: a meaty "thock": a low punch, a woody knock up the cue, and the ball
   // clicking off the tip. Harder = more punch and more click.
