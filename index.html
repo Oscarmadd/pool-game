@@ -905,6 +905,11 @@ lamp.castShadow = true;
 lamp.shadow.mapSize.set(2048, 2048);
 lamp.shadow.bias = -0.0004;
 scene.add(lamp, lamp.target);
+// The lamp's shadow map (2048 x 2048, soft edges) is only redrawn when something that casts a shadow has
+// moved, appeared or gone (see shadowsChanged). Most of the time you're lining up a shot and nothing
+// has, so this saves redrawing the whole table into it every frame. It looks exactly the same.
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = true;
 
 // --- Procedural textures (drawn on a canvas, so no image files needed) ---
 function canvasTexture(w, h, draw, repeat) {
@@ -3012,7 +3017,7 @@ function updateRack(dt) {
   });
   for (const it of rackItems.values()) {
     if (it.wait > 0) { it.wait -= dt; continue; }
-    it.el.style.visibility = 'visible';
+    if (!it.shown) { it.el.style.visibility = 'visible'; it.shown = true; }
     if (it.y < 0) {   // dropping out of the chute
       it.vy += 40 * dt; it.y = Math.min(0, it.y + it.vy * dt);
       if (it.y === 0) sfxChute();
@@ -3027,6 +3032,8 @@ function updateRack(dt) {
     } else if (it.x < it.target - 0.0005) {   // online the order was corrected: slide back to its place
       it.x = Math.min(it.target, it.x + 6 * dt); it.v = 0;
     }
+    if (it.x === it.drawnX && it.y === it.drawnY) continue;   // resting: leave the page alone (no restyle every frame)
+    it.drawnX = it.x; it.drawnY = it.y;
     it.el.style.transform = `translate(${it.x * 100}%, ${it.y * 100}%)`;
     it.face.style.transform = `rotate(${it.x * 360 / Math.PI}deg)`;   // rolling: turns once per circumference
   }
@@ -3035,6 +3042,22 @@ function updateRack(dt) {
 // Physics runs in fixed small steps (the same on every computer), so a shot played from the same
 // start plays out the same way – that's what lets an online opponent watch your shot on their table.
 const PHYS_H = 1 / (60 * SUBSTEPS);
+// Has anything that casts a shadow moved, turned, grown, appeared or gone since the shadows were last drawn?
+// Compares where every shadow caster is (its world matrix, or nothing if it's hidden) with last time.
+let shadowKey = new Float64Array(0);
+function shadowsChanged() {
+  scene.updateMatrixWorld();
+  const now = [];
+  (function walk(o) {
+    if (!o.visible) return;
+    if (o.castShadow) { const e = o.matrixWorld.elements; for (let i = 0; i < 16; i++) now.push(e[i]); now.push(o.id); }
+    for (const c of o.children) walk(c);
+  })(scene);
+  let same = now.length === shadowKey.length;
+  for (let i = 0; same && i < now.length; i++) same = now[i] === shadowKey[i];
+  if (!same) shadowKey = Float64Array.from(now);
+  return !same;
+}
 let physTime = 0;
 let last = performance.now();
 function frame(now) {
@@ -3067,6 +3090,7 @@ function frame(now) {
   updateHand(dt);
   updateFxVisuals(dt);
   replayTick(dt);   // during a replay the balls show the recording, not the table
+  if (shadowsChanged()) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
@@ -4512,7 +4536,10 @@ function cpuTick(now) {
     cpu.out = { best: null }; cpu.run = cpuPlan(lv, cpu.out); cpu.phase = 'think'; cpu.tThink = now;
   }
   if (cpu.phase === 'think') {
-    const until = performance.now() + 14;
+    // Think in small slices so the frame still fits: at 14 ms a slice plus drawing the table went over
+    // a 60 Hz frame and the picture stuttered while the computer was thinking. Thinking is far shorter
+    // than the computer's natural pause before it plays, so this doesn't make it any slower to shoot.
+    const until = performance.now() + 6;
     let done = false;
     while (performance.now() < until) if (cpu.run.next().done) { done = true; break; }
     if (!done && now - cpu.tThink < 10000) return;   // never thinks longer than 10 s: it plays its best idea so far
