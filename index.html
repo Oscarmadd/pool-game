@@ -63,6 +63,8 @@ body.menu #menuScrim{opacity:1;visibility:visible;transition:opacity .2s}
 #menuClose{width:44px;padding:0;display:grid;place-items:center;background:none;border-color:transparent}
 #menuClose svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #menu section{display:flex;flex-direction:column;gap:8px}
+#menu section[hidden]{display:none}
+#pathBtn[aria-pressed=true]{border-color:var(--brass);color:var(--brass)}
 #menu h3{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin:0}
 #menu .mrow{display:flex;gap:8px;align-items:center}
 #menu .mrow button{flex:1;padding:0 8px}
@@ -228,6 +230,7 @@ body.notips #hint.tip{display:none}
     <button id="replayAgain" class="corner" hidden title="Watch it again from the start (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Again</span></button>
     <button id="replaySlow" class="corner" hidden aria-pressed="false" title="Slow motion on/off (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M10 2h4"/></svg><span>Slow-mo</span></button>
     <button id="replayDone" class="corner" hidden title="Back to the game (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Done</span></button>
+    <button id="pathBtn" class="corner" hidden aria-pressed="false" title="Show how to pot it: pick a pocket and see the path (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><circle cx="13" cy="10" r="2.5" stroke-dasharray="2 1.6"/><path d="M7 16l4-4M15 8l4-4"/><path d="M15.5 4H19v3.5"/></svg><span>Show path</span></button>
     <button id="viewBtn" class="corner" aria-pressed="false" title="Look down on the whole table without shooting (T)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Overview</span></button>
   </div>
   <div id="menuScrim"></div>
@@ -237,6 +240,7 @@ body.notips #hint.tip{display:none}
       <div class="mrow"><button id="matchBtn" title="Player names, computer opponents, how many frames, and a fresh match">Match</button><button id="onlineBtn" aria-pressed="false" title="Play a friend over the internet">Online</button><button id="rackBtn" title="Start this frame again">Re-rack</button></div>
     </section>
     <section><h3><label for="rulesSel">Rules</label></h3><select id="rulesSel"></select></section>
+    <section id="trainSec" hidden><h3><label for="trainSel">Training</label></h3><select id="trainSel"><option value="easy">Easy pots</option><option value="medium">Medium pots</option><option value="hard">Hard pots</option></select><button id="trainNew" title="Set up a different shot">New shot</button></section>
     <section><h3><label for="tableSel">Table</label></h3><select id="tableSel"></select></section>
     <section><h3>Sound</h3><div class="mrow"><button id="soundBtn" aria-pressed="true" title="Sound on/off">Sound</button><input id="volSlider" type="range" min="0" max="100" step="1" aria-label="Volume" title="Volume"></div></section>
     <section><h3>View</h3>
@@ -546,6 +550,16 @@ const RULESETS = {
 // The player at the table gets an attack one, the other player a defence one. Either has to be used before
 // the shot is struck (see section 1c).
 RULESETS.powerups = { ...RULESETS.blackball, name: 'Blackball + power-ups', powerups: true };
+// Training: one object ball and the white, set up at random for a pot. Pot it and you get a new one; miss and the
+// same balls go back, and you can switch on the path (see section 12). Practice on your own, so not online.
+RULESETS.training = {
+  name: 'Training', ballSet: 'numbers', baulk: false, training: true, rack: [],
+  judge(s) { return { result: 'train', potted: s.potted.includes(train.n) && !s.cuePotted, cueIn: s.cuePotted, hit: s.firstHit !== null }; },
+};
+// n = the object ball, setup = where both balls start, missed = this setup has been missed at least once (only then
+// can the path be shown), pathOn = the player switched it on, pocket = which pocket it shows
+const train = { n: 0, setup: null, missed: false, pathOn: false, pocket: -1, made: 0, tries: 0, streak: 0, level: 'medium' };
+try { const t = localStorage.getItem('pool-training'); if (['easy', 'medium', 'hard'].includes(t)) train.level = t; } catch (e) {}
 let RULE = RULESETS.blackball;
 
 // ================================================================
@@ -688,20 +702,21 @@ const nextView = () => (net.on && game.turn !== net.me) || cpuAt(game.turn) || (
 
 function newFrame(breaker) {
   game.breaker = breaker; game.turn = breaker;
-  game.isBreak = true; game.freeShot = false; game.extraVisit = false; game.over = false;
+  game.isBreak = !RULE.training; game.freeShot = false; game.extraVisit = false; game.over = false;
   for (const p of game.players) p.group = null;
-  game.ballInHand = RULE.baulk ? 'baulk' : 'anywhere';
+  game.ballInHand = RULE.training ? null : RULE.baulk ? 'baulk' : 'anywhere';
   game.puSeed = Math.floor(Math.random() * 1e9); game.visit = 0; game.pu = [null, null];
   dealPowerups();
   document.getElementById('over').hidden = true;
   pendingView = 'top';   // start each frame overhead so you can place the white for the break
   rack();
-  setReport(RULE.baulk ? game.players[breaker].name + ' to break from baulk.' : 'Break when ready.');
+  setReport(RULE.training ? 'Pot the <strong>' + train.n + '</strong> in any pocket.' : RULE.baulk ? game.players[breaker].name + ' to break from baulk.' : 'Break when ready.');
   updateUI();
 }
 
 // Act on what the rules engine decided
 function applyVerdict(v) {
+  if (v.result === 'train') return trainResult(v);
   const me = game.players[game.turn], them = game.players[1 - game.turn];
   // Power-ups: Retake put every ball back where it was, so nothing else changes
   if (v.result === 'retake') { setReport(v.msg); pendingView = nextView(); updateUI(); return; }
@@ -772,7 +787,8 @@ function updateUI() {
   }
   drawScore();
   let t;
-  if (!RULE.groupNames) t = 'Free play';
+  if (RULE.training) t = 'Training · ' + train.made + ' potted from ' + train.tries + (train.streak > 1 ? ' · <em>' + train.streak + ' in a row</em>' : '');
+  else if (!RULE.groupNames) t = 'Free play';
   else if (game.over) t = 'Frame over';
   else {
     const grp = me.group ? (ballsLeft(me.group) ? 'on ' + RULE.groupNames[me.group] : 'on the black') : 'table open';
@@ -794,6 +810,8 @@ function updateUI() {
   // Online: only the host can change the table, the rules or re-rack (it resets the frame for both of you)
   const hostOnly = net.on && (!net.host || state === 'moving');
   for (const id of ['rackBtn', 'rulesSel', 'tableSel']) document.getElementById(id).disabled = hostOnly;
+  const trOpt = document.querySelector('#rulesSel option[value=training]');
+  if (trOpt) trOpt.disabled = net.on;   // training is for practising on your own
   document.getElementById('matchBtn').disabled = state === 'moving' || !RULE.groupNames;
   if (!net.on && cpuAt(game.turn)) {
     const them = game.players[game.turn].name, mine = game.pu[1 - game.turn];
@@ -811,6 +829,7 @@ function updateUI() {
       : 'Drag the white to place it' + (game.ballInHand === 'baulk' ? ' behind the baulk line' : '') + ' · press anywhere else to get down on the shot';
   else h.hidden = true;
   if (typeof replay !== 'undefined' && replay) replayUI(h);
+  if (typeof trainUI !== 'undefined') trainUI(h, v, look);
   // How-to hints can be switched off in the menu; "waiting for…" / "watching…" lines always show
   h.classList.toggle('tip', !(!net.on && cpuAt(game.turn)) && !(net.on && !myTurn()));
 }
@@ -1160,16 +1179,19 @@ function rack() {
   const gap = 2 * R + 0.0004, rowStep = gap * Math.sqrt(3) / 2;
   const apex = L / 4 - 2 * rowStep;
   let i = 0;
-  for (let row = 0; row < 5; row++) {
-    for (let k = 0; k <= row; k++) {
-      const x = apex + row * rowStep;
-      const z = (k - row / 2) * gap;
-      balls.push(makeBall(order[i++], x, z + (Math.random() - 0.5) * 0.0004));
+  if (RULE.training) trainRack();   // training: just the white and one ball, set up for a pot
+  else {
+    for (let row = 0; row < 5; row++) {
+      for (let k = 0; k <= row; k++) {
+        const x = apex + row * rowStep;
+        const z = (k - row / 2) * gap;
+        balls.push(makeBall(order[i++], x, z + (Math.random() - 0.5) * 0.0004));
+      }
     }
+    const start = RULE.baulk ? baulkX() - 0.12 : -L / 4;
+    cue = makeBall(0, start, 0);
+    balls.push(cue);
   }
-  const start = RULE.baulk ? baulkX() - 0.12 : -L / 4;
-  cue = makeBall(0, start, 0);
-  balls.push(cue);
   aim = { x: 1, z: 0 };
   state = 'aim'; shotCount = 0; shot = null;
   syncMeshes();
@@ -4551,6 +4573,203 @@ function cpuTick(now) {
   }
 }
 requestAnimationFrame(cpuTick);
+
+// ================================================================
+// 12. TRAINING (Rules: Training)
+// ================================================================
+// A random pot: the white and one ball, placed so the ball can go in at least one pocket (how hard is picked in
+// the menu, using the computer's pot-chance sum, cpuPair). Pot it and a new one is set up. Miss and both balls go
+// back where they were; from then on "Show path" (P) can be switched on. It is never shown before a miss.
+// With it on you click a pocket and the table shows how to pot it there: the white's line to the ghost ball
+// (where the white has to be when it touches, corrected for throw by trying it out like the computer does),
+// and the object ball's line into the pocket, plus the weight to play it at.
+const TRAIN_LEVELS = { easy: [0.6, 0.97], medium: [0.3, 0.65], hard: [0.08, 0.35] };   // range of pot chance (cpuPair e)
+function trainRack() {
+  train.n = 1 + Math.floor(Math.random() * 15);
+  const b = makeBall(train.n, 0, 0);
+  cue = makeBall(0, 0, 0);
+  balls.push(b, cue);
+  const [lo, hi] = TRAIN_LEVELS[train.level], m = 2.5 * R, rnd = (a, c) => a + Math.random() * (c - a);
+  let best = null;
+  for (let i = 0; i < 2000; i++) {
+    b.x = rnd(-HX + m, HX - m); b.z = rnd(-HZ + m, HZ - m);
+    cue.x = rnd(-HX + m, HX - m); cue.z = rnd(-HZ + m, HZ - m);
+    const d = Math.hypot(b.x - cue.x, b.z - cue.z);
+    if (d < 8 * R || d > 0.75 * L) continue;
+    if (POCKETS.some(q => Math.hypot(b.x - q.mx, b.z - q.mz) < 3.5 * R || Math.hypot(cue.x - q.mx, cue.z - q.mz) < 4 * R)) continue;
+    let e = 0;
+    for (const q of POCKETS) { const p = cpuPair(cue.x, cue.z, b, q); if (p) e = Math.max(e, p.e); }
+    if (e < 0.02) continue;
+    const miss = e < lo ? lo - e : e > hi ? e - hi : 0;
+    if (!best || miss < best.miss) best = { miss, bx: b.x, bz: b.z, cx: cue.x, cz: cue.z };
+    if (!miss) break;
+  }
+  if (best) { b.x = best.bx; b.z = best.bz; cue.x = best.cx; cue.z = best.cz; }
+  train.setup = [[train.n, b.x, b.z, 0], [0, cue.x, cue.z, 0]];
+  train.missed = false; train.pathOn = false; train.pocket = -1;
+  trainClearPath();
+}
+// What the rules said about the shot (applyVerdict hands it straight here)
+function trainResult(v) {
+  train.tries++;
+  if (v.potted) {
+    train.made++; train.streak++;
+    newFrame(0);
+    setReport('<strong>Potted.</strong> New shot: pot the <strong>' + train.n + '</strong>.');
+    return;
+  }
+  train.streak = 0;
+  const why = v.cueIn ? 'The white went in-off.' : !v.hit ? 'The white missed it.' : "It didn't go in.";
+  applyBalls(train.setup);   // both balls back where they started (in-offs come back too)
+  for (const b of balls) { b.mesh.visible = true; b.mesh.scale.setScalar(1); b.mesh.material.color.setScalar(1); }
+  game.ballInHand = null;
+  shotCount = 0;   // so getting down on it points at the ball again, like a fresh setup
+  autoAim();       // and the cue lies behind the white, not across the table
+  const first = !train.missed;
+  train.missed = true;
+  setReport('<strong>Missed.</strong> ' + why + ' Same shot again.' + (train.pathOn ? '' : first ? ' You can switch on <strong>Show path</strong> (P) now.' : ''), true);
+  pendingView = 'top';
+  trainDraw();
+  updateUI();
+}
+const trainCanPick = () => RULE.training && train.missed && train.pathOn && state === 'aim' && !game.over && !pendingView && !(replay && replay.on);
+function setTrainPath(on) {
+  if (!RULE.training || !train.missed || state !== 'aim' || game.over) return;
+  train.pathOn = on;
+  if (on) {
+    // Start on the easiest pocket, so there's something to see straight away; click another to change it
+    if (train.pocket < 0) {
+      const b = balls.find(o => o.n === train.n);
+      let be = -1;
+      POCKETS.forEach((q, i) => { const p = cpuPair(cue.x, cue.z, b, q); if (p && p.e > be) { be = p.e; train.pocket = i; } });
+      if (train.pocket < 0) train.pocket = 0;
+    }
+    trainPick(train.pocket);
+    if (view === 'cue' && !looking) setLook(true);   // up to the overhead view to pick a pocket
+  } else setReport('Path off.');
+  trainDraw();
+  updateUI();
+}
+// Work out the path into pocket qi
+function trainPick(qi) {
+  train.pocket = qi;
+  const b = balls.find(o => o.n === train.n), q = POCKETS[qi];
+  const tx = q.mx - b.x, tz = q.mz - b.z, td = Math.hypot(tx, tz), ux = tx / td, uz = tz / td;
+  const gx = b.x - ux * (b.r + cue.r), gz = b.z - uz * (b.r + cue.r);
+  const cut = Math.acos(Math.max(-1, Math.min(1, ((gx - cue.x) * ux + (gz - cue.z) * uz) / Math.hypot(gx - cue.x, gz - cue.z)))) * 180 / Math.PI;
+  const pr = cpuPair(cue.x, cue.z, b, q);
+  if (!pr) {
+    train.path = { qi, bad: true };
+    const jx = q.jaws[1][0] - q.jaws[0][0], jz = q.jaws[1][1] - q.jaws[0][1];
+    const room = q.half * Math.abs(ux * jz - uz * jx) / Math.hypot(jx, jz) - b.r;
+    setReport('<strong>Not that pocket.</strong> ' + (room < 0.0008 ? 'The ball would hit the jaw: the way in is too shallow from there.'
+      : cut > 90 ? "The ball can't be cut back that way from where the white is." : cut > 74 ? 'It would be a ' + Math.round(cut) + '° cut, too thin to pot.' : 'Something is in the way.') + ' Pick another pocket.', true);
+    trainDraw();
+    return;
+  }
+  // Ghost ball aim, then corrected for throw the way the computer does it (tries the shot silently, twice)
+  const pw = cpuPower(pr);
+  let ang = pr.ang;
+  try { const it = cpuAim(pr, null, pw, 0, 0, CPU_LEVELS.hard); let r; while (!(r = it.next()).done); if (r.value != null) ang = r.value; } catch (e) {}
+  // Where the white is when it touches the ball along that line
+  const dx = Math.cos(ang), dz = Math.sin(ang), fx = b.x - cue.x, fz = b.z - cue.z, rr = b.r + cue.r;
+  const t = fx * dx + fz * dz, off2 = fx * fx + fz * fz - t * t;
+  const k = off2 < rr * rr ? t - Math.sqrt(rr * rr - off2) : pr.ad;
+  train.path = { qi, bad: false, cx: cue.x, cz: cue.z, gx: cue.x + dx * k, gz: cue.z + dz * k, bx: b.x, bz: b.z, px: q.mx, pz: q.mz };
+  const pct = Math.round(pw * 100);
+  setReport('<strong>' + Math.round(cut) + '° cut · centre ball · about ' + pct + '% power.</strong> Aim the middle of the white at the ghost ball.');
+  trainDraw();
+}
+// The path on the cloth: flat strips (so they read from the overhead view and from down on the shot)
+const trainGroup = new THREE.Group();
+scene.add(trainGroup);
+const trainMats = {
+  white: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false }),
+  ball: new THREE.MeshBasicMaterial({ color: 0xf6c419, transparent: true, opacity: 0.9, depthWrite: false }),
+  ghost: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.28, depthWrite: false }),
+  // pocket rings draw over the rail and the pocket so they always show
+  ring: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, depthWrite: false, depthTest: false }),
+  pick: new THREE.MeshBasicMaterial({ color: 0x7be08c, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false }),
+  bad: new THREE.MeshBasicMaterial({ color: 0xff6a5a, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false }),
+};
+function trainClearPath() {
+  train.path = null;
+  for (const c of [...trainGroup.children]) { trainGroup.remove(c); c.geometry.dispose(); }
+}
+function trainStrip(x1, z1, x2, z2, w, mat) {
+  const len = Math.hypot(x2 - x1, z2 - z1);
+  if (len < 0.001) return;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(len, w), mat);
+  m.rotation.order = 'YXZ';
+  m.rotation.set(-Math.PI / 2, -Math.atan2(z2 - z1, x2 - x1), 0);
+  m.position.set((x1 + x2) / 2, 0.0015, (z1 + z2) / 2);
+  m.renderOrder = 6;
+  trainGroup.add(m);
+}
+function trainRing(x, z, r, w, mat, y = 0.0018) {
+  const m = new THREE.Mesh(new THREE.RingGeometry(r - w / 2, r + w / 2, 48), mat);
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.renderOrder = 6;
+  trainGroup.add(m);
+}
+function trainDraw() {
+  for (const c of [...trainGroup.children]) { trainGroup.remove(c); c.geometry.dispose(); }
+  if (!RULE.training || !train.pathOn || !train.missed) return;
+  // every pocket gets a faint ring (they can be clicked), the picked one a bright one
+  POCKETS.forEach((q, i) => {
+    const on = train.path && train.path.qi === i;
+    trainRing(q.x, q.z, q.r + 0.006, on ? 0.007 : 0.003, on ? (train.path.bad ? trainMats.bad : trainMats.pick) : trainMats.ring);
+  });
+  const p = train.path;
+  if (!p || p.bad) return;
+  const w = 0.004, cd = Math.hypot(p.gx - p.cx, p.gz - p.cz), ux = (p.gx - p.cx) / cd, uz = (p.gz - p.cz) / cd;
+  trainStrip(p.cx + ux * cue.r, p.cz + uz * cue.r, p.gx, p.gz, w, trainMats.white);   // the white's line
+  trainRing(p.gx, p.gz, cue.r, 0.003, trainMats.white);                               // the ghost ball on the cloth
+  const gh = new THREE.Mesh(new THREE.SphereGeometry(cue.r, 24, 16), trainMats.ghost);  // and see-through, at ball height
+  gh.position.set(p.gx, cue.r, p.gz); gh.renderOrder = 7; trainGroup.add(gh);
+  const od = Math.hypot(p.px - p.bx, p.pz - p.bz), vx = (p.px - p.bx) / od, vz = (p.pz - p.bz) / od;
+  trainStrip(p.bx + vx * R, p.bz + vz * R, p.px + vx * R, p.pz + vz * R, w, trainMats.ball);           // the object ball into the pocket
+}
+// Called at the end of updateUI: the Show path button, the training menu, the hints, and hiding the path mid-shot
+const pathBtn = document.getElementById('pathBtn'), trainSec = document.getElementById('trainSec'), trainSel = document.getElementById('trainSel');
+trainSel.value = train.level;
+function trainUI(h, v, look) {
+  const on = !!RULE.training;
+  trainSec.hidden = !on;
+  const replaying = typeof replay !== 'undefined' && replay && replay.on;
+  pathBtn.hidden = !on || !train.missed || state !== 'aim' || game.over || replaying;
+  pathBtn.setAttribute('aria-pressed', train.pathOn);
+  trainGroup.visible = on && state === 'aim' && !replaying;
+  if (!on || state !== 'aim' || replaying) return;
+  if (train.pathOn && v === 'top') {
+    h.hidden = false;
+    h.textContent = 'Click a pocket to see the path into it · ' + (look ? 'T or Overview gets you back down' : 'click anywhere else to get down on the shot') + ' · P hides the path';
+  } else if (v === 'top' && !look) {
+    h.hidden = false;
+    h.textContent = 'Click anywhere to get down on the shot' + (train.missed ? ' · P shows the path' : '');
+  } else if (v === 'cue' && train.missed && !look) h.textContent += ' · P: ' + (train.pathOn ? 'hide' : 'show') + ' the path';
+}
+pathBtn.addEventListener('click', () => { audioInit(); setTrainPath(!train.pathOn); });
+trainSel.addEventListener('change', () => {
+  train.level = trainSel.value;
+  try { localStorage.setItem('pool-training', train.level); } catch (e) {}
+  if (RULE.training && state === 'aim') newFrame(0);
+});
+document.getElementById('trainNew').addEventListener('click', () => { if (RULE.training && state === 'aim') { newFrame(0); setMenu(false); } });
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input, select, textarea, #netCard, #admin, #menu, #matchCard')) return;
+  if ((e.key === 'p' || e.key === 'P') && !e.repeat && !e.ctrlKey && !e.metaKey && RULE.training && train.missed) setTrainPath(!train.pathOn);
+});
+// Clicking a pocket while the path is on (from the overhead view, or Overview) picks it
+el.addEventListener('pointerdown', e => {
+  if (!trainCanPick() || view !== 'top' || camBlend > 0.05) return;
+  const p = tablePoint(e); if (!p) return;
+  let qi = -1, bd = 0.09;
+  POCKETS.forEach((q, i) => { const d = Math.min(Math.hypot(p.x - q.x, p.z - q.z), Math.hypot(p.x - q.mx, p.z - q.mz)); if (d < bd) { bd = d; qi = i; } });
+  if (qi < 0) return;
+  e.stopImmediatePropagation();
+  trainPick(qi);
+  updateUI();
+}, true);
 
 // ================================================================
 // LAST SHOT REPLAY
