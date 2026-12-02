@@ -4629,10 +4629,12 @@ function trainResult(v) {
   train.missed = true;
   setReport('<strong>Missed.</strong> ' + why + ' Same shot again.' + (train.pathOn ? '' : first ? ' You can switch on <strong>Show path</strong> (P) now.' : ''), true);
   pendingView = 'top';
+  if (train.pathOn && train.path && train.path.busy) trainPick(train.pocket);   // it was still working it out when they shot
   trainDraw();
   updateUI();
 }
-const trainCanPick = () => RULE.training && train.missed && train.pathOn && state === 'aim' && !game.over && !pendingView && !(replay && replay.on);
+const trainCanPick = () => RULE.training && train.missed && train.pathOn && state === 'aim' && !game.over && !pendingView && !(replay && replay.on) && myTurn();
+// Show path on/off. It stays in whatever view you're in (down on the shot or overhead), so you can shoot straight away.
 function setTrainPath(on) {
   if (!RULE.training || !train.missed || state !== 'aim' || game.over) return;
   train.pathOn = on;
@@ -4645,39 +4647,146 @@ function setTrainPath(on) {
       if (train.pocket < 0) train.pocket = 0;
     }
     trainPick(train.pocket);
-    if (view === 'cue' && !looking) setLook(true);   // up to the overhead view to pick a pocket
   } else setReport('Path off.');
   trainDraw();
   updateUI();
 }
-// Work out the path into pocket qi
+// Play shot (ang, pw, centre ball) silently and record where the white goes until it hits the ball, and where the
+// ball goes after that. Everything goes back afterwards. Returns the two paths, whether the ball dropped in pocket
+// qi, and how many cushions each ball touched on the way.
+function trainSim(ang, pw, qi, keep) {
+  const b = balls.find(o => o.n === train.n), q = POCKETS[qi];
+  const saved = balls.map(o => [o.x, o.z, o.vx, o.vz, o.ux, o.uz, o.side, o.potted]);
+  const savedShot = shot, savedFalling = falling, savedFx = shotFx;
+  const res = { ok: false, cuePts: keep ? [[cue.x, cue.z]] : null, objPts: keep ? [[b.x, b.z]] : null, cueCush: 0, objCush: 0 };
+  admin.sim = true; falling = [];
+  try {
+    shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cushionAfterHit: false, cuePotted: false,
+             isBreak: false, freeShot: false, crossed: new Set(), cueFirst: 0 };
+    shotFx = NO_FX;
+    launchCue(cpuShot(ang, pw, 0, 0));
+    let hitAt = -1, cushBefore = 0;
+    for (let i = 0; i < 12 / PHYS_H; i++) {
+      const c0 = shot.cushions;
+      step(PHYS_H);
+      if (shot.cushions > c0) { if (shot.firstHit === null) res.cueCush++; else res.objCush++; }
+      if (hitAt < 0 && shot.firstHit !== null) {
+        if (shot.firstHit !== train.n) break;
+        hitAt = i;
+        if (keep) res.cuePts.push([cue.x, cue.z]);
+      }
+      if (keep && i % 12 === 0) {
+        if (hitAt < 0) res.cuePts.push([cue.x, cue.z]);
+        else if (!b.potted) res.objPts.push([b.x, b.z]);
+      }
+      if (b.potted) {
+        res.ok = !shot.cuePotted && Math.hypot(b.x - q.x, b.z - q.z) < q.r * 2.5;
+        if (keep) res.objPts.push([q.x, q.z]);
+        if (res.ok) {   // make sure the white doesn't follow it in
+          for (let j = 0; j < 8 / PHYS_H && !cue.potted; j++) { step(PHYS_H); if (j % 10 === 0 && !anyMoving()) break; }
+          res.ok = !cue.potted;
+        }
+        break;
+      }
+      if (cue.potted) break;
+      if (i % 10 === 0 && !anyMoving()) break;
+    }
+    return res;
+  } finally {
+    balls.forEach((o, i) => { [o.x, o.z, o.vx, o.vz, o.ux, o.uz, o.side, o.potted] = saved[i]; });
+    shot = savedShot; falling = savedFalling; shotFx = savedFx; admin.sim = false;
+  }
+}
+// The ball-centre lines of the four cushions (where a ball's centre is when it touches one)
+const trainRails = () => [{ axis: 'x', at: HX - R, name: 'right' }, { axis: 'x', at: -HX + R, name: 'left' },
+                          { axis: 'z', at: HZ - R, name: 'bottom' }, { axis: 'z', at: -HZ + R, name: 'top' }];
+const mirror = (x, z, rl) => rl.axis === 'x' ? [2 * rl.at - x, z] : [x, 2 * rl.at - z];
+// Work out how to pot it in pocket qi. Straight in if that's on; otherwise off a cushion: a bank (the object ball
+// comes off a cushion) or a kick (the white goes off a cushion first). Ideas come from mirror geometry, then each is
+// tried out with the real physics over a spread of angles and weights, and the one with the most room for error wins.
+// It takes a few hundred silent tries, so it runs a slice each frame (trainJob) instead of freezing the game.
+let trainJob = null;
 function trainPick(qi) {
   train.pocket = qi;
-  const b = balls.find(o => o.n === train.n), q = POCKETS[qi];
-  const tx = q.mx - b.x, tz = q.mz - b.z, td = Math.hypot(tx, tz), ux = tx / td, uz = tz / td;
-  const gx = b.x - ux * (b.r + cue.r), gz = b.z - uz * (b.r + cue.r);
-  const cut = Math.acos(Math.max(-1, Math.min(1, ((gx - cue.x) * ux + (gz - cue.z) * uz) / Math.hypot(gx - cue.x, gz - cue.z)))) * 180 / Math.PI;
+  train.path = { qi, bad: false, busy: true };
+  trainJob = trainPlan(qi);
+  setReport('Working out the path…');
+  trainDraw();
+}
+function trainPump() {
+  if (trainJob) {
+    if (!RULE.training || state !== 'aim' || !train.pathOn) trainJob = null;
+    else {
+      const t0 = performance.now();
+      while (trainJob && performance.now() - t0 < 10) if (trainJob.next().done) trainJob = null;
+    }
+  }
+  requestAnimationFrame(trainPump);
+}
+requestAnimationFrame(trainPump);
+function* trainPlan(qi) {
+  const b = balls.find(o => o.n === train.n), q = POCKETS[qi], rr = b.r + cue.r;
+  const ideas = [];
   const pr = cpuPair(cue.x, cue.z, b, q);
-  if (!pr) {
+  if (pr) {
+    // straight in: the ghost ball, corrected for throw, at the computer's weight
+    const pw = cpuPower(pr);
+    let ang = pr.ang;
+    try { const it = cpuAim(pr, null, pw, 0, 0, CPU_LEVELS.hard); let r; while (!(r = it.next()).done); if (r.value != null) ang = r.value; } catch (e) {}
+    const r = trainSim(ang, pw, qi);
+    yield;
+    if (r.ok) return trainShow(qi, ang, pw, 'direct');
+    ideas.push({ ang, kind: 'direct' });
+  }
+  const ghostFor = (tx, tz) => { const d = Math.hypot(tx - b.x, tz - b.z); return [b.x - (tx - b.x) / d * rr, b.z - (tz - b.z) / d * rr]; };
+  const [gx, gz] = ghostFor(q.mx, q.mz);
+  for (const rl of trainRails()) {
+    const [mx, mz] = mirror(q.mx, q.mz, rl), [bgx, bgz] = ghostFor(mx, mz);       // bank: aim the ball at the pocket's mirror image
+    ideas.push({ ang: Math.atan2(bgz - cue.z, bgx - cue.x), kind: 'bank', rail: rl.name });
+    const [kx, kz] = mirror(gx, gz, rl);                                         // kick: aim the white at the ghost ball's mirror image
+    ideas.push({ ang: Math.atan2(kz - cue.z, kx - cue.x), kind: 'kick', rail: rl.name });
+  }
+  if (!pr) ideas.unshift({ ang: Math.atan2(gz - cue.z, gx - cue.x), kind: 'direct' });
+  const POW = [0.3, 0.45, 0.6, 0.75, 0.9], STEP = 0.0015, SPAN = 14;
+  let best = null;
+  for (const idea of ideas) {
+    for (const pw of POW) {
+      // run of angles in a row that pot it: the middle of the longest run is the safest aim
+      let run = 0, start = 0, bestRun = 0, bestMid = 0;
+      for (let k = -SPAN; k <= SPAN + 1; k++) {
+        const ok = k <= SPAN && trainSim(idea.ang + k * STEP, pw, qi).ok;
+        yield;
+        if (ok) { if (!run) start = k; run++; }
+        else if (run) { if (run > bestRun) { bestRun = run; bestMid = (start + k - 1) / 2; } run = 0; }
+      }
+      if (!bestRun) continue;
+      // more room for error is better; a straight pot or a softer stroke wins a tie
+      const score = bestRun + (idea.kind === 'direct' ? 3 : 0) - 3 * pw;
+      if (!best || score > best.score) best = { score, ang: idea.ang + bestMid * STEP, pw, kind: idea.kind, rail: idea.rail };
+    }
+  }
+  if (!best) {
     train.path = { qi, bad: true };
-    const jx = q.jaws[1][0] - q.jaws[0][0], jz = q.jaws[1][1] - q.jaws[0][1];
-    const room = q.half * Math.abs(ux * jz - uz * jx) / Math.hypot(jx, jz) - b.r;
-    setReport('<strong>Not that pocket.</strong> ' + (room < 0.0008 ? 'The ball would hit the jaw: the way in is too shallow from there.'
-      : cut > 90 ? "The ball can't be cut back that way from where the white is." : cut > 74 ? 'It would be a ' + Math.round(cut) + '° cut, too thin to pot.' : 'Something is in the way.') + ' Pick another pocket.', true);
+    setReport('<strong>No way into that pocket</strong> from here, not even off a cushion. Pick another pocket.', true);
     trainDraw();
     return;
   }
-  // Ghost ball aim, then corrected for throw the way the computer does it (tries the shot silently, twice)
-  const pw = cpuPower(pr);
-  let ang = pr.ang;
-  try { const it = cpuAim(pr, null, pw, 0, 0, CPU_LEVELS.hard); let r; while (!(r = it.next()).done); if (r.value != null) ang = r.value; } catch (e) {}
-  // Where the white is when it touches the ball along that line
-  const dx = Math.cos(ang), dz = Math.sin(ang), fx = b.x - cue.x, fz = b.z - cue.z, rr = b.r + cue.r;
-  const t = fx * dx + fz * dz, off2 = fx * fx + fz * fz - t * t;
-  const k = off2 < rr * rr ? t - Math.sqrt(rr * rr - off2) : pr.ad;
-  train.path = { qi, bad: false, cx: cue.x, cz: cue.z, gx: cue.x + dx * k, gz: cue.z + dz * k, bx: b.x, bz: b.z, px: q.mx, pz: q.mz };
+  trainShow(qi, best.ang, best.pw, best.kind, best.rail);
+}
+function trainShow(qi, ang, pw, kind, rail) {
+  const r = trainSim(ang, pw, qi, true);
+  train.path = { qi, bad: false, cue: r.cuePts, obj: r.objPts, ang, pw };
+  const b = balls.find(o => o.n === train.n), last = r.cuePts[r.cuePts.length - 1];
+  train.path.gx = last[0]; train.path.gz = last[1];
   const pct = Math.round(pw * 100);
-  setReport('<strong>' + Math.round(cut) + '° cut · centre ball · about ' + pct + '% power.</strong> Aim the middle of the white at the ghost ball.');
+  let how;
+  if (kind === 'direct') {
+    const ox = r.objPts[Math.min(2, r.objPts.length - 1)];
+    const ux = ox[0] - b.x, uz = ox[1] - b.z, cx = last[0] - cue.x, cz = last[1] - cue.z;
+    const cut = Math.acos(Math.max(-1, Math.min(1, (ux * cx + uz * cz) / (Math.hypot(ux, uz) * Math.hypot(cx, cz) || 1)))) * 180 / Math.PI;
+    how = Math.round(cut) + '° cut';
+  } else how = (kind === 'bank' ? 'Bank it off the ' : 'Kick: white off the ') + rail + ' cushion';
+  setReport('<strong>' + how + ' · centre ball · about ' + pct + '% power.</strong> Follow the white line to the ghost ball.');
   trainDraw();
 }
 // The path on the cloth: flat strips (so they read from the overhead view and from down on the shot)
@@ -4699,12 +4808,29 @@ function trainClearPath() {
 function trainStrip(x1, z1, x2, z2, w, mat) {
   const len = Math.hypot(x2 - x1, z2 - z1);
   if (len < 0.001) return;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(len, w), mat);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(len + w * 0.9, w), mat);   // a little longer, so the joins in a bent line close up
   m.rotation.order = 'YXZ';
   m.rotation.set(-Math.PI / 2, -Math.atan2(z2 - z1, x2 - x1), 0);
   m.position.set((x1 + x2) / 2, 0.0015, (z1 + z2) / 2);
   m.renderOrder = 6;
   trainGroup.add(m);
+}
+// A line through the points, with the first `skip0` metres and the last `skip1` metres left off (so it starts
+// at the edge of a ball rather than under it). Points closer than 1 cm are merged so a long line is a few strips.
+function trainLine(pts, w, mat, skip0 = 0, skip1 = 0) {
+  const ps = [pts[0]];
+  for (const p of pts.slice(1, -1)) if (Math.hypot(p[0] - ps[ps.length - 1][0], p[1] - ps[ps.length - 1][1]) > 0.01) ps.push(p);
+  if (pts.length > 1) ps.push(pts[pts.length - 1]);
+  const cut = (list, d) => {   // trim d metres off the start
+    while (list.length > 1 && d > 0) {
+      const [a, c] = list, l = Math.hypot(c[0] - a[0], c[1] - a[1]);
+      if (l > d) { list[0] = [a[0] + (c[0] - a[0]) * d / l, a[1] + (c[1] - a[1]) * d / l]; break; }
+      d -= l; list.shift();
+    }
+    return list;
+  };
+  const out = cut(cut(ps, skip0).reverse(), skip1).reverse();
+  for (let i = 1; i < out.length; i++) trainStrip(out[i - 1][0], out[i - 1][1], out[i][0], out[i][1], w, mat);
 }
 function trainRing(x, z, r, w, mat, y = 0.0018) {
   const m = new THREE.Mesh(new THREE.RingGeometry(r - w / 2, r + w / 2, 48), mat);
@@ -4720,14 +4846,13 @@ function trainDraw() {
     trainRing(q.x, q.z, q.r + 0.006, on ? 0.007 : 0.003, on ? (train.path.bad ? trainMats.bad : trainMats.pick) : trainMats.ring);
   });
   const p = train.path;
-  if (!p || p.bad) return;
-  const w = 0.004, cd = Math.hypot(p.gx - p.cx, p.gz - p.cz), ux = (p.gx - p.cx) / cd, uz = (p.gz - p.cz) / cd;
-  trainStrip(p.cx + ux * cue.r, p.cz + uz * cue.r, p.gx, p.gz, w, trainMats.white);   // the white's line
+  if (!p || p.bad || p.busy) return;
+  const w = 0.004;
+  trainLine(p.cue, w, trainMats.white, cue.r);                                         // the white's line (off cushions too)
   trainRing(p.gx, p.gz, cue.r, 0.003, trainMats.white);                               // the ghost ball on the cloth
   const gh = new THREE.Mesh(new THREE.SphereGeometry(cue.r, 24, 16), trainMats.ghost);  // and see-through, at ball height
   gh.position.set(p.gx, cue.r, p.gz); gh.renderOrder = 7; trainGroup.add(gh);
-  const od = Math.hypot(p.px - p.bx, p.pz - p.bz), vx = (p.px - p.bx) / od, vz = (p.pz - p.bz) / od;
-  trainStrip(p.bx + vx * R, p.bz + vz * R, p.px + vx * R, p.pz + vz * R, w, trainMats.ball);           // the object ball into the pocket
+  trainLine(p.obj, w, trainMats.ball, R);                                              // the object ball into the pocket
 }
 // Called at the end of updateUI: the Show path button, the training menu, the hints, and hiding the path mid-shot
 const pathBtn = document.getElementById('pathBtn'), trainSec = document.getElementById('trainSec'), trainSel = document.getElementById('trainSel');
@@ -4739,14 +4864,12 @@ function trainUI(h, v, look) {
   pathBtn.hidden = !on || !train.missed || state !== 'aim' || game.over || replaying;
   pathBtn.setAttribute('aria-pressed', train.pathOn);
   trainGroup.visible = on && state === 'aim' && !replaying;
-  if (!on || state !== 'aim' || replaying) return;
-  if (train.pathOn && v === 'top') {
+  if (!on || state !== 'aim' || replaying || look) return;
+  if (v === 'top') {
     h.hidden = false;
-    h.textContent = 'Click a pocket to see the path into it · ' + (look ? 'T or Overview gets you back down' : 'click anywhere else to get down on the shot') + ' · P hides the path';
-  } else if (v === 'top' && !look) {
-    h.hidden = false;
-    h.textContent = 'Click anywhere to get down on the shot' + (train.missed ? ' · P shows the path' : '');
-  } else if (v === 'cue' && train.missed && !look) h.textContent += ' · P: ' + (train.pathOn ? 'hide' : 'show') + ' the path';
+    h.textContent = train.pathOn ? 'Click a pocket to see the path into it · click anywhere else to get down on the shot · P hides the path'
+      : 'Click anywhere to get down on the shot' + (train.missed ? ' · P shows the path' : '');
+  } else if (v === 'cue' && train.missed) h.textContent += train.pathOn ? ' · click a pocket to change the path · P hides it' : ' · P shows the path';
 }
 pathBtn.addEventListener('click', () => { audioInit(); setTrainPath(!train.pathOn); });
 trainSel.addEventListener('change', () => {
@@ -4759,16 +4882,32 @@ addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input, select, textarea, #netCard, #admin, #menu, #matchCard')) return;
   if ((e.key === 'p' || e.key === 'P') && !e.repeat && !e.ctrlKey && !e.metaKey && RULE.training && train.missed) setTrainPath(!train.pathOn);
 });
-// Clicking a pocket while the path is on (from the overhead view, or Overview) picks it
-el.addEventListener('pointerdown', e => {
-  if (!trainCanPick() || view !== 'top' || camBlend > 0.05) return;
-  const p = tablePoint(e); if (!p) return;
+// Clicking a pocket while the path is on picks it. Overhead (or Overview): on the press. Down on the shot: on letting
+// go without having dragged, so pressing near a pocket and dragging still aims and shoots as normal.
+const trainPocketAt = e => {
+  const p = tablePoint(e); if (!p) return -1;
   let qi = -1, bd = 0.09;
   POCKETS.forEach((q, i) => { const d = Math.min(Math.hypot(p.x - q.x, p.z - q.z), Math.hypot(p.x - q.mx, p.z - q.mz)); if (d < bd) { bd = d; qi = i; } });
-  if (qi < 0) return;
-  e.stopImmediatePropagation();
-  trainPick(qi);
-  updateUI();
+  return qi;
+};
+let trainPress = null;
+el.addEventListener('pointerdown', e => {
+  trainPress = null;
+  if (!trainCanPick()) return;
+  if (view === 'top' && camBlend < 0.05) {
+    const qi = trainPocketAt(e);
+    if (qi < 0) return;
+    e.stopImmediatePropagation();
+    trainPick(qi); updateUI();
+  } else if (view === 'cue' && camBlend > 0.95) {
+    const qi = trainPocketAt(e);
+    if (qi >= 0) trainPress = { qi, x: e.clientX, y: e.clientY };
+  }
+}, true);
+el.addEventListener('pointerup', e => {
+  const tp = trainPress; trainPress = null;
+  if (!tp || !trainCanPick() || Math.hypot(e.clientX - tp.x, e.clientY - tp.y) > 6) return;
+  trainPick(tp.qi); updateUI();
 }, true);
 
 // ================================================================
