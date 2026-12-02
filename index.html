@@ -2469,16 +2469,16 @@ function thump(d, sr, f0, f1, dec, amp, at = 0) {
 // the harder it is. Nothing here is copied from any game: it's all built from the pieces above.
 function buildBank() {
   const bank = sound.bank, levels = (hs, takes, len, make) => hs.map(h => Array.from({ length: takes }, () => render(len, (d, sr) => make(d, sr, h))));
-  // Ball on ball: solid and dense, never hollow. Ringing tones are what make a ball sound hollow or
-  // glassy (that came up twice), so there are none here. The clack is an impact pulse, its sharpness
-  // set by how long the balls touch, layered with a heavier pulse for weight and short bursts of
-  // broadband noise for grit. It is all over in about 6 ms. Harder hits are sharper and brighter.
+  // Ball on ball: two very hard, dense resin balls. No noise at all (noise made it sound like
+  // tinfoil) and no lasting tones (those made it hollow or glassy). What's left is what really
+  // makes the sound: the contact pulse, about a third of a millisecond long, plus a heavier pulse
+  // for the weight behind it and a knock so damped it dies within two swings, so it adds body but
+  // no pitch. Then it's smoothed so the top isn't harsh. Harder = shorter pulse = brighter.
   bank.clack = levels([0.08, 0.3, 0.55, 0.8, 1], 4, 0.03, (d, sr, h) => {
-    pulse(d, sr, 0.00032 - 0.00014 * h + rnd(-0.00002, 0.00002), 1);
-    pulse(d, sr, 0.0009 + rnd(-0.00005, 0.00005), 0.45, 0.00012);        // the weight behind it
-    pulse(d, sr, 0.0002, 0.3 * h, 0.0004);                                // a second, smaller snap
-    hiss(d, sr, 'bp', 3000 + 2000 * h, 0.5, 0.0009 + 0.0004 * h, 0.5 + 0.3 * h);
-    hiss(d, sr, 'lp', 1400, 0.6, 0.0012, 0.35);                          // dense low-mid grit, not a tone
+    pulse(d, sr, 0.0004 - 0.00013 * h + rnd(-0.00002, 0.00002), 1);
+    pulse(d, sr, 0.0014 + rnd(-0.00005, 0.00005), 0.65, 0.0001);
+    ring(d, sr, [[(1200 + 400 * h) * rnd(0.95, 1.05), 0.0014, 0.5], [rnd(520, 580), 0.0018, 0.3]]);
+    biquad(d, sr, 'lp', 5000 + 3000 * h, 0.6);
   });
   // Cue tip on the white: a meaty "thock": a low punch, a woody knock up the cue, and the ball
   // clicking off the tip. Harder = more punch and more click.
