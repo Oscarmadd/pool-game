@@ -230,6 +230,7 @@ body.notips #hint.tip{display:none}
     <button id="replayAgain" class="corner" hidden title="Watch it again from the start (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Again</span></button>
     <button id="replaySlow" class="corner" hidden aria-pressed="false" title="Slow motion on/off (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M10 2h4"/></svg><span>Slow-mo</span></button>
     <button id="replayDone" class="corner" hidden title="Back to the game (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Done</span></button>
+    <button id="skipBtn" class="corner" hidden title="Missed it? Stop the balls and set the same shot up again (Space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7z"/><path d="M14 5l0 14M18 5v14"/></svg><span>Skip</span></button>
     <button id="pathBtn" class="corner" hidden aria-pressed="false" title="Show how to pot it: pick a pocket and see the path (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><circle cx="13" cy="10" r="2.5" stroke-dasharray="2 1.6"/><path d="M7 16l4-4M15 8l4-4"/><path d="M15.5 4H19v3.5"/></svg><span>Show path</span></button>
     <button id="viewBtn" class="corner" aria-pressed="false" title="Look down on the whole table without shooting (T)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Overview</span></button>
   </div>
@@ -4627,7 +4628,7 @@ function trainResult(v) {
   autoAim();       // and the cue lies behind the white, not across the table
   const first = !train.missed;
   train.missed = true;
-  setReport('<strong>Missed.</strong> ' + why + ' Same shot again.' + (train.pathOn ? '' : first ? ' You can switch on <strong>Show path</strong> (P) now.' : ''), true);
+  setReport((v.skipped ? '<strong>Skipped.</strong>' : '<strong>Missed.</strong> ' + why) + ' Same shot again.' + (train.pathOn ? '' : first ? ' You can switch on <strong>Show path</strong> (P) now.' : ''), true);
   pendingView = 'top';
   if (train.pathOn && train.path && train.path.busy) trainPick(train.pocket);   // it was still working it out when they shot
   trainDraw();
@@ -4863,6 +4864,7 @@ function trainUI(h, v, look) {
   const replaying = typeof replay !== 'undefined' && replay && replay.on;
   pathBtn.hidden = !on || !train.missed || state !== 'aim' || game.over || replaying;
   pathBtn.setAttribute('aria-pressed', train.pathOn);
+  skipBtn.hidden = !on || state !== 'moving' || replaying;
   trainGroup.visible = on && state === 'aim' && !replaying;
   if (!on || state !== 'aim' || replaying || look) return;
   if (v === 'top') {
@@ -4872,6 +4874,24 @@ function trainUI(h, v, look) {
   } else if (v === 'cue' && train.missed) h.textContent += train.pathOn ? ' · click a pocket to change the path · P hides it' : ' · P shows the path';
 }
 pathBtn.addEventListener('click', () => { audioInit(); setTrainPath(!train.pathOn); });
+// Skip: you can see it's missed, so stop the balls now and set the same shot up again (Space or the Skip button).
+// Not once the ball has already dropped: then the pot counts.
+const skipBtn = document.getElementById('skipBtn');
+const trainCanSkip = () => RULE.training && state === 'moving' && shot && !shot.potted.includes(train.n) && !(replay && replay.on);
+function trainSkip() {
+  if (!trainCanSkip()) return;
+  for (const b of balls) b.vx = b.vz = b.ux = b.uz = b.side = 0;
+  state = 'aim';
+  const s = shot;
+  shotFx = NO_FX;
+  trainResult({ result: 'train', potted: false, cueIn: s.cuePotted, hit: s.firstHit !== null, skipped: true });
+}
+skipBtn.addEventListener('click', e => { e.stopPropagation(); trainSkip(); });
+skipBtn.addEventListener('pointerdown', e => e.stopPropagation());
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input, select, textarea, #netCard, #admin, #menu, #matchCard')) return;
+  if (e.key === ' ' && trainCanSkip()) { e.preventDefault(); trainSkip(); }
+});
 trainSel.addEventListener('change', () => {
   train.level = trainSel.value;
   try { localStorage.setItem('pool-training', train.level); } catch (e) {}
