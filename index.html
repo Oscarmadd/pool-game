@@ -4625,11 +4625,16 @@ function trainResult(v) {
   for (const b of balls) { b.mesh.visible = true; b.mesh.scale.setScalar(1); b.mesh.material.color.setScalar(1); }
   game.ballInHand = null;
   shotCount = 0;   // so getting down on it points at the ball again, like a fresh setup
-  autoAim();       // and the cue lies behind the white, not across the table
+  if (!v.skipped) autoAim();   // and the cue lies behind the white, not across the table (a skip keeps your aim)
   const first = !train.missed;
   train.missed = true;
   setReport((v.skipped ? '<strong>Skipped.</strong>' : '<strong>Missed.</strong> ' + why) + ' Same shot again.' + (train.pathOn ? '' : first ? ' You can switch on <strong>Show path</strong> (P) now.' : ''), true);
-  pendingView = 'top';
+  if (v.skipped) {
+    // Skipped: straight back down on the same shot with the same aim, gliding from wherever the camera was (no turning)
+    chasing = false; looking = false; frozen = false;
+    glideFrom.copy(cuePose.pos); glideLook.copy(cuePose.look); glideT = 0;
+    view = 'cue'; pendingView = null;
+  } else pendingView = 'top';
   if (train.pathOn && train.path && train.path.busy) trainPick(train.pocket);   // it was still working it out when they shot
   trainDraw();
   updateUI();
