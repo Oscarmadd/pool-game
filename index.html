@@ -221,6 +221,7 @@ body.home #matchCard{background:var(--bg)}
 #matchCard input.code{font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.18em;text-transform:uppercase;text-align:center;width:110px}
 #matchCard .seg{display:flex;gap:6px;flex-wrap:wrap}#matchCard .seg button{flex:1;padding:0 8px;min-height:38px;font-size:15px;white-space:nowrap}
 #matchCard #lbMode{display:grid;grid-template-columns:1fr 1fr}
+#matchCard #lbMode[hidden],#matchCard .seg[hidden],#matchCard .seg button[hidden]{display:none}
 #matchCard #mBest button{padding:0 3px}
 #matchCard .seg.col{flex-direction:column}#matchCard .seg.col button{text-align:left}
 #matchCard .seg button small{font:400 12px Barlow,sans-serif;color:var(--dim);margin-left:6px}
@@ -3933,6 +3934,16 @@ const acctSigned = () => !!(acct.user && acct.name);
 let lob = null;       // the draft: { mode, table, cloth, bestOf, brk, call, train, who: [p1, p2], names: [p1, p2] }
 let lobView = null;   // guest only: { pending, signed } from the host's last lobby message
 let lobMsg = '';      // "Getting a game code…" and the like
+// What the lobby is for, from the main menu tile (or, from the in-game menu, the game you're in). It decides which
+// modes and opponents it offers: Vs CPU only computer opponents, Online only a friend online, and so on.
+let lobKind = null;
+const LOBBY_KINDS = {
+  training: { title: 'Training', modes: ['training'], who: [[''], ['']] },
+  free:     { title: 'Free play', modes: ['free'], who: [[''], ['']] },
+  cpu:      { title: 'Vs CPU', modes: ['blackball', 'powerups'], who: [[''], ['easy', 'medium', 'hard']] },
+  online:   { title: 'Online game', modes: ['blackball', 'powerups', 'free'], who: [[''], ['online']] },
+};
+const lobbyKindNow = () => net.on ? 'online' : RULE.training ? 'training' : rulesSel.value === 'free' ? 'free' : (game.cpu[0] || game.cpu[1]) ? 'cpu' : null;
 let myName = '';      // your name for online games (also the account name once you sign in)
 try { myName = localStorage.getItem('pool-name') || ''; } catch (e) {}
 if (!myName && !game.cpu[0] && !/^Player \d$/.test(game.players[0].name)) myName = game.players[0].name;
@@ -3970,14 +3981,16 @@ function tablePreview(k) {
   const s = PREVIEW_PX, ow = t.L + 2 * (t.cushion + t.rail), oh = t.W + 2 * (t.cushion + t.rail);
   const W = 280, H = Math.round(50 * IN * s / 1 + 2 * 0.165 * s) + 4;   // tall enough for the biggest table
   const cx = W / 2, cy = H / 2, X = x => (cx + x * s).toFixed(1), Y = y => (cy + y * s).toFixed(1);
-  const rail = `<rect x="${X(-ow / 2)}" y="${Y(-oh / 2)}" width="${(ow * s).toFixed(1)}" height="${(oh * s).toFixed(1)}" rx="${(0.05 * s).toFixed(1)}" fill="#5a2e14" stroke="#2a1508"/>`;
-  const cl = t.L / 2 + t.cushion, cw = t.W / 2 + t.cushion;
-  const bed = `<rect x="${X(-cl)}" y="${Y(-cw)}" width="${(2 * cl * s).toFixed(1)}" height="${(2 * cw * s).toFixed(1)}" fill="${col}" stroke="rgba(0,0,0,.35)"/>`
-    + `<rect x="${X(-t.L / 2)}" y="${Y(-t.W / 2)}" width="${(t.L * s).toFixed(1)}" height="${(t.W * s).toFixed(1)}" fill="none" stroke="rgba(255,255,255,.12)"/>`;
-  const pr = c => (c.mouth / 2 * 1.05 * s).toFixed(1);
-  let pk = '';
-  for (const sx of [-1, 1]) for (const sy of [-1, 1]) pk += `<circle cx="${X(sx * t.L / 2)}" cy="${Y(sy * t.W / 2)}" r="${pr(t.corner)}" fill="#050403"/>`;
-  for (const sy of [-1, 1]) pk += `<circle cx="${X(0)}" cy="${Y(sy * (t.W / 2 + t.side.mouth * 0.12))}" r="${pr(t.side)}" fill="#050403"/>`;
+  // The game's own cushion and pocket shapes for this table (applySpec builds them; then put the live table's back)
+  applySpec(k);
+  const cush = CUSHIONS.map(p => p.map(q => [...q])), pockets = POCKETS.map(p => ({ x: p.x, z: p.z, r: p.r })), ca = CA, cb = CB;
+  applySpec(tableKey);
+  const pts = poly => poly.map(([x, z]) => X(x) + ',' + Y(z)).join(' ');
+  const rail = `<rect x="${X(-ow / 2)}" y="${Y(-oh / 2)}" width="${(ow * s).toFixed(1)}" height="${(oh * s).toFixed(1)}" rx="${(0.03 * s).toFixed(1)}" fill="#5a2e14" stroke="#2a1508"/>`;
+  // Cloth bed out to the backs of the cushions, the pocket holes cut through it (and into the rail), then the cushions
+  const bed = `<rect x="${X(-ca)}" y="${Y(-cb)}" width="${(2 * ca * s).toFixed(1)}" height="${(2 * cb * s).toFixed(1)}" fill="${col}"/>`;
+  const pk = pockets.map(p => `<circle cx="${X(p.x)}" cy="${Y(p.z)}" r="${(p.r * s).toFixed(2)}" fill="#050403"/>`).join('');
+  const cu = cush.map(poly => `<polygon points="${pts(poly)}" fill="${col}" stroke="rgba(0,0,0,.45)" stroke-width=".6"/><polygon points="${pts(poly)}" fill="rgba(0,0,0,.22)"/>`).join('');
   // Baulk line (UK) or head string, and the rack on the foot spot
   const line = `<line x1="${X(-t.L / 2 + t.L / (k === 'uk7' ? 5 : 4))}" y1="${Y(-t.W / 2)}" x2="${X(-t.L / 2 + t.L / (k === 'uk7' ? 5 : 4))}" y2="${Y(t.W / 2)}" stroke="rgba(255,255,255,.28)" stroke-width="1"/>`;
   const r = t.ball / 2, fx = t.L / 4, cols = k === 'uk7' ? ['#c4161c', '#f6c419'] : ['#e8b40f', '#1d4fa8', '#c4161c', '#5a2a7a', '#e2681b', '#1f7a3a', '#7a1a1a'];
@@ -3991,7 +4004,7 @@ function tablePreview(k) {
   const ft = m => { const i = m / IN; return (i % 12 ? Math.floor(i / 12) + "' " + Math.round(i % 12) + '"' : i / 12 + "'"); };
   const inch = m => String(Math.round(m / IN * 100) / 100) + '"';
   const [size, kind] = t.name.split(' · ');
-  return `<b>${size} · ${kind}</b><svg viewBox="0 0 ${W} ${H}" role="img">${rail}${bed}${pk}${line}${balls}</svg>`
+  return `<b>${size} · ${kind}</b><svg viewBox="0 0 ${W} ${H}" role="img">${rail}${bed}${pk}${cu}${line}${balls}</svg>`
     + `<p>Playing area ${ft(t.L)} × ${ft(t.W)} · balls ${inch(t.ball)}${t.cueBall !== t.ball ? ' (white ' + inch(t.cueBall) + ')' : ''} · corner pockets ${inch(t.corner.mouth)}</p>`;
 }
 const lbPreview = lobEl('lbPreview');
@@ -4020,7 +4033,8 @@ function lobbyRender() {
   const L = lob, guest = lobbyGuest(), host = net.on && net.host, ro = guest;
   const online = net.on || L.who[1] === 'online', r = RULESETS[L.mode], turns = !!r.groupNames;
   const press = (b, on) => b.setAttribute('aria-pressed', !!on);
-  lobEl('matchTitle').textContent = net.on ? 'Match lobby' : 'New match';
+  const K = LOBBY_KINDS[lobKind] || null;
+  lobEl('matchTitle').textContent = K ? K.title : net.on ? 'Match lobby' : 'New match';
   const st = lobEl('lbStatus');
   st.hidden = !net.on;
   st.classList.toggle('ok', net.connected);
@@ -4029,9 +4043,11 @@ function lobbyRender() {
   // Game mode
   for (const b of lobEl('lbMode').children) {
     press(b, b.dataset.m === L.mode);
-    b.disabled = ro || (b.dataset.m === 'training' && online);   // training is practice on your own
+    b.hidden = K ? !K.modes.includes(b.dataset.m) : b.dataset.m === 'training' && online;   // only this kind of game's modes
+    b.disabled = ro;
   }
-  lobEl('lbModeNote').textContent = MODE_NOTES[L.mode] + (online && !guest ? ' (Training is only on your own.)' : '');
+  lobEl('lbMode').hidden = K && K.modes.length < 2;
+  lobEl('lbModeNote').textContent = MODE_NOTES[L.mode];
 
   // Players: names, person or computer, and the online friend
   lobEl('lbPlayers').hidden = L.mode === 'training';
@@ -4042,8 +4058,11 @@ function lobbyRender() {
     if (document.activeElement !== inp) inp.value = friendSlot && host && !net.friend ? '' : L.names[i] || '';
     inp.disabled = ro || friendSlot;
     inp.placeholder = friendSlot ? (host ? 'Waiting for your friend…' : 'Your friend') : 'Player ' + (i + 1);
+    const allow = K ? K.who[i] : ['', ...CPU_IDS];   // opened from the in-game menu after a 2-player game: no online here
+    lobEl('mWho' + i).hidden = allow.length < 2;     // only one choice (you, or your friend online): nothing to pick
     for (const b of lobEl('mWho' + i).children) {
       const l = b.dataset.l, cpu = CPU_IDS.includes(l);
+      b.hidden = !allow.includes(l);
       press(b, (L.who[i] || '') === l);
       b.disabled = ro || (cpu && !turns) || (cpu && (net.on || (i === 0 && L.who[1] === 'online')))
         || (net.on && net.started && (i === 0 || l !== 'online'));   // a friend is (or was) here: leave the online game to change this
@@ -4088,7 +4107,7 @@ function lobbyRender() {
   for (const b of lobEl('lbTrainLv').children) { press(b, b.dataset.l === L.train); b.disabled = ro; }
 
   // Bottom row: join a game, start, cancel / leave
-  lobEl('lbJoin').hidden = net.on || !!net.peer;
+  lobEl('lbJoin').hidden = net.on || !!net.peer || lobKind !== 'online';
   const start = lobEl('matchStart');
   start.hidden = guest;
   start.disabled = L.mode !== 'training' && L.who[1] === 'online' && !net.connected;
@@ -4105,6 +4124,7 @@ function lobbyRender() {
 
 function lobbyShow(on) {
   if (on && !lobbyIsOpen()) {
+    lobKind = lobbyKindNow();   // homePick sets it from the main menu tile right after
     if (!(lobbyGuest() && lob)) lob = lobbyDraft();
     netError('');
     lobEl('matchCard').hidden = false;
@@ -4135,6 +4155,7 @@ function lobbyGot(m) {
   if (net.host) return;
   lobView = { pending: !!m.pending, signed: Array.isArray(m.signed) ? [!!m.signed[0], !!m.signed[1]] : [false, false] };
   if (m.s) lob = lobbyClean(m.s);
+  lobKind = 'online';
   if (m.open) { if (!lobbyIsOpen()) { netError(''); lobEl('matchCard').hidden = false; setMenu(false); } }
   else { lobEl('matchCard').hidden = true; lob = null; homeShow(false); }   // the host started: off the main menu
   lobbyRender();
@@ -4414,6 +4435,7 @@ function homePick(kind, direct) {
   audioInit();
   if (kind === 'online' && !direct) { bwShow(true); return; }   // the list of open games first (section 9d)
   lobbyShow(true);
+  lobKind = kind;
   if (!lob || lobbyGuest()) return;
   const keepMode = ['blackball', 'powerups'].includes(lob.mode) ? lob.mode : 'blackball';
   if (lob.who[1] === 'online' && kind !== 'online' && (net.on || net.peer)) leaveOnline(false);
