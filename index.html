@@ -246,6 +246,26 @@ body.notips #hint.tip{display:none}
 #fxLine[hidden]{display:none}
 #fxLine .a{color:#e0a04a}#fxLine .d{color:#6fa8dc}
 @media(max-width:900px){.pu .tx em{display:none}.pu{width:200px}}
+/* Chat with the other player online: a corner button (only while online), and a small box under it that only shows when opened */
+#rightBtns #chatBtn{position:relative;top:auto}
+#chatBadge{position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--brass);color:#1a1510;font:700 12px/19px Barlow,sans-serif;text-align:center}
+#chatBadge[hidden]{display:none}
+#chatBox,#chatPeek{position:absolute;right:12px;top:64px;z-index:4;width:300px;max-width:calc(100% - 24px);cursor:auto}
+#chatBox{display:flex;flex-direction:column;max-height:max(150px,calc(100% - 240px));background:rgba(18,16,14,.92);border:1px solid rgba(255,255,255,.16);border-radius:10px;overflow:hidden}
+#chatBox[hidden],#chatPeek[hidden]{display:none}
+#chatBox .ch{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 4px 12px;border-bottom:1px solid rgba(255,255,255,.1);font:700 16px "Barlow Condensed",sans-serif}
+#chatBox .ch button{min-height:32px;width:32px;padding:0;background:none;border:0;display:grid;place-items:center}
+#chatBox .ch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#chatLog{flex:1;overflow-y:auto;padding:6px 12px;font-size:15px;line-height:1.35;display:flex;flex-direction:column;gap:3px;min-height:60px}
+#chatLog:empty::before{content:"No messages yet. Say hi!";color:var(--dim)}
+.cl{overflow-wrap:anywhere}.cl b{color:var(--brass);margin-right:6px}.cl.me b{color:#8fc7a6}.cl.sys{color:var(--dim);font-style:italic}
+#chatForm{display:flex;gap:6px;padding:6px;border-top:1px solid rgba(255,255,255,.1)}
+#chatIn{flex:1;font:15px Barlow,sans-serif;color:var(--ink);background:#2a2520;border:1px solid #3d352d;border-radius:8px;padding:0 10px;min-height:36px}
+#chatIn:focus{outline:2px solid var(--brass);outline-offset:0}
+#chatForm button{min-height:36px;padding:0 12px}
+#chatPeek{pointer-events:none;background:rgba(18,16,14,.88);border-radius:10px;padding:7px 12px;font-size:15px;line-height:1.35;transition:opacity .4s}
+#chatPeek.fade{opacity:0}
+@media(max-height:500px){#chatBox,#chatPeek{top:58px;right:8px}}
 @media(max-width:600px){#puBox{flex-direction:column;bottom:10px;max-width:calc(100% - 190px);gap:5px}.pu{width:auto;padding:5px 7px;gap:6px}.pu .ic{width:26px;height:26px}.pu .ic svg{width:16px;height:16px}.pu .tx b{font-size:15px}.pu button{min-height:32px;padding:0 9px}}
 #volSlider{flex:1;accent-color:var(--brass);cursor:pointer}
 /* Small screens: icon-only corner buttons, and a footer that stays one or two slim rows so the table keeps the room */
@@ -267,6 +287,7 @@ body.notips #hint.tip{display:none}
     <button id="skipBtn" class="corner" hidden title="Missed it? Stop the balls and set the same shot up again (Space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7z"/><path d="M14 5l0 14M18 5v14"/></svg><span>Skip</span></button>
     <button id="pathBtn" class="corner" hidden aria-pressed="false" title="Show how to pot it: pick a pocket and see the path (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><circle cx="13" cy="10" r="2.5" stroke-dasharray="2 1.6"/><path d="M7 16l4-4M15 8l4-4"/><path d="M15.5 4H19v3.5"/></svg><span>Show path</span></button>
     <button id="viewBtn" class="corner" aria-pressed="false" title="Look down on the whole table without shooting (T)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Overview</span></button>
+    <button id="chatBtn" class="corner" hidden aria-expanded="false" aria-controls="chatBox" title="Chat with the other player (Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Chat</span><b id="chatBadge" hidden>0</b></button>
   </div>
   <div id="menuScrim"></div>
   <aside id="menu" role="dialog" aria-label="Menu">
@@ -289,6 +310,12 @@ body.notips #hint.tip{display:none}
   </aside>
   <div id="banner"><div id="score" hidden></div><b id="turnText">Player 1 to break</b><span id="fxLine" hidden></span><span id="hint">Move to aim · press and drag back to pull the cue · let go to shoot · ← → fine aim</span></div>
   <div id="puBox" hidden aria-label="Power-ups"></div>
+  <div id="chatBox" hidden role="dialog" aria-label="Chat">
+    <div class="ch"><span>Chat</span><button id="chatClose" aria-label="Close chat" title="Close (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="chatLog" aria-live="polite"></div>
+    <form id="chatForm" autocomplete="off"><input id="chatIn" maxlength="200" placeholder="Type a message…" aria-label="Message"><button>Send</button></form>
+  </div>
+  <div id="chatPeek" hidden aria-hidden="true"></div>
   <div id="spinBox" hidden>
     <div id="spinBall" role="slider" tabindex="0" aria-label="Where to hit the cue ball (W A S D to move, X to centre)"><i id="spinDot"></i></div>
     <span id="spinLabel">Centre</span>
@@ -923,6 +950,7 @@ function updateUI() {
   if (typeof replay !== 'undefined' && replay) replayUI(h);
   if (typeof trainUI !== 'undefined') trainUI(h, v, look);
   if (typeof callUI !== 'undefined') callUI(h, v, look);
+  if (typeof chatUI !== 'undefined') chatUI();
   // How-to hints can be switched off in the menu; "waiting for…" / "watching…" lines always show
   h.classList.toggle('tip', !(!net.on && cpuAt(game.turn)) && !(net.on && !myTurn()) && !h.dataset.call);
 }
@@ -3415,6 +3443,7 @@ function onData(m) {
       case 'next':   // the guest pressed Next frame (or New match once it's been won)
         if (net.host && game.over) { game.matchOver ? newMatch() : newFrame(1 - game.breaker); netHostReset(); }
         break;
+      case 'chat': chatGot(m); break;   // a chat message from the other player
       case 'bye': dropped(true); break;
     }
   } catch (e) { console.error('online message', m.t, e); }
@@ -3552,6 +3581,7 @@ function leaveOnline(tell) {
   if (peer) setTimeout(() => { try { peer.destroy(); } catch (e) {} }, 200);
   // A shot we were watching just finishes here and gets judged locally
   Object.assign(net, { on: false, host: false, connected: false, watch: null, started: false });
+  if (typeof chatClear !== 'undefined') chatClear();
   hideCard();
   updateUI();
 }
@@ -5388,6 +5418,8 @@ async function acctLoadMe() {
   const { data: st } = await acct.sb.from('stats').select('*').eq('user_id', id).maybeSingle();
   if (!acct.user || acct.user.id !== id) return;
   acct.stats = st || null;
+  // Signed in: use the account name online too, unless a name has already been typed there
+  if (acct.name && !netEl('netName').value.trim()) netEl('netName').value = acct.name;
   acctShow();
   if (!acctEl('acctCard').hidden && acct.mode === 'me') acctMode('me');
 }
@@ -5563,6 +5595,102 @@ addEventListener('keydown', e => {
   else if (!acctEl('acctCard').hidden) { e.stopImmediatePropagation(); acctOpen(false); }
 }, true);
 acctInit();
+
+// ================================================================
+// 14. CHAT (online games only): messages go over the same connection as the game.
+// The Chat button sits with the top-right corner buttons; the box opens under it and closes again with Esc or ×.
+// Typing in it never reaches the game's keys (every key handler skips inputs).
+// ================================================================
+// (var, so updateUI can safely ask before this part of the script has run)
+var chat = { open: false, unread: 0, lastSent: 0, peekT: 0 };
+var chatBtn = netEl('chatBtn'), chatBox = netEl('chatBox'), chatLog = netEl('chatLog'), chatIn = netEl('chatIn'), chatPeek = netEl('chatPeek');
+const chatOn = () => net.on && net.started;
+const myChatName = () => (acct.user && acct.name) || game.players[net.me].name;
+function chatUI() {
+  if (!chat) return;
+  const on = chatOn();
+  chatBtn.hidden = !on;
+  if (!on && chat.open) chatShow(false);
+  chatIn.disabled = !net.connected;
+  chatIn.placeholder = net.connected ? 'Type a message…' : 'Not connected';
+  chatBtn.setAttribute('aria-expanded', chat.open);
+  chatBtn.setAttribute('aria-pressed', chat.open);
+  netEl('chatBadge').hidden = !chat.unread;
+  netEl('chatBadge').textContent = chat.unread > 9 ? '9+' : chat.unread;
+}
+function chatShow(on, focus) {
+  chat.open = on;
+  chatBox.hidden = !on;
+  if (on) {
+    chat.unread = 0; chatPeek.hidden = true;
+    chatLog.scrollTop = chatLog.scrollHeight;
+    if (focus && !chatIn.disabled) chatIn.focus();
+  } else if (document.activeElement === chatIn) chatIn.blur();
+  chatUI();
+}
+function chatLine(name, text, cls) {
+  const d = document.createElement('div');
+  d.className = 'cl ' + cls;
+  if (name) { const b = document.createElement('b'); b.textContent = name; d.append(b); }
+  d.append(text);
+  const atEnd = chatLog.scrollHeight - chatLog.scrollTop - chatLog.clientHeight < 30;
+  chatLog.append(d);
+  while (chatLog.children.length > 100) chatLog.firstChild.remove();
+  if (atEnd || cls === 'me') chatLog.scrollTop = chatLog.scrollHeight;
+}
+function chatSend() {
+  const text = chatIn.value.replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (!text || !net.connected) return;
+  const now = performance.now();
+  if (now - chat.lastSent < 300) return;   // no flooding
+  chat.lastSent = now;
+  const name = myChatName();
+  netSend({ t: 'chat', text, name });
+  chatLine(name, text, 'me');
+  chatIn.value = '';
+}
+function chatGot(m) {
+  if (!chatOn()) return;
+  const text = String(m.text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (!text) return;
+  const name = String(m.name || '').replace(/\s+/g, ' ').trim().slice(0, 24) || game.players[1 - net.me].name;
+  chatLine(name, text, 'them');
+  if (chat.open && !document.hidden) return;
+  chat.unread++;
+  // Closed: show the message for a few seconds under the Chat button, then fade it out
+  if (!chat.open) {
+    chatPeek.textContent = '';
+    const b = document.createElement('b'); b.textContent = name + ': '; b.style.color = 'var(--brass)';
+    chatPeek.append(b, text);
+    chatPeek.hidden = false; chatPeek.classList.remove('fade');
+    clearTimeout(chat.peekT);
+    chat.peekT = setTimeout(() => { chatPeek.classList.add('fade'); chat.peekT = setTimeout(() => { chatPeek.hidden = true; }, 400); }, 5000);
+  }
+  chatUI();
+}
+function chatClear() {
+  if (!chat) return;
+  chatLog.textContent = ''; chat.unread = 0; chatPeek.hidden = true;
+  chatShow(false);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && chat.open && chat.unread) { chat.unread = 0; chatUI(); } });
+chatBtn.addEventListener('click', () => chatShow(!chat.open, true));
+netEl('chatClose').addEventListener('click', () => chatShow(false));
+netEl('chatForm').addEventListener('submit', e => { e.preventDefault(); chatSend(); });
+chatBox.addEventListener('pointerdown', e => e.stopPropagation());
+chatIn.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); chatShow(false); }
+});
+// Enter opens the chat and puts you in the box (when you're not typing somewhere else or on a button)
+addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.repeat || !chatOn() || chat.open && document.activeElement === chatIn) return;
+  if (e.target.closest && e.target.closest('input, select, textarea, button, #netCard, #admin, #menu, #matchCard, #acctCard, #boardCard')) return;
+  e.preventDefault();
+  chatShow(true, true);
+});
+// Clicking the table hands the keys back to the game (the box stays open)
+el.addEventListener('pointerdown', () => { if (document.activeElement === chatIn) chatIn.blur(); }, true);
+chatUI();
 
 game.breaker = tossBreaker();   // the first match on opening the page gets a coin toss too
 useTable(startKey);
