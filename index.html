@@ -723,11 +723,14 @@ function takeMatch(g) {
   game.history = Array.isArray(g.history) ? g.history.map(w => w ? 1 : 0) : [];
   game.matchOver = !!g.matchOver;
 }
+// Who breaks the first frame of a match: a coin toss (after that the break alternates frame by frame).
+// Online, only the host tosses it and the result reaches the guest with the rest of the table.
+const tossBreaker = () => Math.random() < 0.5 ? 0 : 1;
 // Fresh match with the same names and length: scores back to 0, then a new frame
-function newMatch(breaker) {
+function newMatch() {
   for (const p of game.players) p.frames = 0;
   game.history = []; game.matchOver = false;
-  newFrame(breaker);
+  newFrame(tossBreaker());
 }
 try {   // names and match length from last time, for local play
   const m = JSON.parse(localStorage.getItem('pool-match') || 'null');
@@ -3324,11 +3327,11 @@ function onData(m) {
         if (!net.host) break;
         net.friend = cleanName(m.name, 'Player 2');
         if (!net.started) {
-          // First time in: fresh match, host breaks
+          // First time in: fresh match, with a coin toss for the break
           net.started = true;
           game.players[0].name = cleanName(netEl('netName').value, 'Player 1');
           game.players[1].name = net.friend;
-          newMatch(0);
+          newMatch();
           netHostReset();
         } else if (m.seq < 0 && net.watch) {
           // They reloaded in the middle of their own shot, so it's gone from their side. The copy we're
@@ -3380,7 +3383,7 @@ function onData(m) {
         applyPowerup(m.who, m.id, m.wall);
         break;
       case 'next':   // the guest pressed Next frame (or New match once it's been won)
-        if (net.host && game.over) { (game.matchOver ? newMatch : newFrame)(1 - game.breaker); netHostReset(); }
+        if (net.host && game.over) { game.matchOver ? newMatch() : newFrame(1 - game.breaker); netHostReset(); }
         break;
       case 'bye': dropped(true); break;
     }
@@ -3633,13 +3636,14 @@ rulesSel.addEventListener('change', () => {
   RULE = RULESETS[rulesSel.value];
   for (const p of game.players) p.frames = 0;
   game.history = []; game.matchOver = false;
+  game.breaker = tossBreaker();   // new rules = a new match, so a fresh toss for the break
   try { localStorage.setItem('pool-rules', rulesSel.value); } catch (e) {}
   useTable(tableSel.value);
 });
 document.getElementById('nextBtn').addEventListener('click', () => {
   // Online the host starts the next frame for both of you; the guest's button asks the host to
   if (net.on && !net.host) { netSend({ t: 'next' }); return; }
-  (game.matchOver ? newMatch : newFrame)(1 - game.breaker); netHostReset();
+  game.matchOver ? newMatch() : newFrame(1 - game.breaker); netHostReset();
 });
 
 // ---- Match set-up card: names (local play) and best of 3 / 5 / 7 ----
@@ -3693,8 +3697,8 @@ matchEl('matchStart').addEventListener('click', () => {
   game.bestOf = matchPick;
   saveMatch();
   matchOpen(false);
-  newMatch(0);
-  setReport('<strong>New match' + (game.bestOf ? ', best of ' + game.bestOf : '') + '.</strong> ' + game.players[0].name + ' to break.');
+  newMatch();
+  setReport('<strong>New match' + (game.bestOf ? ', best of ' + game.bestOf : '') + '.</strong> ' + game.players[game.breaker].name + ' wins the toss and breaks.');
   netHostReset();
 });
 
@@ -5432,6 +5436,7 @@ addEventListener('keydown', e => {
 }, true);
 acctInit();
 
+game.breaker = tossBreaker();   // the first match on opening the page gets a coin toss too
 useTable(startKey);
 requestAnimationFrame(frame);
 }
