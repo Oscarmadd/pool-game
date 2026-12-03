@@ -43,6 +43,9 @@ select:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 .corner:hover{background:rgba(52,45,39,.95)}
 .corner svg{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #menuBtn{left:12px}
+/* key hints on the corner buttons (keyboard and mouse only) */
+.corner kbd{font:600 11px/1 system-ui,sans-serif;padding:3px 5px;border:1px solid rgba(255,255,255,.28);border-bottom-width:2px;border-radius:4px;opacity:.7;color:var(--ink)}
+@media (hover:none),(max-width:600px){.corner kbd{display:none}}
 /* top-right group: Replay and Overview (or, during a replay, Again / Slow-mo / Done) */
 #rightBtns{position:absolute;top:12px;right:12px;z-index:3;display:flex;gap:8px}
 #rightBtns .corner{position:static}
@@ -418,15 +421,15 @@ body.home #netCard{z-index:22}
   <div class="hrow"><button id="homeSet">Settings</button><button id="homeAcct" hidden>Sign in</button><button id="homeBoard" hidden>Leaderboards</button></div>
 </div>
 <div id="stage">
-  <button id="menuBtn" class="corner" aria-expanded="false" aria-controls="menu" title="Menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+  <button id="menuBtn" class="corner" aria-expanded="false" aria-controls="menu" title="Menu (Esc or M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span><kbd>Esc</kbd></button>
   <div id="rightBtns">
-    <button id="replayBtn" class="corner" hidden title="Watch the last shot again from above (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M10 9l5 3-5 3z"/></svg><span>Replay</span></button>
+    <button id="replayBtn" class="corner" hidden title="Watch the last shot again from above (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M10 9l5 3-5 3z"/></svg><span>Replay</span><kbd>R</kbd></button>
     <button id="replayAgain" class="corner" hidden title="Watch it again from the start (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span>Again</span></button>
     <button id="replaySlow" class="corner" hidden aria-pressed="false" title="Slow motion on/off (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M10 2h4"/></svg><span>Slow-mo</span></button>
     <button id="replayDone" class="corner" hidden title="Back to the game (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Done</span></button>
     <button id="skipBtn" class="corner" hidden title="Missed it? Stop the balls and set the same shot up again (Space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7z"/><path d="M14 5l0 14M18 5v14"/></svg><span>Skip</span></button>
     <button id="pathBtn" class="corner" hidden aria-pressed="false" title="Show how to pot it: pick a pocket and see the path (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><circle cx="13" cy="10" r="2.5" stroke-dasharray="2 1.6"/><path d="M7 16l4-4M15 8l4-4"/><path d="M15.5 4H19v3.5"/></svg><span>Show path</span></button>
-    <button id="viewBtn" class="corner" aria-pressed="false" title="Look down on the whole table without shooting (T)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Overview</span></button>
+    <button id="viewBtn" class="corner" aria-pressed="false" title="Look down on the whole table without shooting (T)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Overview</span><kbd>T</kbd></button>
     <button id="chatBtn" class="corner" hidden aria-expanded="false" aria-controls="chatBox" title="Chat with the other player (Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Chat</span><b id="chatBadge" hidden>0</b></button>
   </div>
   <div id="menuScrim"></div>
@@ -2689,10 +2692,10 @@ addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('select, input, #netCard, #admin, #menu, #acctCard, #boardCard')) return;
   if (state !== 'aim' || game.over || !myTurn()) return;
   // T (or the Overview button) toggles the "just looking" top view; Esc also leaves it
-  if (e.key === 't' || e.key === 'T' || (looking && e.key === 'Escape')) { setLook(!looking); return; }
+  if (e.key === 't' || e.key === 'T' || (looking && e.key === 'Escape')) { e.escUsed = true; setLook(!looking); return; }
   if (looking) return;   // no aiming, spin or ball in hand while just looking
   // With ball in hand you can pop back up (V or Esc) to move the white again
-  if ((e.key === 'v' || e.key === 'V' || e.key === 'Escape') && canPlace() && view === 'cue') { setView('top'); return; }
+  if ((e.key === 'v' || e.key === 'V' || e.key === 'Escape') && canPlace() && view === 'cue') { e.escUsed = true; setView('top'); return; }
   if ((e.key === 'v' || e.key === 'V') && view === 'top') { autoAim(); setView('cue'); return; }
   const k = e.key.toLowerCase();
   if (view === 'cue' && 'wasdx'.includes(k) && k.length === 1) {
@@ -6576,6 +6579,13 @@ homeShow(true);
   if (j) { bwShow(true); netEl('bwCode').value = j.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); netEl('bwJoin').focus(); }
 }
 requestAnimationFrame(frame);
+// Esc opens the menu (registered last, so every other Esc gets its turn first) when nothing else on screen wanted it (closing a card, leaving Overview or a replay, and so on)
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.escUsed || e.repeat || document.body.classList.contains('menu') || homeOn()) return;
+  if (e.target.closest && e.target.closest('input, select, textarea')) return;
+  if (['setCard', 'matchCard', 'bwCard', 'netCard', 'acctCard', 'boardCard'].some(id => !document.getElementById(id).hidden)) return;
+  setMenu(true);
+});
 }
 </script>
 </body>
