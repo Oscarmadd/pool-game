@@ -130,7 +130,7 @@ body.notips #hint.tip{display:none}
 #home .ht{text-align:center}
 #home h1{font:700 clamp(56px,9vw,96px)/.9 "Barlow Condensed",sans-serif;letter-spacing:.01em;margin:0}
 #home .ht p{margin:10px 0 0;color:var(--dim)}
-#home .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:min(980px,100%)}
+#home .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;width:min(1180px,100%)}
 #home .tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;min-height:190px;padding:20px;border-radius:14px;border:1px solid #3d352d;background:linear-gradient(180deg,#221e19,#191613)}
 #home .tile:hover{border-color:var(--brass);background:linear-gradient(180deg,#2a241d,#1c1915)}
 #home .tile svg{width:40px;height:40px;fill:none;stroke:var(--brass);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -138,6 +138,7 @@ body.notips #hint.tip{display:none}
 #home .tile span{font:400 14px/1.35 Barlow,sans-serif;color:var(--dim)}
 #home .hrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #home .hrow button{min-width:140px}
+@media(max-width:1000px){#home .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:820px){#home .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#home .tile{min-height:140px}}
 body.home #matchCard,body.home #setCard,body.home #netCard{position:fixed;z-index:21}
 body.home #matchCard{background:var(--bg)}
@@ -410,6 +411,7 @@ body.home #netCard{z-index:22}
   <div class="tiles">
     <button class="tile" data-h="training"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="3"/><circle cx="16" cy="8" r="3"/><path d="M9.2 14.8l4.6-4.6" stroke-dasharray="2 2"/><path d="M18 4l2-2M20 6h2"/></svg><b>Training</b><span>Pot practice on your own. One ball and the white, set up for a pot.</span></button>
     <button class="tile" data-h="free"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="8" r="2.6"/><circle cx="12" cy="15" r="2.6"/><circle cx="18" cy="7" r="2.6"/><path d="M3 21h18"/></svg><b>Free play</b><span>No turns and no rules. Just knock balls round.</span></button>
+    <button class="tile" data-h="local"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5M13.5 15.3c1-.9 2.2-1.3 3.5-1.3 2.4 0 4.3 1.7 4.8 5"/></svg><b>Local play</b><span>Two people, one screen: take turns at the table.</span></button>
     <button class="tile" data-h="cpu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="2"/><path d="M12 3v4M9 12h.01M15 12h.01M9 15.5h6M2 12h3M19 12h3"/></svg><b>Vs CPU</b><span>Blackball against the computer: easy, medium or hard.</span></button>
     <button class="tile" data-h="online"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><b>Online</b><span>Invite a friend with a code, or join theirs.</span></button>
   </div>
@@ -3940,10 +3942,11 @@ let lobKind = null;
 const LOBBY_KINDS = {
   training: { title: 'Training', modes: ['training'], who: [[''], ['']] },
   free:     { title: 'Free play', modes: ['free'], who: [[''], ['']] },
+  local:    { title: 'Local play', modes: ['blackball', 'powerups'], who: [[''], ['']] },
   cpu:      { title: 'Vs CPU', modes: ['blackball', 'powerups'], who: [[''], ['easy', 'medium', 'hard']] },
   online:   { title: 'Online game', modes: ['blackball', 'powerups', 'free'], who: [[''], ['online']] },
 };
-const lobbyKindNow = () => net.on ? 'online' : RULE.training ? 'training' : rulesSel.value === 'free' ? 'free' : (game.cpu[0] || game.cpu[1]) ? 'cpu' : null;
+const lobbyKindNow = () => net.on ? 'online' : RULE.training ? 'training' : rulesSel.value === 'free' ? 'free' : (game.cpu[0] || game.cpu[1]) ? 'cpu' : 'local';
 let myName = '';      // your name for online games (also the account name once you sign in)
 try { myName = localStorage.getItem('pool-name') || ''; } catch (e) {}
 if (!myName && !game.cpu[0] && !/^Player \d$/.test(game.players[0].name)) myName = game.players[0].name;
@@ -4064,8 +4067,10 @@ function lobbyRender() {
       const l = b.dataset.l, cpu = CPU_IDS.includes(l);
       b.hidden = !allow.includes(l);
       press(b, (L.who[i] || '') === l);
-      b.disabled = ro || (cpu && !turns) || (cpu && (net.on || (i === 0 && L.who[1] === 'online')))
+      const off = (cpu && !turns) || (cpu && (net.on || (i === 0 && L.who[1] === 'online')))
         || (net.on && net.started && (i === 0 || l !== 'online'));   // a friend is (or was) here: leave the online game to change this
+      b.disabled = ro || off;
+      if (off && !ro) b.hidden = true;   // options that don't apply are left out, not greyed
     }
     const tags = [], me = net.on ? i === net.me : i === 0 && !L.who[0];
     if (net.on && me) tags.push('<b class="you">you</b>');
@@ -4078,9 +4083,8 @@ function lobbyRender() {
   const inv = lobEl('lbInvite');
   inv.hidden = guest || L.who[1] !== 'online' || L.mode === 'training';
   lobEl('hostBtn').hidden = net.on || !!net.peer;
-  lobEl('lbPublic').hidden = net.started;
+  lobEl('lbPublic').hidden = net.started || !browseOn();   // no list to be shown in: no switch
   lobEl('lbPublic').setAttribute('aria-pressed', browse.pub && browseOn());
-  lobEl('lbPublic').disabled = !browseOn();
   lobEl('lbCodeRow').hidden = !host || net.connected;
   lobEl('lbCode').textContent = net.code;
   lobEl('lbInviteText').textContent = !net.on && !net.peer ? 'Hosting gives you a code to send a friend (or they open the invite link). The game then runs directly between your two browsers.'
@@ -4111,7 +4115,7 @@ function lobbyRender() {
   const start = lobEl('matchStart');
   start.hidden = guest;
   start.disabled = L.mode !== 'training' && L.who[1] === 'online' && !net.connected;
-  start.title = start.disabled ? 'Waiting for your friend to join' : '';
+  start.hidden = guest || start.disabled;   // appears once your friend is here (the invite box says so meanwhile)
   lobEl('matchClose').hidden = lobbyPending();
   lobEl('matchClose').textContent = guest ? 'Close' : homeOn() ? 'Back' : 'Cancel';   // from the main menu, Back goes to it
   lobEl('lbLeave').hidden = !net.on;
@@ -4446,6 +4450,10 @@ function homePick(kind, direct) {
     const lv = CPU_IDS.includes(lob.who[1]) ? lob.who[1] : 'medium';
     lob.who = ['', lv];
     if (/^(Player \d|CPU( \w+)?|)$/.test(String(lob.names[1] || '').trim())) lob.names[1] = 'CPU ' + CPU_LEVELS[lv].name.toLowerCase();
+  } else if (kind === 'local') {
+    lob.mode = keepMode;
+    lob.who = ['', ''];
+    if (/^(Player \d|CPU( \w+)?|)$/.test(String(lob.names[1] || '').trim())) lob.names[1] = 'Player 2';
   } else if (kind === 'online') {
     lob.mode = keepMode;
     lob.who = ['', 'online']; lob.names[1] = '';
