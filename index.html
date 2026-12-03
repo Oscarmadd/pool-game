@@ -1015,7 +1015,9 @@ const cpuAt = i => !net.on && RULE.groupNames && game.cpu[i] ? CPU_LEVELS[game.c
 const myTurn = () => net.on ? net.connected && game.turn === net.me : !cpuAt(game.turn);
 // Where the camera should be for the next shot: overhead if the white has to be placed, or if it's
 // your friend's turn online or the computer's (you watch from above while they play); otherwise down on the shot.
-const nextView = () => (net.on && game.turn !== net.me) || cpuAt(game.turn) || (game.ballInHand && game.ballInHand !== 'baulk-optional') ? 'top' : 'cue';
+// On the black with no pocket called yet it's overhead too, so the pocket can be picked (it goes down once one is called).
+const nextView = () => (net.on && game.turn !== net.me) || cpuAt(game.turn) || (game.ballInHand && game.ballInHand !== 'baulk-optional')
+  || (needCall() && game.call < 0) ? 'top' : 'cue';
 
 function newFrame(breaker) {
   game.breaker = breaker; game.turn = breaker; game.call = -1;
@@ -5848,9 +5850,23 @@ let callRings = [], callRingsFor = null;
 const callCanPick = () => needCall() && state === 'aim' && !pendingView && !(replay && replay.on) && myTurn() && wallPick.i < 0;
 function setCall(qi) {
   if (qi < 0 || qi === game.call) return;
+  const first = game.call < 0;
   game.call = qi;
   setReport('Black called: <strong>' + pocketName(qi) + ' pocket</strong>.');
   updateUI();
+  // The first call made from overhead (or Overview) takes you back down on the shot, lined up on the black, after a
+  // moment to see the ring go on. Not with the white still to place: then you press anywhere as usual.
+  if (first && (view === 'top' || looking)) {
+    const key = shotCount + ':' + game.turn;
+    setTimeout(() => {
+      if (!callCanPick() || game.call !== qi || shotCount + ':' + game.turn !== key || placing) return;
+      if (looking) { setLook(false); return; }
+      if (view !== 'top' || camBlend > 0.05 || (game.ballInHand && game.ballInHand !== 'baulk-optional')) return;
+      const bl = balls.find(b => b.n === 8 && !b.potted);
+      if (bl) aimAt(bl); else autoAim();
+      setView('cue');
+    }, 350);
+  }
 }
 function callDraw(now) {
   if (callRingsFor !== POCKETS) {   // a new table: new rings
@@ -5880,7 +5896,8 @@ function callUI(h, v, look) {
   if (game.call < 0) {
     h.hidden = false; h.dataset.call = '1';
     h.textContent = "You're on the black: click the pocket you're calling for it"
-      + (look ? '' : v === 'cue' ? ', then aim and shoot as normal' : ' · press anywhere else to get down on the shot');
+      + (v === 'cue' && !look ? ', then aim and shoot as normal'
+        : game.ballInHand && game.ballInHand !== 'baulk-optional' ? '' : " and you'll go down on the shot");
   } else if (v === 'top' && !look && !game.ballInHand) {
     h.hidden = false;
     h.textContent = 'Black called: ' + pocketName(game.call) + ' pocket · click another pocket to change it · press anywhere else to get down on the shot';
