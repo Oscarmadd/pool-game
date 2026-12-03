@@ -5196,8 +5196,8 @@ addEventListener('keydown', e => {
 // Two people on one screen isn't saved (there's no telling who's who). Nor is a frame where the admin panel was
 // opened (by either player online) or the computer's level was changed after the break.
 // The database only takes one result at a time, for the signed-in player, at a sensible pace (setup.sql).
-const SUPABASE_URL = '';   // Project URL, like https://abcdefgh.supabase.co
-const SUPABASE_KEY = '';   // the publishable (anon) key: fine to be public, the database's rules decide what it may do
+const SUPABASE_URL = 'https://yzcjcsgvsdtqllmwvcum.supabase.co';   // Project URL, like https://abcdefgh.supabase.co
+const SUPABASE_KEY = 'sb_publishable_ioYkIRJSmENLWfjHOIVDgA_gk6B4Ti6';   // the publishable (anon) key: fine to be public, the database's rules decide what it may do
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js';
 const acctEl = id => document.getElementById(id);
 const acctOn = () => !!(SUPABASE_URL && SUPABASE_KEY);
