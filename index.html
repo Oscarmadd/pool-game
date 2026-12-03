@@ -6204,7 +6204,7 @@ async function acctFrameEnd() {
   const say = (t, why) => { note.textContent = t; note.hidden = false; acctLog(kind, won, why || t); };
   if (!acct.user) { say('Sign in from the menu to keep your results.', 'not signed in'); return; }
   if (kind === 'online' && !net.friendSigned) { say("Not saved: online frames only count when both players are signed in, and your opponent isn't.", 'opponent not signed in'); return; }
-  if (acctBlocked()) { say('Not saved to your stats: the admin panel was used, or the computer was changed, this frame.', 'admin panel / computer changed'); return; }
+  if (acctBlocked()) { say("Not saved: this frame doesn't count towards your stats.", 'not counted'); return; }
   // Online the same result can arrive twice (a resync after a dropped connection): only save it once.
   // puSeed is picked at random for every frame (and shared online), so it tells frames apart, even across matches.
   const key = kind + ':' + game.puSeed;
@@ -6246,7 +6246,7 @@ function acctLogHTML() {
   return '<details class="acctlog"><summary>Recent results</summary>' + log.map(r => '<div><span>'
     + new Date(r.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</span> '
     + (/^train_/.test(r.kind) ? (r.won ? 'Pot' : 'Miss') + ' in training (' + esc(r.kind.slice(6)) + ' pots)'
-       : (r.won ? 'Win' : 'Loss') + ' ' + esc(KIND_NAMES[r.kind] || r.kind)) + ': ' + esc(r.what) + '</div>').join('') + '</details>';
+       : (r.won ? 'Win' : 'Loss') + ' ' + esc(KIND_NAMES[r.kind] || r.kind)) + ': ' + esc(/admin panel/.test(r.what) ? 'not counted' : r.what) + '</div>').join('') + '</details>';
 }
 // A training shot (quietly: nothing on screen unless it fails)
 // Every shot goes in Recent results with what happened to it. Signed out, the shot report says once that
@@ -6259,7 +6259,7 @@ async function acctTrain(potted) {
     if (!acct.trainNudged) { acct.trainNudged = true; setTimeout(() => document.getElementById('report').insertAdjacentHTML('beforeend', ' <small>(You\'re not signed in, so training isn\'t being saved.)</small>')); }
     return;
   }
-  if (acctBlocked()) { log('admin panel used'); return; }
+  if (acctBlocked()) { log('not counted'); return; }
   const args = { level: train.level, potted: !!potted };
   let { data, error } = await acct.sb.rpc('record_train', args);
   if (error) {   // an expired sign-in after the page sat open: refresh it and try once more
