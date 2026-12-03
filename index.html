@@ -3236,7 +3236,7 @@ const PEERJS_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js
 const netEl = id => document.getElementById(id);
 const cleanName = (s, fallback) => String(s || '').replace(/[<>&"'`]/g, '').trim().slice(0, 16) || fallback;
 Object.assign(net, { peer: null, conn: null, code: '', started: false, lastHeard: 0, lastPing: 0,
-                     lastAim: 0, aimKey: '', retry: null, friend: '' });
+                     lastAim: 0, aimKey: '', retry: null, friend: '', friendSigned: false });
 
 function loadPeerJS() {
   if (window.Peer) return Promise.resolve();
@@ -3351,7 +3351,7 @@ function onData(m) {
   if (!m || typeof m !== 'object') return;
   try {
     switch (m.t) {
-      case 'ping': break;
+      case 'ping': net.friendSigned = !!m.signed; break;   // online frames only count when both of you are signed in
       case 'hello': {   // the guest says who they are (host only)
         if (!net.host) break;
         net.friend = cleanName(m.name, 'Player 2');
@@ -3438,7 +3438,7 @@ function netTick(now) {
   // after theirs stopped, stop waiting and jump to their result.
   if (w && w.result && (w.done || now - w.at > 2500)) applyResult(w.result);
   if (!net.connected) return;
-  if (now - net.lastPing > 2000) { net.lastPing = now; netSend({ t: 'ping' }); }
+  if (now - net.lastPing > 2000) { net.lastPing = now; netSend({ t: 'ping', signed: !!(acct.user && acct.name) }); }   // signed: whether you're signed in (section 13)
   if (now - net.lastHeard > 9000) { try { net.conn.close(); } catch (e) {} dropped(false); return; }
   if (myTurn() && state === 'aim' && !game.over && now - net.lastAim > 66) {
     net.lastAim = now;
@@ -5323,7 +5323,7 @@ addEventListener('keydown', e => {
 // works the same without it, and nothing is loaded until the two settings below are filled in.
 // What's saved, and only while you're signed in:
 //   - frames against the computer: one player is a person (you) and the other is the computer, by level
-//   - online frames, won or lost (each of you saves your own)
+//   - online frames, won or lost, but only when both of you are signed in (each of you saves your own)
 //   - every training shot: pots, tries and best run of pots in a row, by level
 // Two people on one screen isn't saved (there's no telling who's who). Nor is a frame where the admin panel was
 // opened (by either player online) or the computer's level was changed after the break.
@@ -5414,6 +5414,7 @@ async function acctFrameEnd() {
   if (!acctOn() || !kind) return;
   const say = t => { note.textContent = t; note.hidden = false; };
   if (!acct.user) { say('Sign in from the menu to keep your results.'); return; }
+  if (kind === 'online' && !net.friendSigned) { say("Not saved: online frames only count when both players are signed in, and your opponent isn't."); return; }
   if (acct.tainted) { say('Not saved to your stats: the admin panel was used, or the computer was changed, this frame.'); return; }
   // Online the same result can arrive twice (a resync after a dropped connection): only save it once
   const key = (net.on ? net.code : 'local') + ':' + game.history.length + ':' + game.players.map(p => p.frames).join('-');
