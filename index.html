@@ -155,20 +155,64 @@ body.notips #hint.tip{display:none}
 #boardTable tr.me td{color:var(--brass)}
 #boardWrap{min-height:120px}
 #overSaved{font-size:13px;margin:-8px 0 14px}
-#matchCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.6);z-index:5}
+#matchCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.72);z-index:5;overflow:auto;touch-action:auto}
 #matchCard[hidden],#matchCard [hidden]{display:none}
-#matchCard .card{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:left;max-width:min(400px,92%)}
-#matchCard h2{margin:0;text-align:center}
+#matchCard .card{display:flex;flex-direction:column;gap:16px;align-items:stretch;text-align:left;width:760px;max-width:94%;max-height:94%;overflow:auto;padding:22px 26px}
+#matchCard .lh{display:flex;align-items:center;gap:12px}
+#matchCard h2{margin:0}
 #matchCard p{margin:0}
-#matchCard label{font-size:13px;color:var(--dim);margin-bottom:-6px}
+#matchCard .pill{font:500 13px Barlow,sans-serif;color:var(--dim);border:1px solid var(--line);border-radius:12px;padding:2px 10px}
+#matchCard .pill.ok{color:#9fd3a9;border-color:#3f6b48}
+#matchCard .lgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px 26px}
+#matchCard .lcol{display:flex;flex-direction:column;gap:18px}
+#matchCard section{display:flex;flex-direction:column;gap:8px}
+#matchCard section[hidden]{display:none}
+#matchCard h3{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin:0}
+#matchCard .lbl,#matchCard label{font-size:13px;color:var(--dim);margin-bottom:-4px}
 #matchCard input{font:500 17px Barlow,sans-serif;color:var(--ink);background:#0f0d0b;border:1px solid #3d352d;border-radius:8px;min-height:44px;padding:0 12px;width:100%}
 #matchCard input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
-#matchCard input[disabled]{opacity:.6}
-#matchCard .seg{display:flex;gap:6px}#matchCard .seg button{flex:1;padding:0 6px}
-#matchCard .seg button[disabled]{opacity:.45;cursor:default}
-#matchCard .seg.who{margin-top:-2px}#matchCard .seg.who button{min-height:34px;font-size:13px;white-space:nowrap;padding:0 4px}
+#matchCard input[disabled]{opacity:.75}
+#matchCard input.code{font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.18em;text-transform:uppercase;text-align:center;width:110px}
+#matchCard .seg{display:flex;gap:6px;flex-wrap:wrap}#matchCard .seg button{flex:1;padding:0 8px;min-height:38px;font-size:15px;white-space:nowrap}
+#matchCard #lbMode{display:grid;grid-template-columns:1fr 1fr}
+#matchCard #mBest button{padding:0 3px}
+#matchCard .seg.col{flex-direction:column}#matchCard .seg.col button{text-align:left}
+#matchCard .seg button small{font:400 12px Barlow,sans-serif;color:var(--dim);margin-left:6px}
+#matchCard .seg button[disabled]{opacity:.4;cursor:default}
+#matchCard .seg button[disabled][aria-pressed=true],#matchCard .swatches button[disabled][aria-pressed=true],#matchCard .tog[disabled][aria-pressed=true]{opacity:1}
+#matchCard .seg button[aria-pressed=true]{background:#342b20}
+#matchCard .seg.who button{min-height:32px;font-size:13px;padding:0 4px}
+#matchCard .lp{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#16130f}
+#matchCard .lpn{position:relative;display:flex;align-items:center}
+#matchCard .tags{position:absolute;right:8px;display:flex;gap:4px;pointer-events:none}
+#matchCard .tags b{font:600 11px Barlow,sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:9px;background:#2a2520;color:var(--dim)}
+#matchCard .tags b.acc{color:#9fd3a9;background:#1d2b20}
+#matchCard .tags b.you{color:var(--brass);background:#30271a}
+#lbInvite{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px dashed #4a4037;border-radius:10px}
+#lbCodeRow{display:flex;align-items:center;gap:12px}
+#lbCodeRow .big{font:700 40px/1 "Barlow Condensed",sans-serif;letter-spacing:.16em;color:var(--brass)}
+#lbCodeRow button{flex:1}
+#matchCard .swatches{display:flex;gap:8px;flex-wrap:wrap}
+#matchCard .swatches button{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}
+#matchCard .swatches button[aria-pressed=true]{border-color:var(--brass)}
+#matchCard .swatches button[disabled]{opacity:.45;cursor:default}
+#matchCard .tog{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:10px 12px;min-height:0;font-size:16px;line-height:1.2}
+#matchCard .tog small{display:block;font:400 13px/1.3 Barlow,sans-serif;color:var(--dim);margin-top:3px}
+#matchCard .tog i{flex:0 0 auto;position:relative;width:34px;height:20px;margin-top:1px;border-radius:10px;background:#0c0a09;border:1px solid #4a4037;transition:background .15s}
+#matchCard .tog i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--dim);transition:transform .15s,background .15s}
+#matchCard .tog[aria-pressed=true] i{background:color-mix(in srgb,var(--brass) 35%,#0c0a09);border-color:var(--brass)}
+#matchCard .tog[aria-pressed=true] i::after{transform:translateX(14px);background:var(--brass)}
+#matchCard .tog[disabled]{opacity:.55;cursor:default}
+#matchCard .lfoot{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+#matchCard .lfoot .row{display:flex;gap:8px;margin-top:6px}
+#matchCard .lfoot #matchNote{flex:1 1 200px;align-self:center}
 #matchCard .small{font-size:13px;color:var(--dim)}
-#matchStart{border-color:var(--brass);color:var(--brass);margin-top:4px}
+#matchCard .err{color:#ef8a6d;font-size:15px}
+#matchCard .err:empty{display:none}
+#matchCard .main{border-color:var(--brass);color:var(--brass)}
+#matchCard .main[disabled]{opacity:.45;cursor:default}
+@media(max-width:700px){#matchCard .lgrid{grid-template-columns:1fr}}
+#matchStart{min-width:150px}
 #report.foul strong{color:#ef8a6d}
 #players{display:flex;gap:8px;flex-wrap:wrap}
 #players[hidden]{display:none}
@@ -204,8 +248,6 @@ body.notips #hint.tip{display:none}
 #netCard .small{font-size:13px;color:var(--dim)}
 #netCard .main{border-color:var(--brass);color:var(--brass)}
 #netCard [hidden]{display:none}
-#onlineBtn[aria-pressed=true]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#6fae7c;margin-right:7px;vertical-align:middle}
-#onlineBtn.lost::before{background:#ef8a6d}
 .pl .you{color:var(--brass);font:500 12px Barlow,sans-serif}
 /* Admin panel (hidden: type the Konami code during a game) */
 #admin{position:absolute;left:12px;top:12px;bottom:12px;width:300px;max-width:calc(100% - 24px);overflow:auto;touch-action:auto;z-index:4;
@@ -294,15 +336,14 @@ body.notips #hint.tip{display:none}
   <aside id="menu" role="dialog" aria-label="Menu">
     <div class="mh"><h1>Pool</h1><button id="menuClose" aria-label="Close menu" title="Close (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <section><h3>Game</h3>
-      <div class="mrow"><button id="matchBtn" title="Player names, computer opponents, how many frames, and a fresh match">Match</button><button id="onlineBtn" aria-pressed="false" title="Play a friend over the internet">Online</button><button id="rackBtn" title="Start this frame again">Re-rack</button></div>
+      <div class="mrow"><button id="matchBtn" title="Game mode, players, table and rules, and inviting a friend">Match lobby</button></div>
     </section>
     <section id="acctSec" hidden><h3>Account</h3>
       <p class="mnote" id="acctLine">Sign in to keep your wins and training pots, and get on the leaderboards.</p>
       <div class="mrow"><button id="acctBtn">Sign in</button><button id="boardBtn" title="Who has won the most">Leaderboards</button></div>
     </section>
-    <section><h3><label for="rulesSel">Rules</label></h3><select id="rulesSel"></select></section>
+    <div hidden><select id="rulesSel" aria-hidden="true" tabindex="-1"></select><select id="tableSel" aria-hidden="true" tabindex="-1"></select></div>
     <section id="trainSec" hidden><h3><label for="trainSel">Training</label></h3><select id="trainSel"><option value="easy">Easy pots</option><option value="medium">Medium pots</option><option value="hard">Hard pots</option></select><button id="trainNew" title="Set up a different shot">New shot</button></section>
-    <section><h3><label for="tableSel">Table</label></h3><select id="tableSel"></select></section>
     <section><h3>Sound</h3><div class="mrow"><button id="soundBtn" aria-pressed="true" title="Sound on/off">Sound</button><input id="volSlider" type="range" min="0" max="100" step="1" aria-label="Volume" title="Volume"></div></section>
     <section><h3>View</h3>
       <button class="tog" id="pushBtn" aria-pressed="false"><i></i><span>Push-in<small>Camera eases forward a little as you pull the cue back. Straight in, never turns.</small></span></button>
@@ -328,15 +369,6 @@ body.notips #hint.tip{display:none}
   </div>
   <div id="netCard" hidden><div class="card" role="dialog" aria-labelledby="netTitle">
     <h2 id="netTitle">Play online</h2>
-    <div id="netMenu">
-      <div style="display:flex;flex-direction:column;gap:12px">
-        <label class="small" for="netName">Your name</label>
-        <input id="netName" maxlength="16" autocomplete="nickname" placeholder="Player">
-        <button id="hostBtn" class="main">Host a game</button>
-        <span class="or">or join a friend's game with their code</span>
-        <div class="row"><input id="joinCode" class="code" maxlength="5" autocomplete="off" spellcheck="false" placeholder="CODE" aria-label="Game code"><button id="joinBtn">Join</button></div>
-      </div>
-    </div>
     <p id="netText"></p>
     <div id="netCodeBox" hidden><div class="big" id="netCode"></div></div>
     <p class="err" id="netErr"></p>
@@ -344,7 +376,6 @@ body.notips #hint.tip{display:none}
     <button id="localBtn" hidden>Play on locally</button>
     <button id="leaveBtn" hidden>Leave online game</button>
     <button id="netClose">Cancel</button>
-    <p class="small" id="netNote">Uses the free PeerJS service to find each other, then the game runs directly between your two browsers. Nothing is stored anywhere.</p>
   </div></div>
   <div id="admin" hidden role="dialog" aria-labelledby="admTitle">
     <h2><span id="admTitle">Admin</span> <small id="admSub">testing tools</small><span class="grow"></span><button id="admClose" aria-label="Close admin panel">Close</button></h2>
@@ -374,7 +405,7 @@ body.notips #hint.tip{display:none}
     </section>
     <section><h3>Readout</h3><pre id="admRead"></pre></section>
   </div>
-  <div id="over" hidden><div class="card"><h2 id="overTitle">Player 1 wins</h2><p id="overWhy"></p><p id="overScore" class="score"></p><p id="overSaved" hidden></p><div id="overHist" class="hist"></div><button id="overReplay" hidden>Watch the last shot</button><button id="nextBtn">Next frame</button></div></div>
+  <div id="over" hidden><div class="card"><h2 id="overTitle">Player 1 wins</h2><p id="overWhy"></p><p id="overScore" class="score"></p><p id="overSaved" hidden></p><div id="overHist" class="hist"></div><button id="overReplay" hidden>Watch the last shot</button><button id="nextBtn">Next frame</button><button id="overLobby" hidden>Match lobby</button></div></div>
   <div id="acctCard" hidden><div class="card" role="dialog" aria-labelledby="acctTitle">
     <h2 id="acctTitle">Sign in</h2>
     <form id="acctForm" novalidate>
@@ -402,17 +433,56 @@ body.notips #hint.tip{display:none}
     <div id="boardWrap"><table id="boardTable"><thead></thead><tbody></tbody></table></div>
     <button id="boardClose">Close</button>
   </div></div>
-  <div id="matchCard" hidden><div class="card" role="dialog" aria-labelledby="matchTitle">
-    <h2 id="matchTitle">Match</h2>
-    <label for="mName0">Player 1</label><input id="mName0" maxlength="16" autocomplete="off" placeholder="Player 1">
-    <div class="seg who" id="mWho0" role="group" aria-label="Who plays Player 1: a person, or the computer at easy, medium or hard"><button data-l="">Person</button><button data-l="easy" title="Computer, easy">CPU easy</button><button data-l="medium" title="Computer, medium">CPU med</button><button data-l="hard" title="Computer, hard">CPU hard</button></div>
-    <label for="mName1">Player 2</label><input id="mName1" maxlength="16" autocomplete="off" placeholder="Player 2">
-    <div class="seg who" id="mWho1" role="group" aria-label="Who plays Player 2: a person, or the computer at easy, medium or hard"><button data-l="">Person</button><button data-l="easy" title="Computer, easy">CPU easy</button><button data-l="medium" title="Computer, medium">CPU med</button><button data-l="hard" title="Computer, hard">CPU hard</button></div>
-    <label>Length</label>
-    <div class="seg" id="mBest" role="group" aria-label="Match length"><button data-n="3">Best of 3</button><button data-n="5">Best of 5</button><button data-n="7">Best of 7</button><button data-n="0">No limit</button></div>
-    <p class="small" id="matchNote"></p>
-    <button id="matchStart">Start new match</button>
-    <button id="matchClose">Close</button>
+  <div id="matchCard" hidden><div class="card lobby" role="dialog" aria-labelledby="matchTitle">
+    <div class="lh"><h2 id="matchTitle">New match</h2><span id="lbStatus" class="pill" hidden></span></div>
+    <div class="lgrid">
+      <div class="lcol">
+        <section><h3>Game mode</h3>
+          <div class="seg" id="lbMode" role="group" aria-label="Game mode"></div>
+          <p class="small" id="lbModeNote"></p>
+        </section>
+        <section id="lbPlayers"><h3>Players</h3>
+          <div class="lp">
+            <div class="lpn"><input id="mName0" maxlength="16" autocomplete="off" placeholder="Player 1" aria-label="Player 1 name"><span class="tags" id="lbTag0"></span></div>
+            <div class="seg who" id="mWho0" role="group" aria-label="Who plays Player 1"><button data-l="">Person</button><button data-l="easy" title="Computer, easy">CPU easy</button><button data-l="medium" title="Computer, medium">CPU med</button><button data-l="hard" title="Computer, hard">CPU hard</button></div>
+          </div>
+          <div class="lp">
+            <div class="lpn"><input id="mName1" maxlength="16" autocomplete="off" placeholder="Player 2" aria-label="Player 2 name"><span class="tags" id="lbTag1"></span></div>
+            <div class="seg who" id="mWho1" role="group" aria-label="Who plays Player 2"><button data-l="">Person</button><button data-l="easy" title="Computer, easy">CPU easy</button><button data-l="medium" title="Computer, medium">CPU med</button><button data-l="hard" title="Computer, hard">CPU hard</button><button data-l="online" title="A friend on another computer">Online</button></div>
+          </div>
+          <div id="lbInvite" hidden>
+            <button id="hostBtn" class="main">Invite a friend</button>
+            <div id="lbCodeRow" hidden><span class="big" id="lbCode"></span><button id="lbCopy">Copy invite link</button></div>
+            <p class="small" id="lbInviteText"></p>
+          </div>
+        </section>
+        <section id="lbTrain" hidden><h3>Training level</h3>
+          <div class="seg" id="lbTrainLv" role="group" aria-label="Training level"><button data-l="easy">Easy pots</button><button data-l="medium">Medium pots</button><button data-l="hard">Hard pots</button></div>
+        </section>
+      </div>
+      <div class="lcol">
+        <section><h3>Table</h3>
+          <div class="seg col" id="lbTable" role="group" aria-label="Table size"></div>
+          <div class="swatches" id="lbCloth" role="group" aria-label="Cloth colour"></div>
+        </section>
+        <section id="lbRules"><h3>Rules</h3>
+          <span class="lbl">Match length</span>
+          <div class="seg" id="mBest" role="group" aria-label="Match length"><button data-n="3">Best of 3</button><button data-n="5">Best of 5</button><button data-n="7">Best of 7</button><button data-n="0">No limit</button></div>
+          <span class="lbl">First break</span>
+          <div class="seg" id="lbBreak" role="group" aria-label="Who breaks the first frame"><button data-b="toss">Coin toss</button><button data-b="0"></button><button data-b="1"></button></div>
+          <button class="tog" id="lbCall" aria-pressed="true"><i></i><span>Call the pocket for the black<small>Pick a pocket before each shot at the black. In any other pocket, it loses the frame.</small></span></button>
+        </section>
+      </div>
+    </div>
+    <p class="err" id="lbErr" role="alert"></p>
+    <div class="lfoot">
+      <div id="lbJoin"><label for="joinCode">Join a friend's game</label><div class="row"><input id="joinCode" class="code" maxlength="5" autocomplete="off" spellcheck="false" placeholder="CODE"><button id="joinBtn">Join</button></div></div>
+      <p class="small" id="matchNote"></p>
+      <span class="grow"></span>
+      <button id="lbLeave" hidden>Leave online game</button>
+      <button id="matchClose">Cancel</button>
+      <button id="matchStart" class="main">Start match</button>
+    </div>
   </div></div>
 </div>
 <footer>
@@ -600,7 +670,7 @@ const RULESETS = {
         if (foul) return { result: 'lose', msg: 'Black potted on a foul (' + foul + ').' };
         // You have to be on the black before the shot: potting it with your last red/yellow still loses
         // It also has to go in the pocket that was called for it (section 12b); anywhere else loses the frame
-        if (onBlack && s.blackPocket !== s.call)
+        if (onBlack && OPTS.call && s.blackPocket !== s.call)
           return { result: 'lose', msg: 'The black went in the ' + pocketName(s.blackPocket) + ' pocket, not the called one'
             + (s.call >= 0 ? ' (' + pocketName(s.call) + ').' : '.') };
         if (onBlack) return { result: 'win', msg: me.name + ' cleared the ' + RULE.groupNames[me.group] + ' and potted the black.' };
@@ -659,9 +729,18 @@ RULESETS.training = {
 const train = { n: 0, setup: null, missed: false, pathOn: false, pocket: -1, made: 0, tries: 0, streak: 0, level: 'medium' };
 try { const t = localStorage.getItem('pool-training'); if (['easy', 'medium', 'hard'].includes(t)) train.level = t; } catch (e) {}
 let RULE = RULESETS.blackball;
+// Rule options picked in the match lobby (section 9b). They hold for the whole match, and online the host's travel with every sync.
+//   call: on the black you have to call the pocket (section 12b)      brk: who breaks the first frame: 'toss', 0 or 1
+const OPTS = { call: true, brk: 'toss' };
+// Cloth colours for the table (the lobby picks one; online the host's goes to both of you)
+const CLOTHS = { green: { name: 'Green', hex: '#12583a' }, blue: { name: 'Blue', hex: '#17476e' }, red: { name: 'Red', hex: '#6a1c22' },
+                 grey: { name: 'Grey', hex: '#3a4046' }, purple: { name: 'Purple', hex: '#46295f' } };
+let clothKey = 'green';
+try { const o = JSON.parse(localStorage.getItem('pool-lobby') || 'null');
+      if (o) { OPTS.call = o.call !== false; if (['toss', 0, 1].includes(o.brk)) OPTS.brk = o.brk; if (CLOTHS[o.cloth]) clothKey = o.cloth; } } catch (e) {}
 // Calling the black (section 12b): once a player has cleared their group, they have to call a pocket before each
 // shot at the black, and the black going in any other pocket loses the frame.
-const needCall = () => !!RULE.groupNames && !RULE.training && !game.isBreak && !game.over
+const needCall = () => OPTS.call && !!RULE.groupNames && !RULE.training && !game.isBreak && !game.over
   && !!game.players[game.turn].group && ballsLeft(game.players[game.turn].group) === 0;
 const cleanCall = c => Number.isInteger(c) && c >= 0 && c < POCKETS.length ? c : -1;   // (it can come from the other player's browser)
 // A pocket's name as you see it from overhead: top/bottom, then left/middle/right (the baulk end is on the left)
@@ -775,7 +854,7 @@ const tossBreaker = () => Math.random() < 0.5 ? 0 : 1;
 function newMatch() {
   for (const p of game.players) p.frames = 0;
   game.history = []; game.matchOver = false;
-  newFrame(tossBreaker());
+  newFrame(OPTS.brk === 'toss' ? tossBreaker() : OPTS.brk);   // the lobby can pick who breaks first
 }
 try {   // names and match length from last time, for local play
   const m = JSON.parse(localStorage.getItem('pool-match') || 'null');
@@ -791,6 +870,8 @@ function saveMatch() {
 // Online play (see section 9). me = which player this browser is (0 = host, 1 = guest).
 // When online, only the player whose turn it is can aim, move the white or shoot.
 const net = { on: false, host: false, connected: false, me: 0, seq: 0, watch: null };
+// While the match lobby (section 9b) is open, the game's own keys stay quiet
+addEventListener('keydown', e => lobbyKey(e), true);
 // Accounts (section 13): the sign-in client, who's signed in, and whether the admin panel was opened this frame
 const acct = { sb: null, user: null, name: '', stats: null, ready: false, err: '', tainted: false, recovering: false, mode: '', lastKey: '' };
 // Computer opponent levels (section 11). aim = how far its cueing wanders (radians, one standard deviation),
@@ -929,10 +1010,10 @@ function updateUI() {
   vb.disabled = state !== 'aim' || game.over || (v === 'top' && !look) || !myTurn();
   // Online: only the host can change the table, the rules or re-rack (it resets the frame for both of you)
   const hostOnly = net.on && (!net.host || state === 'moving');
-  for (const id of ['rackBtn', 'rulesSel', 'tableSel']) document.getElementById(id).disabled = hostOnly;
+  for (const id of ['rulesSel', 'tableSel']) document.getElementById(id).disabled = hostOnly;
   const trOpt = document.querySelector('#rulesSel option[value=training]');
   if (trOpt) trOpt.disabled = net.on;   // training is for practising on your own
-  document.getElementById('matchBtn').disabled = state === 'moving' || !RULE.groupNames;
+  document.getElementById('matchBtn').disabled = state === 'moving';
   if (!net.on && cpuAt(game.turn)) {
     const them = game.players[game.turn].name, mine = game.pu[1 - game.turn];
     h.hidden = game.over;
@@ -971,6 +1052,7 @@ function drawScore() {
     ? game.history.map((w, k) => `<span>${k + 1}: ${game.players[w].name}</span>`).join('') : '';
   const nb = document.getElementById('nextBtn');
   nb.textContent = game.matchOver ? 'New match' : 'Next frame';
+  document.getElementById('overLobby').hidden = !game.matchOver || (net.on && !net.host);   // or change the settings first
   nb.disabled = net.on && !net.connected;
 }
 
@@ -1062,14 +1144,21 @@ function canvasTexture(w, h, draw, repeat) {
   if (repeat) t.repeat.set(repeat, repeat);
   return t;
 }
-// Felt: flat colour with fine speckle so it reads as cloth, not plastic
-const feltTex = canvasTexture(256, 256, (g, w, h) => {
-  g.fillStyle = '#12583a'; g.fillRect(0, 0, w, h);
+// Felt: flat colour with fine speckle so it reads as cloth, not plastic. The colour is the lobby's cloth pick.
+function drawFelt(g, w, h) {
+  g.fillStyle = CLOTHS[clothKey].hex; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 9000; i++) {
     g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.06)';
     g.fillRect(Math.random() * w, Math.random() * h, 1, 1);
   }
-}, 6);
+}
+const feltTex = canvasTexture(256, 256, drawFelt, 6);
+function useCloth(k) {
+  if (!CLOTHS[k] || k === clothKey) return;
+  clothKey = k;
+  drawFelt(feltTex.image.getContext('2d'), feltTex.image.width, feltTex.image.height);
+  feltTex.needsUpdate = true;
+}
 // Wood: dark walnut with long grain streaks running along the rail
 const woodTex = canvasTexture(1024, 256, (g, w, h) => {
   g.fillStyle = '#52280f'; g.fillRect(0, 0, w, h);
@@ -2777,7 +2866,6 @@ function updatePower() {
   document.getElementById('powerPct').textContent = Math.round(power * admin.powerScale * 100) + '%';
 }
 
-document.getElementById('rackBtn').addEventListener('click', () => { newFrame(game.breaker); netHostReset(); });
 
 // The slide-out menu (top-left button, or M): everything you don't need mid-shot lives in here
 const menuBtn = document.getElementById('menuBtn'), menuEl = document.getElementById('menu');
@@ -2792,7 +2880,7 @@ menuBtn.addEventListener('click', () => { audioInit(); setMenu(true); });
 document.getElementById('menuClose').addEventListener('click', () => setMenu(false));
 document.getElementById('menuScrim').addEventListener('pointerdown', e => { e.preventDefault(); setMenu(false); });
 // Buttons that open a card or reset the frame close the menu behind them
-for (const id of ['matchBtn', 'onlineBtn', 'rackBtn', 'acctBtn', 'boardBtn']) document.getElementById(id).addEventListener('click', () => setMenu(false));
+for (const id of ['matchBtn', 'acctBtn', 'boardBtn']) document.getElementById(id).addEventListener('click', () => setMenu(false));
 addEventListener('keydown', e => {
   const on = document.body.classList.contains('menu');
   if (on && e.key === 'Escape') { e.stopImmediatePropagation(); setMenu(false); return; }
@@ -3296,7 +3384,7 @@ const ballState = () => balls.map(b => [b.n, b.x, b.z, b.potted ? b.potIdx || 1 
 function fullState() {
   const over = game.over ? { title: netEl('overTitle').textContent, why: netEl('overWhy').textContent, score: netEl('overScore').textContent } : null;
   const rep = netEl('report');
-  return { t: 'sync', seq: net.seq, rules: rulesSel.value, table: tableKey, shotCount, balls: ballState(),
+  return { t: 'sync', seq: net.seq, rules: rulesSel.value, table: tableKey, opts: { ...OPTS }, cloth: clothKey, shotCount, balls: ballState(),
            game: { turn: game.turn, breaker: game.breaker, isBreak: game.isBreak, freeShot: game.freeShot, extraVisit: game.extraVisit,
                    ballInHand: game.ballInHand, over: game.over, call: game.call, players: game.players.map(p => ({ ...p })), ...matchState(), ...puState() },
            over, report: rep.innerHTML, foul: rep.classList.contains('foul') };
@@ -3353,6 +3441,8 @@ function applySync(s) {
     tableKey = s.table; tableSel.value = s.table;
     applySpec(s.table); buildTable(); rack(); fitCamera();
   }
+  if (s.opts) { OPTS.call = s.opts.call !== false; OPTS.brk = ['toss', 0, 1].includes(s.opts.brk) ? s.opts.brk : 'toss'; }   // the host's lobby rules
+  useCloth(s.cloth);
   net.watch = null;
   const wasOver = game.over;
   state = 'aim'; gesture = null; placing = false; power = 0; updatePower();
@@ -3381,17 +3471,20 @@ function onData(m) {
   if (!m || typeof m !== 'object') return;
   try {
     switch (m.t) {
-      case 'ping': net.friendSigned = !!m.signed; break;   // online frames only count when both of you are signed in
+      case 'ping':
+        if (net.friendSigned !== !!m.signed) { net.friendSigned = !!m.signed; lobbyBroadcast(); lobbyRender(true); }
+        break;   // online frames only count when both of you are signed in
       case 'hello': {   // the guest says who they are (host only)
         if (!net.host) break;
         net.friend = cleanName(m.name, 'Player 2');
+        net.friendSigned = !!m.signed;
         if (!net.started) {
-          // First time in: fresh match, with a coin toss for the break
-          net.started = true;
-          game.players[0].name = cleanName(netEl('netName').value, 'Player 1');
+          // First time in: they join you in the match lobby (section 9b), and the match starts when you press Start
+          net.started = true; net.pending = true;
+          game.players[0].name = lobbyMyName();
           game.players[1].name = net.friend;
-          newMatch();
-          netHostReset();
+          netHostReset();   // their table matches yours while you're both in the lobby
+          lobbyJoined();
         } else if (m.seq < 0 && net.watch) {
           // They reloaded in the middle of their own shot, so it's gone from their side. The copy we're
           // watching becomes the real one: it's judged here and the whole table is sent once it stops.
@@ -3405,8 +3498,10 @@ function onData(m) {
           netSend(fullState());
         }
         showConnected();
+        lobbyBroadcast();   // back in the lobby (or the host has it open): send them what's picked so far
         break;
       }
+      case 'lobby': lobbyGot(m); break;   // the host's match lobby (section 9b): what they've picked so far
       case 'wantsync':   // if our shot is still running, its result will carry the table
         if (state === 'moving' && !net.watch) net.syncAfterShot = true;
         else netSend(fullState());
@@ -3491,7 +3586,8 @@ function attach(conn) {
     net.conn = conn; net.connected = true; net.lastHeard = performance.now();
     clearTimeout(net.retry);
     if (!net.host) {
-      netSend({ t: 'hello', name: cleanName(netEl('netName').value, 'Player 2'), seq: net.started ? net.seq : -1 });
+      netSend({ t: 'hello', name: lobbyMyName(), signed: acctSigned(), seq: net.started ? net.seq : -1 });
+      if (!net.started) { lob = null; lobView = { pending: true, signed: [false, acctSigned()] }; }   // into the host's lobby
       net.started = true;
       showConnected();
     }
@@ -3504,15 +3600,14 @@ function attach(conn) {
 
 async function hostGame() {
   netError('');
-  savedName();
-  showCard('Starting…', 'Getting a game code…', []);
+  lobbyStatus('Getting a game code…');
   try { await loadPeerJS(); } catch (e) { return netFail("Couldn't load the online play library. Check your internet connection."); }
   net.code = makeCode();
   const peer = net.peer = new Peer(PEER_PREFIX + net.code, peerOptions());
   peer.on('open', () => {
     if (net.on) return;   // reconnected to the broker after a blip
-    Object.assign(net, { on: true, host: true, me: 0, connected: false, started: false, seq: 0 });
-    showWaiting();
+    Object.assign(net, { on: true, host: true, me: 0, connected: false, started: false, pending: false, seq: 0 });
+    lobbyStatus('');
     updateUI();
   });
   peer.on('connection', conn => {
@@ -3531,8 +3626,7 @@ async function joinGame(code) {
   code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (code.length !== 5) return netError('Game codes are 5 letters and numbers.');
   netError('');
-  savedName();
-  showCard('Joining…', 'Looking for game ' + code + '…', []);
+  lobbyStatus('Looking for game ' + code + '…');
   try { await loadPeerJS(); } catch (e) { return netFail("Couldn't load the online play library. Check your internet connection."); }
   net.code = code;
   const peer = net.peer = new Peer(peerOptions());
@@ -3571,6 +3665,7 @@ function dropped(left) {
       'Waiting for ' + who + ' to come back. They can open the invite link again or rejoin with this code.',
       ['copyBtn', 'localBtn', 'leaveBtn'], true);
   } else if (left) {
+    netEl('matchCard').hidden = true;
     showCard(who + ' ended the game', 'You can carry on here, playing both sides.', ['localBtn']);
   } else {
     showCard('Connection lost', 'Trying to reconnect to ' + who + '…', ['localBtn', 'leaveBtn']);
@@ -3583,30 +3678,27 @@ function dropped(left) {
 function leaveOnline(tell) {
   if (tell) netSend({ t: 'bye' });
   clearTimeout(net.retry);
-  const peer = net.peer;
+  const peer = net.peer, wasGuest = net.on && !net.host;
   net.peer = null; net.conn = null;
   if (peer) setTimeout(() => { try { peer.destroy(); } catch (e) {} }, 200);
   // A shot we were watching just finishes here and gets judged locally
-  Object.assign(net, { on: false, host: false, connected: false, watch: null, started: false });
+  Object.assign(net, { on: false, host: false, connected: false, watch: null, started: false, pending: false, friend: '' });
   if (typeof chatClear !== 'undefined') chatClear();
   hideCard();
+  lobbyLeft(wasGuest);
   updateUI();
 }
 
-// ---- The online card ----
-const onlineBtn = netEl('onlineBtn');
-function savedName() { try { localStorage.setItem('pool-name', netEl('netName').value.trim()); } catch (e) {} }
-try { netEl('netName').value = localStorage.getItem('pool-name') || ''; } catch (e) {}
-function netError(t) { netEl('netErr').textContent = t; }
+// ---- The online card: only for connection trouble now (hosting and joining start in the match lobby, section 9b) ----
+function netError(t) { netEl('lbErr').textContent = t; }
 function showCard(title, text, buttons, code) {
   netEl('netCard').hidden = false;
   netEl('netTitle').textContent = title;
   netEl('netText').textContent = text;
   netEl('netText').hidden = !text;
-  netEl('netMenu').hidden = true;
-  netEl('netNote').hidden = true;
   netEl('netCodeBox').hidden = !code;
   netEl('netCode').textContent = net.code;
+  netError('');
   for (const id of ['copyBtn', 'localBtn', 'leaveBtn']) netEl(id).hidden = !buttons.includes(id);
   // Close just hides the card while connected; otherwise it cancels
   netEl('netClose').textContent = net.on && net.connected ? 'Close' : 'Cancel';
@@ -3615,52 +3707,39 @@ function showCard(title, text, buttons, code) {
 }
 function hideCard() { netEl('netCard').hidden = true; syncOnlineBtn(); }
 function syncOnlineBtn() {
-  onlineBtn.setAttribute('aria-pressed', net.on);
-  onlineBtn.classList.toggle('lost', net.on && !net.connected);
-  // the menu button carries the online dot too, since the Online button lives inside the menu
+  // the menu button carries the online dot (green connected, orange lost)
   menuBtn.classList.toggle('on', net.on);
   menuBtn.classList.toggle('lost', net.on && !net.connected);
-}
-function showMenu() {
-  netError('');
-  showCard('Play online', '', []);
-  netEl('netMenu').hidden = false;
-  netEl('netNote').hidden = false;
-}
-function showWaiting() {
-  showCard('Your game code', 'Send your friend this code or the invite link. The game starts when they join.', ['copyBtn'], true);
+  lobbyRender(true);
 }
 function showConnected() {
   const who = game.players[1 - net.me].name;
   hideCard();
-  setReport('<strong>Connected to ' + who + '.</strong> ' + (game.turn === net.me ? 'Your shot.' : who + ' to play.'));
+  setReport('<strong>Connected to ' + who + '.</strong> ' + (net.pending || (!net.host && lobView && lobView.pending) ? 'Setting up the match.'
+    : game.turn === net.me ? 'Your shot.' : who + ' to play.'));
   updateUI();
 }
 function netFail(msg) {
   const peer = net.peer; net.peer = null;
   if (peer) { try { peer.destroy(); } catch (e) {} }
-  Object.assign(net, { on: false, host: false, connected: false, started: false });
-  showMenu();
+  Object.assign(net, { on: false, host: false, connected: false, started: false, pending: false });
+  hideCard();
+  lobbyStatus('');
+  lobbyShow(true);
   netError(msg);
   updateUI();
 }
 
-onlineBtn.addEventListener('click', () => {
-  audioInit();
-  if (!net.on) return showMenu();
-  if (net.connected) showCard('Playing online', 'Connected to ' + game.players[1 - net.me].name + ' · game code ' + net.code + '.', ['leaveBtn'], false);
-  else if (net.host && !net.started) showWaiting();
-  else if (net.host) showCard('Connection lost', 'Waiting for your friend to come back with code ' + net.code + '.', ['copyBtn', 'localBtn', 'leaveBtn'], true);
-  else showCard('Connection lost', 'Trying to reconnect…', ['localBtn', 'leaveBtn']);
-});
-netEl('hostBtn').addEventListener('click', () => hostGame());
-netEl('joinBtn').addEventListener('click', () => joinGame(netEl('joinCode').value));
-netEl('joinCode').addEventListener('keydown', e => { if (e.key === 'Enter') joinGame(netEl('joinCode').value); });
-netEl('copyBtn').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(inviteLink()); netEl('copyBtn').textContent = 'Link copied'; }
-  catch (e) { netEl('copyBtn').textContent = inviteLink(); }
-  setTimeout(() => { netEl('copyBtn').textContent = 'Copy invite link'; }, 2500);
-});
+netEl('hostBtn').addEventListener('click', () => { audioInit(); lobbyTakeName(); hostGame(); });
+netEl('joinBtn').addEventListener('click', () => { audioInit(); lobbyTakeName(); joinGame(netEl('joinCode').value); });
+netEl('joinCode').addEventListener('keydown', e => { if (e.key === 'Enter') { lobbyTakeName(); joinGame(netEl('joinCode').value); } });
+async function copyInvite(btn) {
+  try { await navigator.clipboard.writeText(inviteLink()); btn.textContent = 'Link copied'; }
+  catch (e) { btn.textContent = inviteLink(); }
+  setTimeout(() => { btn.textContent = 'Copy invite link'; }, 2500);
+}
+netEl('copyBtn').addEventListener('click', () => copyInvite(netEl('copyBtn')));
+netEl('lbCopy').addEventListener('click', () => copyInvite(netEl('lbCopy')));
 netEl('localBtn').addEventListener('click', () => leaveOnline(false));
 netEl('leaveBtn').addEventListener('click', () => leaveOnline(true));
 netEl('netClose').addEventListener('click', () => {
@@ -3668,11 +3747,6 @@ netEl('netClose').addEventListener('click', () => {
   if (net.on || net.peer) leaveOnline(false); else hideCard();
 });
 addEventListener('beforeunload', () => netSend({ t: 'bye' }));
-// Opened from an invite link: fill in the code and wait for them to press Join
-{
-  const j = new URLSearchParams(location.search).get('join');
-  if (j) { showMenu(); netEl('joinCode').value = j.toUpperCase().slice(0, 5); }
-}
 
 // Table size picker: remembers your choice in this browser if it can
 const tableSel = document.getElementById('tableSel');
@@ -3713,71 +3787,316 @@ document.getElementById('nextBtn').addEventListener('click', () => {
   game.matchOver ? newMatch() : newFrame(1 - game.breaker); netHostReset();
 });
 
-// ---- Match set-up card: names (local play) and best of 3 / 5 / 7 ----
-const matchEl = id => document.getElementById(id);
-let matchPick = 0;
-function matchCardRefresh() {
-  const guest = net.on && !net.host;
+// ================================================================
+// 9b. MATCH LOBBY: game mode, players, table, rules, and inviting a friend
+// ================================================================
+// Everything picked here is a draft (lob) until Start match, so you can look round and cancel. Online, the host's
+// lobby goes to the guest on every change (a 'lobby' message), so you both see the same settings before the match
+// starts; only the host can change them or start. Opens when the page loads, and from Menu → Match lobby.
+const lobEl = id => document.getElementById(id);
+const LOBBY_MODES = ['blackball', 'powerups', 'training', 'free'];
+const MODE_NOTES = {
+  blackball: 'Reds and yellows, blackball rules: a foul gives the other player a free shot and two visits.',
+  powerups: 'Blackball, plus an attack power-up for the player at the table and a defence one for the other, every visit.',
+  training: 'Practice on your own: the white and one ball, set up for a pot. Miss it and you get the same shot again.',
+  free: 'No turns and no rules. Just hit balls round.',
+};
+const CPU_IDS = ['easy', 'medium', 'hard'];
+const acctSigned = () => !!(acct.user && acct.name);
+let lob = null;       // the draft: { mode, table, cloth, bestOf, brk, call, train, who: [p1, p2], names: [p1, p2] }
+let lobView = null;   // guest only: { pending, signed } from the host's last lobby message
+let lobMsg = '';      // "Getting a game code…" and the like
+let myName = '';      // your name for online games (also the account name once you sign in)
+try { myName = localStorage.getItem('pool-name') || ''; } catch (e) {}
+if (!myName && !game.cpu[0] && !/^Player \d$/.test(game.players[0].name)) myName = game.players[0].name;
+const lobbyMyName = () => cleanName(myName || acct.name, 'Player');
+const lobbyIsOpen = () => !lobEl('matchCard').hidden;
+const lobbyGuest = () => net.on && !net.host;
+// The host has a friend in the lobby and hasn't started yet: neither of you can close it, only start or leave
+const lobbyPending = () => net.on && (net.host ? !!net.pending : !!(lobView && lobView.pending));
+
+function lobbyDraft() {
+  return { mode: rulesSel.value, table: tableKey, cloth: clothKey, bestOf: game.bestOf, brk: OPTS.brk, call: OPTS.call, train: train.level,
+           who: net.on ? ['', 'online'] : [game.cpu[0] || '', game.cpu[1] || ''],
+           names: game.players.map(p => p.name) };
+}
+// A lobby from the other browser: keep only values the game knows
+function lobbyClean(s) {
+  const o = s && typeof s === 'object' ? s : {};
+  return { mode: LOBBY_MODES.includes(o.mode) && o.mode !== 'training' ? o.mode : 'blackball', table: TABLES[o.table] ? o.table : 'uk7',
+           cloth: CLOTHS[o.cloth] ? o.cloth : 'green', bestOf: [3, 5, 7].includes(o.bestOf) ? o.bestOf : 0,
+           brk: ['toss', 0, 1].includes(o.brk) ? o.brk : 'toss', call: o.call !== false, train: 'medium', who: ['', 'online'],
+           names: [0, 1].map(i => cleanName(Array.isArray(o.names) ? o.names[i] : '', 'Player ' + (i + 1))) };
+}
+
+// The buttons that don't change: modes, tables, cloths
+lobEl('lbMode').innerHTML = LOBBY_MODES.map(k => `<button data-m="${k}">${RULESETS[k].name}</button>`).join('');
+lobEl('lbTable').innerHTML = Object.entries(TABLES).map(([k, t]) => {
+  const [size, kind] = t.name.split(' · ');
+  return `<button data-k="${k}">${size}<small>${kind}</small></button>`;
+}).join('');
+lobEl('lbCloth').innerHTML = Object.entries(CLOTHS).map(([k, c]) =>
+  `<button data-c="${k}" style="background:${c.hex}" title="${c.name} cloth" aria-label="${c.name} cloth"></button>`).join('');
+
+function lobbyRender() {
+  if (!lobbyIsOpen()) return;
+  if (!lob) lob = lobbyDraft();
+  const L = lob, guest = lobbyGuest(), host = net.on && net.host, ro = guest;
+  const online = net.on || L.who[1] === 'online', r = RULESETS[L.mode], turns = !!r.groupNames;
+  const press = (b, on) => b.setAttribute('aria-pressed', !!on);
+  lobEl('matchTitle').textContent = net.on ? 'Match lobby' : 'New match';
+  const st = lobEl('lbStatus');
+  st.hidden = !net.on;
+  st.classList.toggle('ok', net.connected);
+  if (net.on) st.textContent = net.connected ? 'Online · game ' + net.code : net.started ? 'Connection lost · game ' + net.code : 'Waiting for a friend · game ' + net.code;
+
+  // Game mode
+  for (const b of lobEl('lbMode').children) {
+    press(b, b.dataset.m === L.mode);
+    b.disabled = ro || (b.dataset.m === 'training' && online);   // training is practice on your own
+  }
+  lobEl('lbModeNote').textContent = MODE_NOTES[L.mode] + (online && !guest ? ' (Training is only on your own.)' : '');
+
+  // Players: names, person or computer, and the online friend
+  lobEl('lbPlayers').hidden = L.mode === 'training';
+  lobEl('lbTrain').hidden = L.mode !== 'training';
   for (const i of [0, 1]) {
-    const inp = matchEl('mName' + i);
-    if (document.activeElement !== inp) inp.value = game.players[i].name;
-    inp.disabled = net.on;   // online, names come from the online card
+    const inp = lobEl('mName' + i), friendSlot = i === 1 && L.who[1] === 'online';
+    if (host && i === 1) L.names[1] = net.friend || '';
+    if (document.activeElement !== inp) inp.value = friendSlot && host && !net.friend ? '' : L.names[i] || '';
+    inp.disabled = ro || friendSlot;
+    inp.placeholder = friendSlot ? (host ? 'Waiting for your friend…' : 'Your friend') : 'Player ' + (i + 1);
+    for (const b of lobEl('mWho' + i).children) {
+      const l = b.dataset.l, cpu = CPU_IDS.includes(l);
+      press(b, (L.who[i] || '') === l);
+      b.disabled = ro || (cpu && !turns) || (cpu && (net.on || (i === 0 && L.who[1] === 'online')))
+        || (net.on && net.started && (i === 0 || l !== 'online'));   // a friend is (or was) here: leave the online game to change this
+    }
+    const tags = [], me = net.on ? i === net.me : i === 0 && !L.who[0];
+    if (net.on && me) tags.push('<b class="you">you</b>');
+    const signed = me ? acctSigned() : host ? net.connected && net.friendSigned : guest && lobView && lobView.signed ? !!lobView.signed[i] : false;
+    if (signed) tags.push('<b class="acc" title="Signed in: online wins count on the leaderboards when you both are">signed in</b>');
+    if (!net.on && CPU_IDS.includes(L.who[i])) tags.push('<b>computer</b>');
+    lobEl('lbTag' + i).innerHTML = tags.join('');
   }
-  for (const b of matchEl('mBest').children) { b.setAttribute('aria-pressed', +b.dataset.n === matchPick); b.disabled = guest; }
-  for (const i of [0, 1]) for (const b of matchEl('mWho' + i).children) {   // computer opponents: local play only
-    b.setAttribute('aria-pressed', (game.cpu[i] || '') === b.dataset.l && !(net.on && b.dataset.l)); b.disabled = net.on;
+  // Inviting a friend: the code to send them, then who's joined
+  const inv = lobEl('lbInvite');
+  inv.hidden = guest || L.who[1] !== 'online' || L.mode === 'training';
+  lobEl('hostBtn').hidden = net.on || !!net.peer;
+  lobEl('lbCodeRow').hidden = !host || net.connected;
+  lobEl('lbCode').textContent = net.code;
+  lobEl('lbInviteText').textContent = !net.on && !net.peer ? 'Get a code to send your friend. They type it under "Join a friend\'s game", or just open the invite link. The game then runs directly between your two browsers (PeerJS only introduces them).'
+    : !net.on ? lobMsg
+    : !net.started ? 'Send your friend this code or the invite link. They\'ll show up here when they join.'
+    : net.connected ? net.friend + ' is here. They can see everything you pick.'
+    : 'Waiting for ' + (net.friend || 'your friend') + ' to come back with code ' + net.code + '…';
+
+  // Table: size and cloth
+  for (const b of lobEl('lbTable').children) { press(b, b.dataset.k === L.table); b.disabled = ro; }
+  for (const b of lobEl('lbCloth').children) { press(b, b.dataset.c === L.cloth); b.disabled = ro; }
+
+  // Rules (blackball modes)
+  lobEl('lbRules').hidden = !turns;
+  for (const b of lobEl('mBest').children) { press(b, +b.dataset.n === L.bestOf); b.disabled = ro; }
+  const short = n => n.length > 12 ? n.slice(0, 11) + '…' : n;
+  for (const b of lobEl('lbBreak').children) {
+    const k = b.dataset.b === 'toss' ? 'toss' : +b.dataset.b;
+    if (k !== 'toss') b.textContent = short(L.names[k] || (k ? 'Your friend' : 'Player 1'));
+    press(b, L.brk === k); b.disabled = ro;
   }
-  matchEl('matchStart').hidden = guest;
-  matchEl('matchNote').textContent = guest ? 'Your friend is hosting, so they set up the match.'
-    : (net.on ? 'Names come from the online card, and the computer only plays in local games. ' : 'Picking who plays takes effect straight away. ') + 'Starting a new match sets the score back to 0–0 and re-racks'
-      + (net.on ? ' for both of you.' : '.');
+  press(lobEl('lbCall'), L.call); lobEl('lbCall').disabled = ro;
+  for (const b of lobEl('lbTrainLv').children) { press(b, b.dataset.l === L.train); b.disabled = ro; }
+
+  // Bottom row: join a game, start, cancel / leave
+  lobEl('lbJoin').hidden = net.on || !!net.peer;
+  const start = lobEl('matchStart');
+  start.hidden = guest;
+  start.disabled = L.mode !== 'training' && L.who[1] === 'online' && !net.connected;
+  start.title = start.disabled ? 'Waiting for your friend to join' : '';
+  lobEl('matchClose').hidden = lobbyPending();
+  lobEl('matchClose').textContent = guest ? 'Close' : 'Cancel';
+  lobEl('lbLeave').hidden = !net.on;
+  const hostName = game.players[0].name;
+  lobEl('matchNote').textContent = lobMsg && !net.on && !(L.who[1] === 'online' && !inv.hidden) ? lobMsg
+    : guest ? (lobbyPending() ? 'Waiting for ' + hostName + ' to start the match.' : hostName + ' is hosting, so they pick the settings.')
+    : net.on && net.started && !net.pending ? 'Starting sets the score back to 0–0 for both of you.'
+    : !net.on && (shotCount > 0 || game.history.length) && !game.matchOver ? 'Starting ends the match in progress.' : '';
 }
-function matchOpen(on) {
-  matchEl('matchCard').hidden = !on;
-  if (on) { matchPick = game.bestOf; matchCardRefresh(); }
+
+function lobbyShow(on) {
+  if (on && !lobbyIsOpen()) {
+    if (!(lobbyGuest() && lob)) lob = lobbyDraft();
+    netError('');
+    lobEl('matchCard').hidden = false;
+    setMenu(false);
+  } else if (!on) {
+    lobEl('matchCard').hidden = true;
+    if (!lobbyGuest()) lob = null;
+  }
+  lobbyRender();
+  lobbyBroadcast();
+  updateUI();
 }
-matchEl('matchBtn').addEventListener('click', () => matchOpen(matchEl('matchCard').hidden));
-matchEl('matchClose').addEventListener('click', () => matchOpen(false));
-matchEl('mBest').addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (!b || b.disabled) return;
-  matchPick = +b.dataset.n; matchCardRefresh();
-});
-// Person or computer for each player. A computer gets a name to match unless you've named it yourself.
-for (const i of [0, 1]) matchEl('mWho' + i).addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (!b || b.disabled || net.on) return;
-  const lv = b.dataset.l || null, nm = game.players[i].name, auto = /^(Player \d|CPU( \w+)?)$/.test(nm);
-  if (game.cpu[i] !== lv && shotCount > 0) acct.tainted = true;   // swapped mid-frame: this frame won't count
-  game.cpu[i] = lv;
-  if (auto) game.players[i].name = lv ? 'CPU ' + CPU_LEVELS[lv].name.toLowerCase() : 'Player ' + (i + 1);
-  saveMatch(); matchCardRefresh(); updateUI();
-});
-for (const i of [0, 1]) matchEl('mName' + i).addEventListener('input', e => {
-  if (net.on) return;
-  game.players[i].name = cleanName(e.target.value, 'Player ' + (i + 1));
-  saveMatch(); updateUI();
-});
-matchEl('matchStart').addEventListener('click', () => {
-  if (net.on && !net.host) return;
-  if (state === 'moving') return;
-  game.bestOf = matchPick;
+function lobbyClose() {
+  if (lobbyPending()) return;
+  if (net.peer && !net.started) leaveOnline(false);   // still waiting for a code or a friend: stop
+  lobbyShow(false);
+}
+// Something changed: show it, and send it to the guest
+function lobbyChanged() { lobbyRender(); lobbyBroadcast(); }
+function lobbyBroadcast() {
+  if (!net.on || !net.host || !net.connected) return;
+  const L = lob || lobbyDraft();
+  netSend({ t: 'lobby', open: lobbyIsOpen(), pending: !!net.pending, s: { ...L, names: [cleanName(L.names[0], 'Player 1'), net.friend || 'Player 2'] },
+            signed: [acctSigned(), !!net.friendSigned] });
+}
+// Guest: the host's lobby arrived (or they closed it / started)
+function lobbyGot(m) {
+  if (net.host) return;
+  lobView = { pending: !!m.pending, signed: Array.isArray(m.signed) ? [!!m.signed[0], !!m.signed[1]] : [false, false] };
+  if (m.s) lob = lobbyClean(m.s);
+  if (m.open) { if (!lobbyIsOpen()) { netError(''); lobEl('matchCard').hidden = false; setMenu(false); } }
+  else { lobEl('matchCard').hidden = true; lob = null; }
+  lobbyRender();
+  updateUI();
+}
+// Host: your friend has just joined from the invite
+function lobbyJoined() {
+  if (!lob) lob = lobbyDraft();
+  lob.who = ['', 'online'];
+  if (lob.mode === 'training') lob.mode = 'blackball';
+  if (!lobbyIsOpen()) { lobEl('matchCard').hidden = false; setMenu(false); }
+  lobbyRender();
+  lobbyBroadcast();
+}
+// You've left (or lost) the online game: the lobby goes back to playing here
+function lobbyLeft(wasGuest) {
+  lobView = null; lobMsg = '';
+  if (!lobbyIsOpen()) { lob = null; return; }
+  if (!lob || wasGuest) {   // the guest's lobby was the host's: back to your own, with you as player 1
+    lob = lobbyDraft();
+    lob.who = ['', ''];
+    lob.names = [lobbyMyName(), 'Player 2'];
+  }
+  lob.names = [cleanName(lob.names[0], 'Player 1'), lob.who[1] === 'online' ? '' : cleanName(lob.names[1], 'Player 2')];
+  lobbyRender();
+}
+function lobbyStatus(t) { lobMsg = t; lobbyRender(); }
+function lobbyError(t) { netError(t); }
+// Your name from the lobby goes with you online
+function lobbyTakeName() {
+  if (!lob || lobbyGuest()) return;
+  const n = String(lob.names[0] || '').trim();
+  if (!lob.who[0] && n && !/^Player \d$/.test(n)) { myName = cleanName(n, ''); try { localStorage.setItem('pool-name', myName); } catch (e) {} }
+  if (!myName && acct.name) myName = acct.name;
+  lob.names[0] = lobbyMyName();
+}
+// Signed in (section 13): your account name becomes your name, unless you've typed one
+function lobbySignedIn() {
+  if (!acct.name) return;
+  if (!myName) myName = acct.name;
+  if (!net.on && !game.cpu[0] && /^Player \d$/.test(game.players[0].name)) { game.players[0].name = acct.name; saveMatch(); updateUI(); }
+  if (lob && !lobbyGuest() && !lob.who[0] && /^(Player \d)?$/.test(String(lob.names[0] || '').trim())) lob.names[0] = acct.name;
+  lobbyChanged();
+}
+
+// Start match: everything in the draft takes effect, for both of you online
+function lobbyStart() {
+  if (lobbyGuest() || state === 'moving' || !lob) return;
+  const L = lob;
+  if (L.mode !== 'training' && L.who[1] === 'online' && !net.connected) return;
+  if (L.mode === 'training' && net.on) return;
+  OPTS.call = L.call; OPTS.brk = L.brk;
+  useCloth(L.cloth);
+  try { localStorage.setItem('pool-lobby', JSON.stringify({ call: OPTS.call, brk: OPTS.brk, cloth: clothKey })); } catch (e) {}
+  RULE = RULESETS[L.mode]; rulesSel.value = L.mode;
+  train.level = L.train; trainSel.value = L.train;
+  try { localStorage.setItem('pool-rules', L.mode); localStorage.setItem('pool-training', L.train); } catch (e) {}
+  game.bestOf = L.bestOf;
+  if (net.on) {
+    game.cpu = [null, null];
+    myName = cleanName(L.names[0], myName || 'Player');
+    try { localStorage.setItem('pool-name', myName); } catch (e) {}
+    game.players[0].name = myName; game.players[1].name = net.friend || 'Player 2';
+  } else if (L.mode !== 'training') {
+    game.cpu = L.who.map(w => CPU_IDS.includes(w) ? w : null);
+    game.players.forEach((p, i) => { p.name = cleanName(L.names[i], game.cpu[i] ? 'CPU ' + game.cpu[i] : 'Player ' + (i + 1)); });
+    if (!game.cpu[0]) { myName = game.players[0].name; try { localStorage.setItem('pool-name', myName); } catch (e) {} }
+  }
   saveMatch();
-  matchOpen(false);
+  tableKey = L.table; tableSel.value = L.table;
+  applySpec(L.table); buildTable(); fitCamera();
+  try { localStorage.setItem('pool-table', L.table); } catch (e) {}
+  net.pending = false;
+  lob = null; lobMsg = '';
+  lobEl('matchCard').hidden = true;
   newMatch();
-  setReport('<strong>New match' + (game.bestOf ? ', best of ' + game.bestOf : '') + '.</strong> ' + game.players[game.breaker].name + ' wins the toss and breaks.');
+  if (RULE.groupNames) setReport('<strong>New match' + (game.bestOf ? ', best of ' + game.bestOf : '') + '.</strong> '
+    + game.players[game.breaker].name + (OPTS.brk === 'toss' ? ' wins the toss and breaks.' : ' breaks.'));
   netHostReset();
+  if (net.on && net.connected) netSend({ t: 'lobby', open: false, pending: false });
+  updateUI();
+}
+
+// ---- Picking things (the host or local player only; the guest's buttons are switched off) ----
+function lobbyPick(id, fn) {
+  lobEl(id).addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled || !lob || lobbyGuest()) return;
+    fn(b); lobbyChanged();
+  });
+}
+lobbyPick('lbMode', b => { lob.mode = b.dataset.m; });
+lobbyPick('lbTable', b => { lob.table = b.dataset.k; });
+lobbyPick('lbCloth', b => { lob.cloth = b.dataset.c; });
+lobbyPick('mBest', b => { lob.bestOf = +b.dataset.n; });
+lobbyPick('lbBreak', b => { lob.brk = b.dataset.b === 'toss' ? 'toss' : +b.dataset.b; });
+lobbyPick('lbTrainLv', b => { lob.train = b.dataset.l; });
+lobEl('lbCall').addEventListener('click', () => { if (lob && !lobbyGuest()) { lob.call = !lob.call; lobbyChanged(); } });
+// Person, computer or (player 2) a friend online. A computer gets a name to match unless you've named it yourself.
+for (const i of [0, 1]) lobbyPick('mWho' + i, b => {
+  const l = b.dataset.l, was = lob.who[i], nm = String(lob.names[i] || ''), auto = /^(Player \d|CPU( \w+)?|)$/.test(nm.trim());
+  if (l === was) return;
+  if (was === 'online' && (net.on || net.peer)) leaveOnline(false);   // stop waiting for a friend
+  lob.who[i] = l;
+  if (l === 'online') {
+    lob.who[0] = CPU_IDS.includes(lob.who[0]) ? '' : lob.who[0];
+    if (/^CPU/.test(lob.names[0])) lob.names[0] = lobbyMyName();
+    lob.names[1] = '';
+  } else if (auto || was === 'online') lob.names[i] = CPU_IDS.includes(l) ? 'CPU ' + CPU_LEVELS[l].name.toLowerCase() : 'Player ' + (i + 1);
 });
+for (const i of [0, 1]) lobEl('mName' + i).addEventListener('input', e => {
+  if (!lob || lobbyGuest()) return;
+  lob.names[i] = e.target.value.replace(/[<>&"'`]/g, '').slice(0, 16);
+  lobbyChanged();
+});
+lobEl('matchStart').addEventListener('click', () => { audioInit(); lobbyStart(); });
+lobEl('matchClose').addEventListener('click', lobbyClose);
+lobEl('lbLeave').addEventListener('click', () => leaveOnline(true));
+lobEl('matchBtn').addEventListener('click', () => { audioInit(); lobbyShow(true); });
+lobEl('overLobby').addEventListener('click', () => lobbyShow(true));
+// Keys: Esc closes it, and the game's own keys stay quiet while it's open (typing in its boxes still works)
+function lobbyKey(e) {
+  if (document.getElementById('matchCard').hidden) return;
+  if (e.key === 'Escape') { e.stopImmediatePropagation(); lobbyClose(); return; }
+  if (e.target.closest && e.target.closest('#matchCard input')) return;
+  if (document.body.classList.contains('menu') || !document.getElementById('acctCard').hidden) return;
+  e.stopImmediatePropagation();   // buttons still work with Enter / Space (that's the browser's own default)
+}
 
 // ================================================================
 // 10. ADMIN PANEL (testing tools) – type the Konami code during a game to open it:
 //     ↑ ↑ ↓ ↓ ← → ← → B A Enter. Type it again (or Esc) to close.
-// Online, either player can use it between shots. Every change is sent straight to the other table (see
+// Only the accounts in ADMIN_IDS can open it (signed in, section 13); for everyone else the code does nothing.
+// Online, an admin can use it between shots. Every change is sent straight to the other table (see
 // adminSend), and the other player is told it happened. Max power travels with each shot so both tables
 // play it the same; slow motion only slows your own screen.
 // ================================================================
 const admin = { sim: false, open: false, timeScale: 1, powerScale: 1, moving: false, drag: null, snap: null, pos: 0, fps: 0 };
 const admEl = id => document.getElementById(id);
+// Supabase user ids (profiles.id) allowed to open the panel: Oscar's account
+const ADMIN_IDS = ['850bf96b-84c9-4575-885d-75349cffa52a'];
+const isAdmin = () => !!(acct.user && ADMIN_IDS.includes(acct.user.id));
 const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a', 'Enter'];
 
 // Listens before the game's own keys. Once ↑ ↑ ↓ ↓ has been typed, the rest of the code (← → ← → B A Enter)
@@ -3794,6 +4113,7 @@ addEventListener('keydown', e => {
 }, true);
 
 function adminOpen(on) {
+  if (on && !isAdmin()) return;   // not your account: the panel stays shut
   admin.open = on;
   if (on) acct.tainted = true;
   admEl('admin').hidden = !on;
@@ -5426,12 +5746,13 @@ async function acctLoadMe() {
   if (!acct.user || acct.user.id !== id) return;
   acct.stats = st || null;
   // Signed in: use the account name online too, unless a name has already been typed there
-  if (acct.name && !netEl('netName').value.trim()) netEl('netName').value = acct.name;
+  lobbySignedIn();   // section 9b: your account name becomes your player name if you haven't typed one
   acctShow();
   if (!acctEl('acctCard').hidden && acct.mode === 'me') acctMode('me');
 }
 // The menu's Account section
 function acctShow() {
+  if (admin.open && !isAdmin()) adminOpen(false);   // signed out (or someone else signed in): the admin panel closes
   if (!acctOn()) return;
   const line = acctEl('acctLine'), btn = acctEl('acctBtn');
   if (acct.err && !acct.sb) { line.textContent = 'Accounts are unavailable right now (' + acct.err + ').'; btn.disabled = true; return; }
@@ -5727,6 +6048,12 @@ chatUI();
 
 game.breaker = tossBreaker();   // the first match on opening the page gets a coin toss too
 useTable(startKey);
+// The match lobby opens with the page (section 9b). Opened from an invite link: the code is filled in, ready to Join.
+lobbyShow(true);
+{
+  const j = new URLSearchParams(location.search).get('join');
+  if (j) { netEl('joinCode').value = j.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); netEl('joinBtn').focus(); }
+}
 requestAnimationFrame(frame);
 }
 </script>
