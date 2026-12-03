@@ -6202,7 +6202,7 @@ async function acctFrameEnd() {
   const say = (t, why) => { note.textContent = t; note.hidden = false; acctLog(kind, won, why || t); };
   if (!acct.user) { say('Sign in from the menu to keep your results.', 'not signed in'); return; }
   if (kind === 'online' && !net.friendSigned) { say("Not saved: online frames only count when both players are signed in, and your opponent isn't.", 'opponent not signed in'); return; }
-  if (acctBlocked()) { say("Not saved: this frame doesn't count towards your stats.", 'not counted'); return; }
+  if (acctBlocked()) { acctLog(kind, won, 'not counted'); return; }   // quietly: no note on the end-of-frame card
   // Online the same result can arrive twice (a resync after a dropped connection): only save it once.
   // puSeed is picked at random for every frame (and shared online), so it tells frames apart, even across matches.
   const key = kind + ':' + game.puSeed;
