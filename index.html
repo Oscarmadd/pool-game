@@ -258,6 +258,12 @@ body.home #matchCard{background:var(--bg)}
 #matchCard .main{border-color:var(--brass);color:var(--brass)}
 #matchCard .main[disabled]{opacity:.45;cursor:default}
 @media(max-width:700px){#matchCard .lgrid{grid-template-columns:1fr}}
+/* Table preview: shown while you hover (or tab onto) a table size in the lobby. All drawn to the same scale. */
+#lbPreview{position:fixed;z-index:30;pointer-events:none;background:var(--panel);border:1px solid #4a4037;border-radius:12px;padding:12px 14px 10px;box-shadow:0 16px 40px rgba(0,0,0,.55);width:304px}
+#lbPreview[hidden]{display:none}
+#lbPreview svg{display:block;width:100%;height:auto}
+#lbPreview b{display:block;font:700 18px/1.1 "Barlow Condensed",sans-serif;margin-bottom:6px}
+#lbPreview p{margin:6px 0 0;font:400 13px/1.35 Barlow,sans-serif;color:var(--dim)}
 #matchStart{min-width:150px}
 #report.foul strong{color:#ef8a6d}
 #players{display:flex;gap:8px;flex-wrap:wrap}
@@ -534,6 +540,7 @@ body.home #matchCard{background:var(--bg)}
         </section>
       </div>
     </div>
+    <div id="lbPreview" hidden aria-hidden="true"></div>
     <p class="err" id="lbErr" role="alert"></p>
     <div class="lfoot">
       <div id="lbJoin"><label for="joinCode">Join a friend's game</label><div class="row"><input id="joinCode" class="code" maxlength="5" autocomplete="off" spellcheck="false" placeholder="CODE"><button id="joinBtn">Join</button></div></div>
@@ -3899,11 +3906,59 @@ lobEl('lbTable').innerHTML = Object.entries(TABLES).map(([k, t]) => {
   const [size, kind] = t.name.split(' · ');
   return `<button data-k="${k}">${size}<small>${kind}</small></button>`;
 }).join('');
+// Hovering a table size shows it from above, to scale (the same scale for all three, so you can see how they
+// compare), in the cloth colour you've picked, with a rack of that table's balls and its pocket openings.
+const PREVIEW_PX = 92;   // pixels per metre: the 9ft table only just fits the 280px drawing
+function tablePreview(k) {
+  const t = TABLES[k], col = CLOTHS[(lob && lob.cloth) || clothKey].hex;
+  const s = PREVIEW_PX, ow = t.L + 2 * (t.cushion + t.rail), oh = t.W + 2 * (t.cushion + t.rail);
+  const W = 280, H = Math.round(50 * IN * s / 1 + 2 * 0.165 * s) + 4;   // tall enough for the biggest table
+  const cx = W / 2, cy = H / 2, X = x => (cx + x * s).toFixed(1), Y = y => (cy + y * s).toFixed(1);
+  const rail = `<rect x="${X(-ow / 2)}" y="${Y(-oh / 2)}" width="${(ow * s).toFixed(1)}" height="${(oh * s).toFixed(1)}" rx="${(0.05 * s).toFixed(1)}" fill="#5a2e14" stroke="#2a1508"/>`;
+  const cl = t.L / 2 + t.cushion, cw = t.W / 2 + t.cushion;
+  const bed = `<rect x="${X(-cl)}" y="${Y(-cw)}" width="${(2 * cl * s).toFixed(1)}" height="${(2 * cw * s).toFixed(1)}" fill="${col}" stroke="rgba(0,0,0,.35)"/>`
+    + `<rect x="${X(-t.L / 2)}" y="${Y(-t.W / 2)}" width="${(t.L * s).toFixed(1)}" height="${(t.W * s).toFixed(1)}" fill="none" stroke="rgba(255,255,255,.12)"/>`;
+  const pr = c => (c.mouth / 2 * 1.05 * s).toFixed(1);
+  let pk = '';
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) pk += `<circle cx="${X(sx * t.L / 2)}" cy="${Y(sy * t.W / 2)}" r="${pr(t.corner)}" fill="#050403"/>`;
+  for (const sy of [-1, 1]) pk += `<circle cx="${X(0)}" cy="${Y(sy * (t.W / 2 + t.side.mouth * 0.12))}" r="${pr(t.side)}" fill="#050403"/>`;
+  // Baulk line (UK) or head string, and the rack on the foot spot
+  const line = `<line x1="${X(-t.L / 2 + t.L / (k === 'uk7' ? 5 : 4))}" y1="${Y(-t.W / 2)}" x2="${X(-t.L / 2 + t.L / (k === 'uk7' ? 5 : 4))}" y2="${Y(t.W / 2)}" stroke="rgba(255,255,255,.28)" stroke-width="1"/>`;
+  const r = t.ball / 2, fx = t.L / 4, cols = k === 'uk7' ? ['#c4161c', '#f6c419'] : ['#e8b40f', '#1d4fa8', '#c4161c', '#5a2a7a', '#e2681b', '#1f7a3a', '#7a1a1a'];
+  let balls = '', n = 0;
+  for (let row = 0; row < 5; row++) for (let i = 0; i <= row; i++) {
+    const bx = fx + row * r * Math.sqrt(3), by = (i - row / 2) * 2 * r;
+    const c = row === 2 && i === 1 ? '#111' : cols[n++ % cols.length];
+    balls += `<circle cx="${X(bx)}" cy="${Y(by)}" r="${(r * s).toFixed(2)}" fill="${c}"/>`;
+  }
+  balls += `<circle cx="${X(-t.L / 2 + t.L / 5 - 0.12)}" cy="${Y(0)}" r="${(t.cueBall / 2 * s).toFixed(2)}" fill="#f4f1ea"/>`;
+  const ft = m => { const i = m / IN; return (i % 12 ? Math.floor(i / 12) + "' " + Math.round(i % 12) + '"' : i / 12 + "'"); };
+  const inch = m => String(Math.round(m / IN * 100) / 100) + '"';
+  const [size, kind] = t.name.split(' · ');
+  return `<b>${size} · ${kind}</b><svg viewBox="0 0 ${W} ${H}" role="img">${rail}${bed}${pk}${line}${balls}</svg>`
+    + `<p>Playing area ${ft(t.L)} × ${ft(t.W)} · balls ${inch(t.ball)}${t.cueBall !== t.ball ? ' (white ' + inch(t.cueBall) + ')' : ''} · corner pockets ${inch(t.corner.mouth)}</p>`;
+}
+const lbPreview = lobEl('lbPreview');
+function previewAt(b) {
+  if (!b) { lbPreview.hidden = true; return; }
+  lbPreview.innerHTML = tablePreview(b.dataset.k);
+  lbPreview.hidden = false;
+  // Beside the button: to its left if there's room (the table list is in the right-hand column), else under it
+  const r = b.getBoundingClientRect(), pw = lbPreview.offsetWidth, ph = lbPreview.offsetHeight;
+  let x = r.left - pw - 12, y = r.top + r.height / 2 - ph / 2;
+  if (x < 8) { x = Math.min(innerWidth - pw - 8, Math.max(8, r.left)); y = r.bottom + 8; }
+  lbPreview.style.left = x + 'px'; lbPreview.style.top = Math.max(8, Math.min(innerHeight - ph - 8, y)) + 'px';
+}
+const lbTableEl = lobEl('lbTable');
+lbTableEl.addEventListener('pointerover', e => { if (e.pointerType !== 'touch') previewAt(e.target.closest('button')); });
+lbTableEl.addEventListener('pointerleave', () => previewAt(null));
+lbTableEl.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) previewAt(e.target.closest('button')); });
+lbTableEl.addEventListener('focusout', () => previewAt(null));
 lobEl('lbCloth').innerHTML = Object.entries(CLOTHS).map(([k, c]) =>
   `<button data-c="${k}" style="background:${c.hex}" title="${c.name} cloth" aria-label="${c.name} cloth"></button>`).join('');
 
 function lobbyRender() {
-  if (!lobbyIsOpen()) return;
+  if (!lobbyIsOpen()) { lobEl('lbPreview').hidden = true; return; }
   if (!lob) lob = lobbyDraft();
   const L = lob, guest = lobbyGuest(), host = net.on && net.host, ro = guest;
   const online = net.on || L.who[1] === 'online', r = RULESETS[L.mode], turns = !!r.groupNames;
