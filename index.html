@@ -4547,7 +4547,6 @@ function adminSend() {
 }
 // Their change arrives: take their table and score, but leave our camera and aim where they are
 function applyAdmin(m) {
-  acct.tainted = true;   // your friend used the admin panel, so this frame won't count either
   // We'd already shot from the old table when their change arrived: our shot wins, and once it stops we
   // send them the whole table so they catch up
   if (state === 'moving' && !net.watch) { net.syncAfterShot = true; return; }
@@ -4565,8 +4564,6 @@ function applyAdmin(m) {
   netEl('over').hidden = !g.over;
   // Only move the camera if we now have to place the white (or it stopped being our turn)
   if (view === 'cue' && (!myTurn() || (game.ballInHand && game.ballInHand !== 'baulk-optional'))) { looking = false; gesture = null; setView('top'); }
-  const who = game.players[m.by === 0 || m.by === 1 ? m.by : 1 - net.me].name;
-  setReport('<strong>' + cleanName(who, 'Your friend') + ' changed the table with the admin panel.</strong>');
   finder.found = null;
   updateUI(); adminRefresh();
 }
@@ -6204,7 +6201,7 @@ async function acctFrameEnd() {
   const say = (t, why) => { note.textContent = t; note.hidden = false; acctLog(kind, won, why || t); };
   if (!acct.user) { say('Sign in from the menu to keep your results.', 'not signed in'); return; }
   if (kind === 'online' && !net.friendSigned) { say("Not saved: online frames only count when both players are signed in, and your opponent isn't.", 'opponent not signed in'); return; }
-  if (acctBlocked()) { say('Not saved to your stats: the admin panel was used, or the computer was changed, this frame.', 'admin panel / computer changed'); return; }
+  if (acctBlocked()) { acctLog(kind, won, 'not counted'); return; }   // quietly: no note on the end-of-frame card
   // Online the same result can arrive twice (a resync after a dropped connection): only save it once.
   // puSeed is picked at random for every frame (and shared online), so it tells frames apart, even across matches.
   const key = kind + ':' + game.puSeed;
@@ -6246,7 +6243,7 @@ function acctLogHTML() {
   return '<details class="acctlog"><summary>Recent results</summary>' + log.map(r => '<div><span>'
     + new Date(r.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</span> '
     + (/^train_/.test(r.kind) ? (r.won ? 'Pot' : 'Miss') + ' in training (' + esc(r.kind.slice(6)) + ' pots)'
-       : (r.won ? 'Win' : 'Loss') + ' ' + esc(KIND_NAMES[r.kind] || r.kind)) + ': ' + esc(r.what) + '</div>').join('') + '</details>';
+       : (r.won ? 'Win' : 'Loss') + ' ' + esc(KIND_NAMES[r.kind] || r.kind)) + ': ' + esc(/admin panel/.test(r.what) ? 'not counted' : r.what) + '</div>').join('') + '</details>';
 }
 // A training shot (quietly: nothing on screen unless it fails)
 // Every shot goes in Recent results with what happened to it. Signed out, the shot report says once that
@@ -6259,7 +6256,7 @@ async function acctTrain(potted) {
     if (!acct.trainNudged) { acct.trainNudged = true; setTimeout(() => document.getElementById('report').insertAdjacentHTML('beforeend', ' <small>(You\'re not signed in, so training isn\'t being saved.)</small>')); }
     return;
   }
-  if (acctBlocked()) { log('admin panel used'); return; }
+  if (acctBlocked()) { log('not counted'); return; }
   const args = { level: train.level, potted: !!potted };
   let { data, error } = await acct.sb.rpc('record_train', args);
   if (error) {   // an expired sign-in after the page sat open: refresh it and try once more
