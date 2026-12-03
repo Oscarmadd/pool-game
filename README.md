@@ -28,7 +28,7 @@ Open **Match** and set either player to **CPU easy**, **CPU medium** or **CPU ha
 
 ## Accounts and leaderboards
 
-Optional sign-in (Menu → **Account**) keeps your results and puts you on the **Leaderboards**: online wins, wins against each computer level, and training pots (best run in a row, by level). It runs on [Supabase](https://supabase.com), a free hosted database with sign-in, so the game itself stays on GitHub Pages. Until the two settings at the top of section 13 in `index.html` (`SUPABASE_URL`, `SUPABASE_KEY`) are filled in, the Account section is hidden and nothing extra loads.
+Optional sign-in (Menu → **Account**) keeps your results and puts you on the **Leaderboards** (full-screen pages from the main menu or Menu): won/lost, win %, pot %, balls and fouls per frame, best visit, clearances and best win streak for online frames, each computer level and all frames together; and training pots by level (best run in a row, pot %). Click a column heading to sort by it. The Account page shows the same numbers for you, plus your last 20 results and whether each was saved. It runs on [Supabase](https://supabase.com), a free hosted database with sign-in, so the game itself stays on GitHub Pages. Until the two settings at the top of section 13 in `index.html` (`SUPABASE_URL`, `SUPABASE_KEY`) are filled in, the Account section is hidden and nothing extra loads.
 
 What gets saved, while you're signed in:
 
@@ -45,5 +45,11 @@ Two people on one screen isn't saved, and nor is a frame where the admin panel w
 3. **Authentication → Sign In / Providers → Email**: switch off **Confirm email** if you'd rather people are signed in straight away (Supabase's built-in email only sends a few messages an hour). Leave it on to make people confirm their address.
 4. **Authentication → URL Configuration**: set **Site URL** to `https://oscarmadd.github.io/pool-game/`, so confirmation and password-reset links come back to the game.
 5. **Project Settings → API Keys**: copy the **publishable** key (`sb_publishable_…`) and the project URL (`https://<id>.supabase.co`) into `SUPABASE_KEY` and `SUPABASE_URL`. The publishable key is meant to be public. Never put the **secret** key in the game.
+
+### Database updates
+
+Later changes to the database are in `supabase/migrations/`, oldest first. If Supabase's GitHub integration isn't set to deploy them, paste each new file into the SQL Editor and run it (they're safe to run twice). The game keeps working on an older database: it just saves less.
+
+- `20261203160000_frame_stats.sql`: per-frame stats for every board (shots, pot %, balls potted, fouls, best visit, clearances, win streaks, time played).
 
 Free Supabase projects pause after about a week with no use. Restore it from the dashboard if the leaderboards stop loading.
