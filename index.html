@@ -1147,7 +1147,7 @@ function updateUI() {
     h.hidden = game.over || !net.connected;
     h.textContent = state === 'aim' ? 'Waiting for ' + them + ' to play' : 'Watching ' + them + "'s shot";
   } else if (look) h.textContent = 'Just looking, no shooting · press T or Overview to get back down on your shot';
-  else if (v === 'cue') h.textContent = 'Drag sideways to aim · drag down and let go to shoot · spin: tap the ball (W A S D) · ↑ ↓ or scroll: view height' + (game.ballInHand ? ' · V moves the white' : '');
+  else if (v === 'cue') h.textContent = 'Move the mouse to aim (Shift: fine, Ctrl: move the pointer without aiming) · press and drag down, let go to shoot · spin: tap the ball (W A S D) · ↑ ↓ or scroll: view height' + (game.ballInHand ? ' · V moves the white' : '');
   else if (game.ballInHand) h.textContent = game.ballInHand === 'baulk-optional'
       ? 'Drag the white back into baulk if you want · press anywhere else to get down on the shot'
       : 'Drag the white to place it' + (game.ballInHand === 'baulk' ? ' behind the baulk line' : '') + ' · press anywhere else to get down on the shot';
@@ -2314,13 +2314,17 @@ const el = renderer.domElement;
 // --- Aiming happens only in the cue view ---
 // view = where the camera is: 'cue' (low, behind the cue ball) for every shot, or 'top' (overhead) for
 // watching the balls and for placing the white when you've got ball in hand.
-// In cue view a drag is either sideways (turn the aim) or downwards (pull the cue back);
-// whichever way you move first decides which.
+// In cue view just moving the mouse turns the aim (no button held), and pressing and dragging down pulls the
+// cue back; letting go shoots. While the button is down the aim is locked, so a press can never turn the
+// shot, and an aim can never turn into a shot.
 let view = 'top';
 // Overview ("just looking"): pop up to the top view from a shot to check the table. You can't shoot or
 // move the white while it's on, and turning it off drops you back on the same aim.
 let looking = false;
-let gesture = null;   // the current cue-view drag: where it started and what it's doing
+let gesture = null;   // the current cue-view press: where it started (it only ever pulls the cue back)
+// Mouse aiming: where the pointer was last seen, and the aim as it was when the mouse last sat still (see
+// pointerleave below: a trip across the table to the spin ball or a button shouldn't move the shot)
+const mouseAim = { x: null, t: 0, rest: null };
 
 function turnAim(rad) {
   const c = Math.cos(rad), s = Math.sin(rad);
@@ -2354,13 +2358,33 @@ function autoAim() {
   if (best) aimAt(best);
 }
 
+// Can the mouse turn the aim right now? Down on your own shot, settled (not mid-swoop or gliding), not pulling
+// the cue back or striking, and not picking a pocket or placing a wall.
+const mouseCanAim = () => state === 'aim' && !game.over && myTurn() && view === 'cue' && !looking && !pendingView
+  && camBlend > 0.98 && glideT >= 1 && !gesture && !stroke.on && !placing && wallPick.i < 0 && !(replay && replay.on);
+
 el.addEventListener('pointermove', e => {
+  const lastX = mouseAim.x;
+  if (e.pointerType === 'mouse') mouseAim.x = e.clientX;
+  if (e.pointerType === 'mouse' && !gesture) {
+    // Ctrl held: the pointer moves on its own without turning anything (to click a pocket, say)
+    if (lastX !== null && mouseCanAim() && !e.ctrlKey) {
+      // small movements turn slowly for accuracy, quick flicks turn faster; Shift makes it extra-fine
+      const step = Math.max(-150, Math.min(150, e.clientX - lastX)), now = performance.now();
+      if (step) {
+        if (now - mouseAim.t > 150 || !mouseAim.rest) mouseAim.rest = { ...aim };   // it was sitting still: remember this aim
+        mouseAim.t = now;
+        turnAim(step * (e.shiftKey ? 0.0004 : 0.0025 * (1 + Math.abs(step) * 0.12)));
+      }
+      return;
+    }
+  }
   if (state !== 'aim' || game.over || !myTurn()) return;
   if (gesture) {
     const dx = e.clientX - gesture.x0, dy = e.clientY - gesture.y0;
-    if (!gesture.mode && Math.hypot(dx, dy) > 6) gesture.mode = dy > Math.abs(dx) ? 'power' : 'aim';
+    // a touch screen still aims by dragging sideways (it has no hover); whichever way it moves first decides
+    if (!gesture.mode && Math.hypot(dx, dy) > 6) gesture.mode = gesture.touch && dy <= Math.abs(dx) ? 'aim' : 'power';
     if (gesture.mode === 'aim') {
-      // small movements turn slowly for accuracy, quick flicks turn faster; Shift makes it extra-fine
       const step = e.clientX - gesture.lastX;
       turnAim(step * (e.shiftKey ? 0.0004 : 0.0025 * (1 + Math.abs(step) * 0.12)));
     }
@@ -2375,6 +2399,15 @@ el.addEventListener('pointermove', e => {
   hand.hover = canPlace() && nearCue(e);
   el.style.cursor = hand.hover ? 'grab' : '';
 });
+// Heading off the table onto the spin ball, a button or a panel: put the aim back to where it was when the mouse
+// last sat still, so the trip there doesn't turn the shot. (Off the edge of the window it's left alone: that's
+// just turning a long way.)
+el.addEventListener('pointerleave', e => {
+  const to = e.relatedTarget;
+  if (e.pointerType === 'mouse' && to && to !== el && mouseAim.rest && mouseCanAim() && performance.now() - mouseAim.t < 400) aim = { ...mouseAim.rest };
+  mouseAim.x = null; mouseAim.rest = null;
+});
+el.addEventListener('pointerenter', e => { mouseAim.x = e.clientX; mouseAim.rest = null; });
 
 el.addEventListener('pointerdown', () => audioInit(), true);
 el.addEventListener('pointerdown', e => {
@@ -2390,16 +2423,19 @@ el.addEventListener('pointerdown', e => {
       placeCue(p);
       return;
     }
-    // Pressing anywhere else gets you down on the shot
+    // Pressing anywhere else gets you down on the shot. With a mouse that's all the press does, so you can't
+    // pull the cue back by accident while the camera is still coming down; a finger carries on into the drag.
     autoAim();
     setView('cue');
+    if (e.pointerType === 'mouse') return;
   }
-  gesture = { x0: e.clientX, y0: e.clientY, lastX: e.clientX, mode: null };
+  gesture = { x0: e.clientX, y0: e.clientY, lastX: e.clientX, mode: null, touch: e.pointerType !== 'mouse' };
   power = 0; updatePower();
   el.setPointerCapture(e.pointerId);
 });
 
 const release = () => {
+  mouseAim.rest = null;
   if (placing) { placing = false; hand.ghost = null; el.style.cursor = ''; return; }
   if (!gesture) return;
   const take = gesture.mode === 'power' && power > 0.02;
