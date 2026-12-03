@@ -5416,21 +5416,23 @@ async function acctFrameEnd() {
   if (!acct.user) { say('Sign in from the menu to keep your results.'); return; }
   if (kind === 'online' && !net.friendSigned) { say("Not saved: online frames only count when both players are signed in, and your opponent isn't."); return; }
   if (acct.tainted) { say('Not saved to your stats: the admin panel was used, or the computer was changed, this frame.'); return; }
-  // Online the same result can arrive twice (a resync after a dropped connection): only save it once
-  const key = (net.on ? net.code : 'local') + ':' + game.history.length + ':' + game.players.map(p => p.frames).join('-');
+  // Online the same result can arrive twice (a resync after a dropped connection): only save it once.
+  // puSeed is picked at random for every frame (and shared online), so it tells frames apart, even across matches.
+  const key = kind + ':' + game.puSeed;
   if (key === acct.lastKey) return;
   acct.lastKey = key;
   const won = game.history[game.history.length - 1] === acctSide();
   const { data, error } = await acct.sb.rpc('record_frame', { kind, won });
   if (error) say("Couldn't save to your stats: " + error.message);
   else if (!data) say('Not saved: that was too quick after the last one.');
-  else { say((won ? 'Win' : 'Loss') + ' ' + KIND_NAMES[kind] + ' saved to your stats.'); acctLoadMe(); }
+  else { say((won ? 'Win' : 'Loss') + ' ' + KIND_NAMES[kind] + ' saved to your stats.'); board.k = kind; acctLoadMe(); }   // the leaderboards open on this one next
 }
 // A training shot (quietly: nothing on screen unless it fails)
 async function acctTrain(potted) {
   if (!acct.sb || !acct.user || !acct.name || acct.tainted) return;
   const { error } = await acct.sb.rpc('record_train', { level: train.level, potted: !!potted });
   if (error) console.warn('Training shot not saved:', error.message);
+  else { board.k = 'train'; board.lv = train.level; }
 }
 
 // ---- The account card: sign in / make an account / forgotten password / new password / your account ----
