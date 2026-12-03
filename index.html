@@ -571,6 +571,10 @@ const RULESETS = {
       if (black) {
         if (foul) return { result: 'lose', msg: 'Black potted on a foul (' + foul + ').' };
         // You have to be on the black before the shot: potting it with your last red/yellow still loses
+        // It also has to go in the pocket that was called for it (section 12b); anywhere else loses the frame
+        if (onBlack && s.blackPocket !== s.call)
+          return { result: 'lose', msg: 'The black went in the ' + pocketName(s.blackPocket) + ' pocket, not the called one'
+            + (s.call >= 0 ? ' (' + pocketName(s.call) + ').' : '.') };
         if (onBlack) return { result: 'win', msg: me.name + ' cleared the ' + RULE.groupNames[me.group] + ' and potted the black.' };
         if (!open && ballsLeft(me.group) === 0) return { result: 'lose', msg: 'Black potted in the same shot as your last ' + RULE.groupNames[me.group].slice(0, -1) + ' – it has to go down on its own.' };
         return { result: 'lose', msg: 'Black potted before clearing your ' + (open ? 'group' : RULE.groupNames[me.group]) + '.' };
@@ -627,6 +631,17 @@ RULESETS.training = {
 const train = { n: 0, setup: null, missed: false, pathOn: false, pocket: -1, made: 0, tries: 0, streak: 0, level: 'medium' };
 try { const t = localStorage.getItem('pool-training'); if (['easy', 'medium', 'hard'].includes(t)) train.level = t; } catch (e) {}
 let RULE = RULESETS.blackball;
+// Calling the black (section 12b): once a player has cleared their group, they have to call a pocket before each
+// shot at the black, and the black going in any other pocket loses the frame.
+const needCall = () => !!RULE.groupNames && !RULE.training && !game.isBreak && !game.over
+  && !!game.players[game.turn].group && ballsLeft(game.players[game.turn].group) === 0;
+const cleanCall = c => Number.isInteger(c) && c >= 0 && c < POCKETS.length ? c : -1;   // (it can come from the other player's browser)
+// A pocket's name as you see it from overhead: top/bottom, then left/middle/right (the baulk end is on the left)
+const pocketName = i => {
+  const q = POCKETS[i];
+  if (!q) return 'no';
+  return (q.z < 0 ? 'top ' : 'bottom ') + (Math.abs(q.x) < 0.05 ? 'middle' : q.x < 0 ? 'left' : 'right');
+};
 
 // ================================================================
 // 1c. POWER-UPS (the "Blackball + power-ups" rules)
@@ -714,6 +729,8 @@ const game = {
   pu: [null, null], fx: [], walls: [], puSeed: 0, visit: 0,
   // Computer opponents (local play only): null = a person plays, or 'easy' / 'medium' / 'hard' (see section 11)
   cpu: [null, null],
+  // Calling the black: the pocket the shooter has called for it (an index into POCKETS), or -1 (see section 12b)
+  call: -1,
 };
 const framesToWin = () => game.bestOf ? Math.ceil(game.bestOf / 2) : 0;
 // Match details that travel with every sync, admin change and undo
@@ -772,7 +789,7 @@ const myTurn = () => net.on ? net.connected && game.turn === net.me : !cpuAt(gam
 const nextView = () => (net.on && game.turn !== net.me) || cpuAt(game.turn) || (game.ballInHand && game.ballInHand !== 'baulk-optional') ? 'top' : 'cue';
 
 function newFrame(breaker) {
-  game.breaker = breaker; game.turn = breaker;
+  game.breaker = breaker; game.turn = breaker; game.call = -1;
   game.isBreak = !RULE.training; game.freeShot = false; game.extraVisit = false; game.over = false;
   acct.tainted = false;   // section 13: results only count from frames the admin panel stayed shut for
   for (const p of game.players) p.group = null;
@@ -789,6 +806,7 @@ function newFrame(breaker) {
 // Act on what the rules engine decided
 function applyVerdict(v) {
   if (v.result === 'train') return trainResult(v);
+  game.call = -1;   // a call is for one shot only
   const me = game.players[game.turn], them = game.players[1 - game.turn];
   // Power-ups: Retake put every ball back where it was, so nothing else changes
   if (v.result === 'retake') { setReport(v.msg); pendingView = nextView(); updateUI(); return; }
@@ -866,6 +884,7 @@ function updateUI() {
   else {
     const grp = me.group ? (ballsLeft(me.group) ? 'on ' + RULE.groupNames[me.group] : 'on the black') : 'table open';
     t = me.name + (game.isBreak ? ' to break' : ' · ' + grp);
+    if (needCall() && game.call >= 0) t += ' · black called: <em>' + pocketName(game.call) + '</em>';
     if (game.freeShot) t += ' · <em>free shot + 1 visit</em>';
     else if (game.extraVisit) t += ' · <em>+1 visit to come</em>';
   }
@@ -903,8 +922,9 @@ function updateUI() {
   else h.hidden = true;
   if (typeof replay !== 'undefined' && replay) replayUI(h);
   if (typeof trainUI !== 'undefined') trainUI(h, v, look);
+  if (typeof callUI !== 'undefined') callUI(h, v, look);
   // How-to hints can be switched off in the menu; "waiting for…" / "watching…" lines always show
-  h.classList.toggle('tip', !(!net.on && cpuAt(game.turn)) && !(net.on && !myTurn()));
+  h.classList.toggle('tip', !(!net.on && cpuAt(game.turn)) && !(net.on && !myTurn()) && !h.dataset.call);
 }
 
 // The scoreboard: names, frames won, the match length, and a dot for each frame
@@ -1482,6 +1502,7 @@ function potBall(b) {
   if (!admin.sim) b.potIdx = ++potCount;   // the order it went in, for the ball return
   if (!shot) return;
   if (b === cue) { shot.cuePotted = true; return; }
+  if (b.n === 8) shot.blackPocket = POCKETS.indexOf(p);   // for the called pocket (section 12b)
   shot.potted.push(b.n);
 }
 
@@ -1494,6 +1515,7 @@ function shoot() {
   // Everything the shot depends on. Online, this is sent to the other player so their table plays it too.
   // ps = the admin panel's max power setting; it's sent with the shot so your friend's table plays it the same
   const p = { ax: aim.x, az: aim.z, power, sx: spin.x, sy: spin.y, ps: admin.powerScale, brk: game.isBreak ? 1 : 0 };
+  if (needCall()) p.call = game.call;   // on the black: the called pocket goes with the shot (section 12b)
   // Power-ups switched on for this shot travel with it, so both tables play it the same way
   if (game.fx.length) {
     p.fx = [...game.fx];
@@ -1528,7 +1550,8 @@ function strike(p) {
   // Everything the rules need to know about this shot gets recorded in here as it plays out
   seedAim(p);   // decides where the cue points for the next shot
   shot = { number: ++shotCount, power: Math.round(p.power * 100), firstHit: null, potted: [], cushions: 0,
-           cushionAfterHit: false, cuePotted: false, isBreak: game.isBreak, freeShot: game.freeShot, crossed: new Set() };
+           cushionAfterHit: false, cuePotted: false, isBreak: game.isBreak, freeShot: game.freeShot, crossed: new Set(),
+           call: cleanCall(p.call), blackPocket: -1 };
   state = 'moving'; power = 0; updatePower();
   physTime = 0;
   game.ballInHand = null;
@@ -2139,6 +2162,11 @@ const release = () => {
   if (!gesture) return;
   const take = gesture.mode === 'power' && power > 0.02;
   gesture = null;
+  if (take && state === 'aim' && needCall() && game.call < 0) {   // on the black: no shot until a pocket is called
+    power = 0; updatePower();
+    setReport('<strong>Call your pocket first.</strong> Click the pocket you\'re potting the black in.', true);
+    return;
+  }
   if (take && state === 'aim') { const pw = power; strokeThrough(pw, () => { power = pw; shoot(); }); }   // the cue comes through, then hits
   else { power = 0; updatePower(); }
 };
@@ -3184,6 +3212,7 @@ function frame(now) {
   updateCamera(dt);
   updateHand(dt);
   updateFxVisuals(dt);
+  callDraw(now);
   replayTick(dt);   // during a replay the balls show the recording, not the table
   if (shadowsChanged()) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
@@ -3240,7 +3269,7 @@ function fullState() {
   const rep = netEl('report');
   return { t: 'sync', seq: net.seq, rules: rulesSel.value, table: tableKey, shotCount, balls: ballState(),
            game: { turn: game.turn, breaker: game.breaker, isBreak: game.isBreak, freeShot: game.freeShot, extraVisit: game.extraVisit,
-                   ballInHand: game.ballInHand, over: game.over, players: game.players.map(p => ({ ...p })), ...matchState(), ...puState() },
+                   ballInHand: game.ballInHand, over: game.over, call: game.call, players: game.players.map(p => ({ ...p })), ...matchState(), ...puState() },
            over, report: rep.innerHTML, foul: rep.classList.contains('foul') };
 }
 function netSend(msg) {
@@ -3302,7 +3331,7 @@ function applySync(s) {
   applyBalls(s.balls);
   shotCount = s.shotCount;
   const g = s.game;
-  Object.assign(game, { turn: g.turn, breaker: g.breaker, isBreak: g.isBreak, freeShot: g.freeShot, extraVisit: !!g.extraVisit, ballInHand: g.ballInHand, over: g.over });
+  Object.assign(game, { turn: g.turn, breaker: g.breaker, isBreak: g.isBreak, freeShot: g.freeShot, extraVisit: !!g.extraVisit, ballInHand: g.ballInHand, over: g.over, call: cleanCall(g.call) });
   game.players = g.players.map((p, i) => ({ name: cleanName(p.name, 'Player ' + (i + 1)), group: p.group, frames: p.frames | 0 }));
   takeMatch(g); takePU(g);
   shotFx = NO_FX;
@@ -3357,6 +3386,7 @@ function onData(m) {
       case 'aim':    // the other player lining up: move their cue (and the white, with ball in hand)
         if (myTurn() || state !== 'aim') break;
         aim = { x: m.ax, z: m.az }; power = m.power; updatePower(); setSpin(m.sx, m.sy);
+        if (cleanCall(m.call) !== game.call) { game.call = cleanCall(m.call); updateUI(); }   // the pocket they've called for the black
         if (game.ballInHand && !cue.potted) { cue.x = m.cx; cue.z = m.cz; }   // the mesh glides there (updateHand)
         break;
       case 'shot':   // they've hit it: play the same shot on our table
@@ -3412,8 +3442,8 @@ function netTick(now) {
   if (now - net.lastHeard > 9000) { try { net.conn.close(); } catch (e) {} dropped(false); return; }
   if (myTurn() && state === 'aim' && !game.over && now - net.lastAim > 66) {
     net.lastAim = now;
-    const m = { t: 'aim', ax: aim.x, az: aim.z, power, sx: spin.x, sy: spin.y, cx: cue.x, cz: cue.z };
-    const key = [m.ax, m.az, m.power, m.sx, m.sy, m.cx, m.cz].map(v => v.toFixed(4)).join();
+    const m = { t: 'aim', ax: aim.x, az: aim.z, power, sx: spin.x, sy: spin.y, cx: cue.x, cz: cue.z, call: game.call };
+    const key = [m.ax, m.az, m.power, m.sx, m.sy, m.cx, m.cz, m.call].map(v => v.toFixed(4)).join();
     if (key !== net.aimKey) { net.aimKey = key; netSend(m); }
   }
 }
@@ -3759,7 +3789,7 @@ function applyAdmin(m) {
   for (const b of balls) { b.mesh.visible = !b.potted; b.mesh.scale.setScalar(1); b.mesh.material.color.setScalar(1); }
   shotCount = m.shotCount;
   const g = m.game;
-  Object.assign(game, { turn: g.turn, breaker: g.breaker, isBreak: g.isBreak, freeShot: g.freeShot, extraVisit: !!g.extraVisit, ballInHand: g.ballInHand, over: g.over });
+  Object.assign(game, { turn: g.turn, breaker: g.breaker, isBreak: g.isBreak, freeShot: g.freeShot, extraVisit: !!g.extraVisit, ballInHand: g.ballInHand, over: g.over, call: cleanCall(g.call) });
   game.players.forEach((p, i) => { p.group = g.players[i].group; p.frames = g.players[i].frames | 0; });
   takeMatch(g); takePU(g);
   net.seq = m.seq;
@@ -4312,9 +4342,24 @@ function cpuPower(pr) {
   const v0 = vObj / (0.45 * Math.max(0.35, pr.cos)) + 0.3 * pr.ad;
   return Math.max(0.12, Math.min(1, Math.pow(Math.max(0, v0 - 0.25) / (MAX_SPEED * (admin.powerScale > 0 ? Math.min(2, admin.powerScale) : 1) * chalk), 1 / 1.3)));
 }
+// Calling the black: the pocket a pot is going for, if it's the black
+const cpuCall = pr => pr && pr.b.n === 8 ? POCKETS.indexOf(pr.q) : -1;
+// The black's easiest pocket from where the white is (what it calls when it plays safe on the black)
+function cpuBlackPocket() {
+  const b = balls.find(o => o.n === 8 && !o.potted);
+  let qi = 0, be = -Infinity;
+  if (b) POCKETS.forEach((q, i) => {
+    const p = cpuPair(cue.x, cue.z, b, q);
+    const e = p ? 1 + p.e : -Math.hypot(b.x - q.mx, b.z - q.mz);   // nothing straight in: the nearest pocket
+    if (e > be) { be = e; qi = i; }
+  });
+  return qi;
+}
 // The shot data for a try, built exactly as shoot() builds it, so the try plays like the real thing
-function cpuShot(ang, pw, sx, sy) {
+// call: the pocket it calls for the black, when it's on the black (-1 = none: then the black going in anywhere loses)
+function cpuShot(ang, pw, sx, sy, call = -1) {
   const p = { ax: Math.cos(ang), az: Math.sin(ang), power: Math.max(0.05, Math.min(1, pw)), sx, sy, ps: admin.powerScale, brk: game.isBreak ? 1 : 0 };
+  if (needCall()) p.call = call;
   if (game.fx.length) {
     p.fx = [...game.fx];
     if (p.fx.includes('blunt')) p.sx = p.sy = 0;
@@ -4335,7 +4380,7 @@ function cpuSim(p, spot, lv, tgt, quick) {
   try {
     if (spot) { cue.x = spot.x; cue.z = spot.z; }
     shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cushionAfterHit: false, cuePotted: false,
-             isBreak: game.isBreak, freeShot: game.freeShot, crossed: new Set(), cueFirst: 0 };
+             isBreak: game.isBreak, freeShot: game.freeShot, crossed: new Set(), cueFirst: 0, call: cleanCall(p.call), blackPocket: -1 };
     shotFx = makeFx(p);
     launchCue(p);
     let at = -1;
@@ -4476,7 +4521,7 @@ function* cpuPlan(lv, out) {
       const pw = cpuPower(pr);
       const ang = yield* cpuAim(pr, spot, pw, 0, 0, lv);
       if (ang === null) continue;
-      const p = cpuShot(ang, pw, 0, 0);
+      const p = cpuShot(ang, pw, 0, 0, cpuCall(pr));
       keep(p, spot, cpuSim(p, spot, lv, pr.b), { ...pr, spot, pw });
       yield;
     }
@@ -4488,7 +4533,8 @@ function* cpuPlan(lv, out) {
       const pw = Math.min(1, sd.pr.pw * k);
       const ang = yield* cpuAim(sd.pr, sd.spot, pw, sx, sy, lv);
       if (ang === null) continue;
-      keep(cpuShot(ang, pw, sx, sy), sd.spot, cpuSim(cpuShot(ang, pw, sx, sy), sd.spot, lv, sd.pr.b), sd.pr);
+      const p = cpuShot(ang, pw, sx, sy, cpuCall(sd.pr));
+      keep(p, sd.spot, cpuSim(p, sd.spot, lv, sd.pr.b), sd.pr);
       yield;
     }
   }
@@ -4503,7 +4549,7 @@ function* cpuPlan(lv, out) {
       if (c.v <= top || n >= budget) { c.ev = Math.min(c.ev, c.v >= 1000 ? 0.6 * c.v : c.v - 300); continue; }
       const a = Math.atan2(c.p.az, c.p.ax), vs = [];
       for (const [d, k] of [[-lv.wobble, 1], [lv.wobble, 1], [0, 1 - lv.pow * 1.5 - 0.02], [0, 1 + lv.pow * 1.5 + 0.02]]) {
-        vs.push(cpuSim(cpuShot(a + d, c.p.power * k, c.p.sx, c.p.sy), c.spot, lv).v);
+        vs.push(cpuSim(cpuShot(a + d, c.p.power * k, c.p.sx, c.p.sy, cleanCall(c.p.call)), c.spot, lv).v);
         yield;
       }
       c.ev = 0.4 * c.v + 0.15 * (vs[0] + vs[1] + vs[2] + vs[3]);
@@ -4594,6 +4640,9 @@ function cpuPlay(c, lv) {
   const wob = c.p.sx || c.p.sy ? lv.spinErr : lv.spinErr * 0.3;
   const sx = c.p.sx + gauss() * wob, sy = c.p.sy + gauss() * wob;
   if (c.spot && game.ballInHand) { cue.x = c.spot.x; cue.z = c.spot.z; }   // the white glides over (see updateHand)
+  // On the black it calls its pocket as it gets down on the shot: the one it's going for, or on a safety the
+  // black's easiest pocket (a safety it chose is one it doesn't expect to pot the black with anyway)
+  if (needCall()) { game.call = cleanCall(c.p.call) >= 0 ? c.p.call : cpuBlackPocket(); updateUI(); }
   const key = cpuKey();
   const a0 = Math.atan2(aim.z, aim.x), da = Math.atan2(Math.sin(ang - a0), Math.cos(ang - a0));
   const sx0 = spin.x, sy0 = spin.y, feather = Math.min(0.07, pw * 0.4);
@@ -4613,6 +4662,7 @@ function cpuPlay(c, lv) {
     strokeThrough(pw, () => {
       cpu.stroking = false; cpu.phase = '';
       lineUp(); power = pw;
+      if (needCall() && game.call < 0) game.call = cpuBlackPocket();
       shoot();
       chasing = false; frozen = false;   // no chase cam for the computer's shots: the camera stays overhead
     });
@@ -5012,6 +5062,84 @@ el.addEventListener('pointerup', e => {
   const tp = trainPress; trainPress = null;
   if (!tp || !trainCanPick() || Math.hypot(e.clientX - tp.x, e.clientY - tp.y) > 6) return;
   trainPick(tp.qi); updateUI();
+}, true);
+
+// ================================================================
+// 12b. CALLING THE BLACK
+// ================================================================
+// Once a player is on the black they have to call a pocket for it before every shot: click a pocket (overhead, in
+// Overview, or tap one without dragging when down on the shot). The black going in any other pocket loses the
+// frame (see judge()). Until a pocket is called every pocket shows a faint ring and the shot can't be played; the
+// called one gets a bright ring, which the other player (or you, watching the computer) sees too. A call is for
+// one shot only. Online it travels with the aim messages, and the shot carries it, so both tables judge the same.
+const callGroup = new THREE.Group();
+scene.add(callGroup);
+const callMats = {
+  ask: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, depthWrite: false, depthTest: false }),
+  on: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthWrite: false, depthTest: false }),
+  edge: new THREE.MeshBasicMaterial({ color: 0x111111, transparent: true, opacity: 0.7, depthWrite: false, depthTest: false }),
+};
+let callRings = [], callRingsFor = null;
+const callCanPick = () => needCall() && state === 'aim' && !pendingView && !(replay && replay.on) && myTurn() && wallPick.i < 0;
+function setCall(qi) {
+  if (qi < 0 || qi === game.call) return;
+  game.call = qi;
+  setReport('Black called: <strong>' + pocketName(qi) + ' pocket</strong>.');
+  updateUI();
+}
+function callDraw(now) {
+  if (callRingsFor !== POCKETS) {   // a new table: new rings
+    for (const c of [...callGroup.children]) { callGroup.remove(c); c.geometry.dispose(); }
+    callRings = POCKETS.map(q => {
+      const mk = (r, w, mat, ord) => {
+        const m = new THREE.Mesh(new THREE.RingGeometry(r - w / 2, r + w / 2, 48), mat);
+        m.rotation.x = -Math.PI / 2; m.position.set(q.x, 0.002, q.z); m.renderOrder = ord; m.visible = false;
+        callGroup.add(m); return m;
+      };
+      return { ask: mk(q.r + 0.006, 0.005, callMats.ask, 6), on: mk(q.r + 0.007, 0.008, callMats.on, 7), edge: mk(q.r + 0.007, 0.012, callMats.edge, 6) };
+    });
+    callRingsFor = POCKETS;
+  }
+  const need = needCall() && !(replay && replay.on);
+  const asking = need && game.call < 0 && state === 'aim' && myTurn();
+  callMats.ask.opacity = 0.55 + 0.25 * Math.sin(now / 300);   // a gentle pulse: click one of us
+  callRings.forEach((r, i) => {
+    r.ask.visible = asking;
+    r.on.visible = r.edge.visible = need && game.call === i;
+  });
+}
+// The hint line: on the black with no call yet, say so (shown even with tips off, as you can't shoot without it)
+function callUI(h, v, look) {
+  delete h.dataset.call;
+  if (!needCall() || state !== 'aim' || (replay && replay.on) || !myTurn()) return;
+  if (game.call < 0) {
+    h.hidden = false; h.dataset.call = '1';
+    h.textContent = "You're on the black: click the pocket you're calling for it"
+      + (look ? '' : v === 'cue' ? ', then aim and shoot as normal' : ' · press anywhere else to get down on the shot');
+  } else if (v === 'top' && !look && !game.ballInHand) {
+    h.hidden = false;
+    h.textContent = 'Black called: ' + pocketName(game.call) + ' pocket · click another pocket to change it · press anywhere else to get down on the shot';
+  } else if (!h.hidden) h.textContent += ' · click another pocket to change your call';
+}
+// Overhead (or Overview): a click on a pocket calls it, unless you're picking up the white. Down on the shot: a tap
+// on a pocket without dragging, so a drag that starts near a pocket still aims and shoots as normal.
+let callPress = null;
+el.addEventListener('pointerdown', e => {
+  callPress = null;
+  if (!callCanPick()) return;
+  const qi = trainPocketAt(e);
+  if (qi < 0) return;
+  if (view === 'top' && camBlend < 0.05) {
+    if (canPlace() && nearCue(e)) return;
+    e.stopImmediatePropagation();
+    audioInit();
+    setCall(qi);
+  } else if (view === 'cue' && camBlend > 0.95) callPress = { qi, x: e.clientX, y: e.clientY };
+}, true);
+el.addEventListener('pointerup', e => {
+  const cp = callPress; callPress = null;
+  if (!cp || !callCanPick() || Math.hypot(e.clientX - cp.x, e.clientY - cp.y) > 6) return;
+  setCall(cp.qi);
 }, true);
 
 // ================================================================
