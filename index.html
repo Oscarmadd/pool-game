@@ -120,6 +120,40 @@ body.notips #hint.tip{display:none}
 #score .dots i.w{background:var(--brass);border-color:var(--brass)}
 .card .hist{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:-8px 0 16px;font:500 13px Barlow,sans-serif;color:var(--dim)}
 .card .hist span{padding:2px 8px;border:1px solid var(--line);border-radius:10px}
+/* Accounts (section 13): the menu's Account section, the sign-in card and the leaderboards */
+#menu .mnote{margin:0;font-size:13px;line-height:1.35;color:var(--dim)}
+#menu .mnote b{color:var(--ink);font-weight:600}
+#acctCard,#boardCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.6);z-index:5}
+#acctCard[hidden],#boardCard[hidden],#acctCard [hidden],#boardCard [hidden]{display:none}
+#acctCard .card,#boardCard .card{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:left;max-width:min(400px,92%);max-height:92%;overflow:auto}
+#boardCard .card{max-width:min(520px,94%);width:520px}
+#acctCard h2,#boardCard h2{margin:0;text-align:center}
+#acctCard p,#boardCard p{margin:0}
+#acctCard form{display:flex;flex-direction:column;gap:10px}
+#acctCard label{font-size:13px;color:var(--dim);margin-bottom:-6px}
+#acctCard input{font:500 17px Barlow,sans-serif;color:var(--ink);background:#0f0d0b;border:1px solid #3d352d;border-radius:8px;min-height:44px;padding:0 12px;width:100%}
+#acctCard input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+#acctCard .main,#boardCard .main{border-color:var(--brass);color:var(--brass)}
+#acctCard .small,#boardCard .small{font-size:13px;color:var(--dim)}
+#acctCard .err{font-size:14px;color:#ef8a6d;min-height:0}
+#acctCard .err:empty{display:none}
+#acctCard .links{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#acctCard .link{background:none;border:none;min-height:32px;padding:0;color:var(--brass);font:500 14px Barlow,sans-serif;text-decoration:underline;text-underline-offset:3px}
+#acctCard .link:hover{background:none;color:var(--ink)}
+#acctCard[data-busy] button,#acctCard[data-busy] input{opacity:.6;pointer-events:none}
+.statgrid{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:14px;color:var(--dim)}
+.statgrid b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+#boardCard .seg{display:flex;gap:6px;flex-wrap:wrap}#boardCard .seg button{flex:1;padding:0 6px;min-height:36px;font-size:15px;white-space:nowrap}
+#boardCard .seg.sub button{min-height:30px;font-size:14px}
+#boardTable{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+#boardTable th{white-space:nowrap;font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:right;padding:4px 6px;border-bottom:1px solid var(--line)}
+#boardTable td{text-align:right;padding:5px 6px;border-bottom:1px solid var(--line)}
+#boardTable th:nth-child(2),#boardTable td:nth-child(2){text-align:left;width:100%}
+#boardTable td:nth-child(2){max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#boardTable td:first-child{color:var(--dim)}
+#boardTable tr.me td{color:var(--brass)}
+#boardWrap{min-height:120px}
+#overSaved{font-size:13px;margin:-8px 0 14px}
 #matchCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.6);z-index:5}
 #matchCard[hidden],#matchCard [hidden]{display:none}
 #matchCard .card{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:left;max-width:min(400px,92%)}
@@ -240,6 +274,10 @@ body.notips #hint.tip{display:none}
     <section><h3>Game</h3>
       <div class="mrow"><button id="matchBtn" title="Player names, computer opponents, how many frames, and a fresh match">Match</button><button id="onlineBtn" aria-pressed="false" title="Play a friend over the internet">Online</button><button id="rackBtn" title="Start this frame again">Re-rack</button></div>
     </section>
+    <section id="acctSec" hidden><h3>Account</h3>
+      <p class="mnote" id="acctLine">Sign in to keep your wins and training pots, and get on the leaderboards.</p>
+      <div class="mrow"><button id="acctBtn">Sign in</button><button id="boardBtn" title="Who has won the most">Leaderboards</button></div>
+    </section>
     <section><h3><label for="rulesSel">Rules</label></h3><select id="rulesSel"></select></section>
     <section id="trainSec" hidden><h3><label for="trainSel">Training</label></h3><select id="trainSel"><option value="easy">Easy pots</option><option value="medium">Medium pots</option><option value="hard">Hard pots</option></select><button id="trainNew" title="Set up a different shot">New shot</button></section>
     <section><h3><label for="tableSel">Table</label></h3><select id="tableSel"></select></section>
@@ -308,7 +346,34 @@ body.notips #hint.tip{display:none}
     </section>
     <section><h3>Readout</h3><pre id="admRead"></pre></section>
   </div>
-  <div id="over" hidden><div class="card"><h2 id="overTitle">Player 1 wins</h2><p id="overWhy"></p><p id="overScore" class="score"></p><div id="overHist" class="hist"></div><button id="overReplay" hidden>Watch the last shot</button><button id="nextBtn">Next frame</button></div></div>
+  <div id="over" hidden><div class="card"><h2 id="overTitle">Player 1 wins</h2><p id="overWhy"></p><p id="overScore" class="score"></p><p id="overSaved" hidden></p><div id="overHist" class="hist"></div><button id="overReplay" hidden>Watch the last shot</button><button id="nextBtn">Next frame</button></div></div>
+  <div id="acctCard" hidden><div class="card" role="dialog" aria-labelledby="acctTitle">
+    <h2 id="acctTitle">Sign in</h2>
+    <form id="acctForm" novalidate>
+      <label for="acctName" data-m="up me">Name on the leaderboards</label><input id="acctName" data-m="up me" maxlength="16" autocomplete="nickname" placeholder="2–16 letters or numbers">
+      <label for="acctEmail" data-m="in up reset">Email</label><input id="acctEmail" data-m="in up reset" type="email" autocomplete="email" placeholder="you@example.com">
+      <label for="acctPass" data-m="in up newpw">Password</label><input id="acctPass" data-m="in up newpw" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+      <p class="small" id="acctMsg"></p>
+      <p class="err" id="acctErr" role="alert"></p>
+      <button id="acctGo" class="main" type="submit">Sign in</button>
+    </form>
+    <div class="statgrid" id="acctStats" data-m="me"></div>
+    <div class="links">
+      <button class="link" id="acctToUp" data-m="in" type="button">Make an account</button>
+      <button class="link" id="acctToReset" data-m="in" type="button">Forgot password?</button>
+      <button class="link" id="acctToIn" data-m="up reset check" type="button">I have an account: sign in</button>
+    </div>
+    <button id="acctOut" data-m="me">Sign out</button>
+    <button id="acctClose">Close</button>
+  </div></div>
+  <div id="boardCard" hidden><div class="card" role="dialog" aria-labelledby="boardTitle">
+    <h2 id="boardTitle">Leaderboards</h2>
+    <div class="seg" id="boardTabs" role="group" aria-label="Which leaderboard"><button data-k="online">Online</button><button data-k="cpu_hard">CPU hard</button><button data-k="cpu_medium">CPU med</button><button data-k="cpu_easy">CPU easy</button><button data-k="train">Training</button></div>
+    <div class="seg sub" id="boardLv" role="group" aria-label="Training level" hidden><button data-l="easy">Easy pots</button><button data-l="medium">Medium pots</button><button data-l="hard">Hard pots</button></div>
+    <p class="small" id="boardNote"></p>
+    <div id="boardWrap"><table id="boardTable"><thead></thead><tbody></tbody></table></div>
+    <button id="boardClose">Close</button>
+  </div></div>
   <div id="matchCard" hidden><div class="card" role="dialog" aria-labelledby="matchTitle">
     <h2 id="matchTitle">Match</h2>
     <label for="mName0">Player 1</label><input id="mName0" maxlength="16" autocomplete="off" placeholder="Player 1">
@@ -678,6 +743,8 @@ function saveMatch() {
 // Online play (see section 9). me = which player this browser is (0 = host, 1 = guest).
 // When online, only the player whose turn it is can aim, move the white or shoot.
 const net = { on: false, host: false, connected: false, me: 0, seq: 0, watch: null };
+// Accounts (section 13): the sign-in client, who's signed in, and whether the admin panel was opened this frame
+const acct = { sb: null, user: null, name: '', stats: null, ready: false, err: '', tainted: false, recovering: false, mode: '', lastKey: '' };
 // Computer opponent levels (section 11). aim = how far its cueing wanders (radians, one standard deviation),
 // pow / spinErr = the same for weight and spin. The rest is how hard it thinks: how many pots it looks at
 // (pairs), other weights and spin to try on its best ones (variants: power x, side, top/screw), how much it
@@ -704,6 +771,7 @@ const nextView = () => (net.on && game.turn !== net.me) || cpuAt(game.turn) || (
 function newFrame(breaker) {
   game.breaker = breaker; game.turn = breaker;
   game.isBreak = !RULE.training; game.freeShot = false; game.extraVisit = false; game.over = false;
+  acct.tainted = false;   // section 13: results only count from frames the admin panel stayed shut for
   for (const p of game.players) p.group = null;
   game.ballInHand = RULE.training ? null : RULE.baulk ? 'baulk' : 'anywhere';
   game.puSeed = Math.floor(Math.random() * 1e9); game.visit = 0; game.pu = [null, null];
@@ -744,6 +812,7 @@ function applyVerdict(v) {
     document.getElementById('overScore').textContent = a.name + '  ' + a.frames + ' – ' + b.frames + '  ' + b.name
       + (game.matchOver || !game.bestOf ? '' : '  ·  first to ' + framesToWin());
     document.getElementById('over').hidden = false;
+    acctFrameEnd();   // section 13: save it to your stats if you're signed in
     pendingView = 'top';
     setReport('<strong>' + v.msg + '</strong>');
     updateUI();
@@ -1616,7 +1685,7 @@ puBox.addEventListener('click', e => {
 puBox.addEventListener('pointerdown', e => e.stopPropagation());
 // Q uses your power-up (playing on one screen: Q for the player at the table, E for the other player)
 addEventListener('keydown', e => {
-  if (e.target.closest && e.target.closest('select, input, #netCard, #admin, #menu')) return;
+  if (e.target.closest && e.target.closest('select, input, #netCard, #admin, #menu, #acctCard, #boardCard')) return;
   const k = e.key.toLowerCase();
   if (!RULE.powerups || e.repeat || (k !== 'q' && k !== 'e')) return;
   if (net.on) { if (k === 'q') usePowerup(net.me); }
@@ -2342,7 +2411,7 @@ function updateWalls() {
 
 addEventListener('keydown', () => audioInit(), true);
 addEventListener('keydown', e => {
-  if (e.target.closest && e.target.closest('select, input, #netCard, #admin, #menu')) return;
+  if (e.target.closest && e.target.closest('select, input, #netCard, #admin, #menu, #acctCard, #boardCard')) return;
   if (state !== 'aim' || game.over || !myTurn()) return;
   // T (or the Overview button) toggles the "just looking" top view; Esc also leaves it
   if (e.key === 't' || e.key === 'T' || (looking && e.key === 'Escape')) { setLook(!looking); return; }
@@ -2663,11 +2732,11 @@ menuBtn.addEventListener('click', () => { audioInit(); setMenu(true); });
 document.getElementById('menuClose').addEventListener('click', () => setMenu(false));
 document.getElementById('menuScrim').addEventListener('pointerdown', e => { e.preventDefault(); setMenu(false); });
 // Buttons that open a card or reset the frame close the menu behind them
-for (const id of ['matchBtn', 'onlineBtn', 'rackBtn']) document.getElementById(id).addEventListener('click', () => setMenu(false));
+for (const id of ['matchBtn', 'onlineBtn', 'rackBtn', 'acctBtn', 'boardBtn']) document.getElementById(id).addEventListener('click', () => setMenu(false));
 addEventListener('keydown', e => {
   const on = document.body.classList.contains('menu');
   if (on && e.key === 'Escape') { e.stopImmediatePropagation(); setMenu(false); return; }
-  if ((e.key === 'm' || e.key === 'M') && !e.repeat && !(e.target.closest && e.target.closest('input, select, textarea, #netCard, #admin, #matchCard'))) setMenu(!on);
+  if ((e.key === 'm' || e.key === 'M') && !e.repeat && !(e.target.closest && e.target.closest('input, select, textarea, #netCard, #admin, #matchCard, #acctCard, #boardCard'))) setMenu(!on);
 }, true);
 // Tips on/off (remembered in this browser)
 const tipsBtn = document.getElementById('tipsBtn');
@@ -3224,6 +3293,7 @@ function applySync(s) {
     applySpec(s.table); buildTable(); rack(); fitCamera();
   }
   net.watch = null;
+  const wasOver = game.over;
   state = 'aim'; gesture = null; placing = false; power = 0; updatePower();
   chasing = false; frozen = false; looking = false;
   applyBalls(s.balls);
@@ -3238,6 +3308,7 @@ function applySync(s) {
     netEl('overTitle').textContent = s.over.title; netEl('overWhy').textContent = s.over.why; netEl('overScore').textContent = s.over.score;
   }
   netEl('over').hidden = !g.over;
+  if (g.over && !wasOver) acctFrameEnd(); else if (!g.over) netEl('overSaved').hidden = true;
   if (s.report != null) setReport(s.report, s.foul);
   pendingView = game.over ? 'top' : nextView();
   updateUI();
@@ -3606,6 +3677,7 @@ for (const i of [0, 1]) matchEl('mWho' + i).addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || b.disabled || net.on) return;
   const lv = b.dataset.l || null, nm = game.players[i].name, auto = /^(Player \d|CPU( \w+)?)$/.test(nm);
+  if (game.cpu[i] !== lv && shotCount > 0) acct.tainted = true;   // swapped mid-frame: this frame won't count
   game.cpu[i] = lv;
   if (auto) game.players[i].name = lv ? 'CPU ' + CPU_LEVELS[lv].name.toLowerCase() : 'Player ' + (i + 1);
   saveMatch(); matchCardRefresh(); updateUI();
@@ -3652,6 +3724,7 @@ addEventListener('keydown', e => {
 
 function adminOpen(on) {
   admin.open = on;
+  if (on) acct.tainted = true;
   admEl('admin').hidden = !on;
   if (!on) { adminMoveMode(false); if (finder.run) finderStop(''); }
   adminRefresh();
@@ -3672,6 +3745,7 @@ function adminSend() {
 }
 // Their change arrives: take their table and score, but leave our camera and aim where they are
 function applyAdmin(m) {
+  acct.tainted = true;   // your friend used the admin panel, so this frame won't count either
   // We'd already shot from the old table when their change arrived: our shot wins, and once it stops we
   // send them the whole table so they catch up
   if (state === 'moving' && !net.watch) { net.syncAfterShot = true; return; }
@@ -4549,7 +4623,7 @@ function cpuTick(now) {
   cpuDefence(now);
   const lv = cpuAt(game.turn);
   const ready = lv && state === 'aim' && !game.over && !pendingView && camBlend === 0 && wallPick.i < 0 && !placing
-    && document.getElementById('matchCard').hidden && !admin.moving && !finder.run;
+    && document.getElementById('matchCard').hidden && acctCardsShut() && !admin.moving && !finder.run;
   if (!ready || cpu.stroking || stroke.on) { if (!ready && !cpu.stroking) { cpu.phase = ''; cpu.run = null; cpu.key = ''; } return; }
   const key = cpuKey();
   if (key !== cpu.key) { cpu.key = key; cpu.phase = 'wait'; cpu.t0 = now; cpu.run = null; }
@@ -4612,6 +4686,7 @@ function trainRack() {
 }
 // What the rules said about the shot (applyVerdict hands it straight here)
 function trainResult(v) {
+  acctTrain(v.potted);   // section 13
   train.tries++;
   if (v.potted) {
     train.made++; train.streak++;
@@ -4894,7 +4969,7 @@ function trainSkip() {
 skipBtn.addEventListener('click', e => { e.stopPropagation(); trainSkip(); });
 skipBtn.addEventListener('pointerdown', e => e.stopPropagation());
 addEventListener('keydown', e => {
-  if (e.target.closest && e.target.closest('input, select, textarea, #netCard, #admin, #menu, #matchCard')) return;
+  if (e.target.closest && e.target.closest('input, select, textarea, #netCard, #admin, #menu, #matchCard, #acctCard, #boardCard')) return;
   if (e.key === ' ' && trainCanSkip()) { e.preventDefault(); trainSkip(); }
 });
 trainSel.addEventListener('change', () => {
@@ -4904,7 +4979,7 @@ trainSel.addEventListener('change', () => {
 });
 document.getElementById('trainNew').addEventListener('click', () => { if (RULE.training && state === 'aim') { newFrame(0); setMenu(false); } });
 addEventListener('keydown', e => {
-  if (e.target.closest && e.target.closest('input, select, textarea, #netCard, #admin, #menu, #matchCard')) return;
+  if (e.target.closest && e.target.closest('input, select, textarea, #netCard, #admin, #menu, #matchCard, #acctCard, #boardCard')) return;
   if ((e.key === 'p' || e.key === 'P') && !e.repeat && !e.ctrlKey && !e.metaKey && RULE.training && train.missed) setTrainPath(!train.pathOn);
 });
 // Clicking a pocket while the path is on picks it. Overhead (or Overview): on the press. Down on the shot: on letting
@@ -5094,7 +5169,7 @@ document.getElementById('replayDone').addEventListener('click', stopReplay);
 for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'wheel'])
   addEventListener(ev, e => { if (replay.on && e.target === el) e.stopImmediatePropagation(); }, { capture: true, passive: false });
 addEventListener('keydown', e => {
-  if (e.target.closest && e.target.closest('input, select, textarea, #netCard, #admin, #menu, #matchCard')) return;
+  if (e.target.closest && e.target.closest('input, select, textarea, #netCard, #admin, #menu, #matchCard, #acctCard, #boardCard')) return;
   const k = e.key.toLowerCase();
   if (!replay.on) {
     if (k === 'r' && !e.repeat && !e.ctrlKey && !e.metaKey && canReplay()) { e.preventDefault(); e.stopImmediatePropagation(); audioInit(); startReplay(); }
@@ -5107,6 +5182,255 @@ addEventListener('keydown', e => {
   else if (k === 's') setReplaySlow(!replay.slow);
   else if (k === 'escape' || k === ' ' || k === 'enter') stopReplay();
 }, true);
+
+// ================================================================
+// 13. ACCOUNTS AND LEADERBOARDS (Menu → Account)
+// ================================================================
+// Optional: sign in to keep your results and see how you rank against everyone else. It uses Supabase, a free
+// hosted database with sign-in (set it up with supabase/setup.sql, see the README). Everything else in the game
+// works the same without it, and nothing is loaded until the two settings below are filled in.
+// What's saved, and only while you're signed in:
+//   - frames against the computer: one player is a person (you) and the other is the computer, by level
+//   - online frames, won or lost (each of you saves your own)
+//   - every training shot: pots, tries and best run of pots in a row, by level
+// Two people on one screen isn't saved (there's no telling who's who). Nor is a frame where the admin panel was
+// opened (by either player online) or the computer's level was changed after the break.
+// The database only takes one result at a time, for the signed-in player, at a sensible pace (setup.sql).
+const SUPABASE_URL = '';   // Project URL, like https://abcdefgh.supabase.co
+const SUPABASE_KEY = '';   // the publishable (anon) key: fine to be public, the database's rules decide what it may do
+const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js';
+const acctEl = id => document.getElementById(id);
+const acctOn = () => !!(SUPABASE_URL && SUPABASE_KEY);
+const acctCardsShut = () => acctEl('acctCard').hidden && acctEl('boardCard').hidden;
+const KIND_NAMES = { cpu_easy: 'against CPU easy', cpu_medium: 'against CPU medium', cpu_hard: 'against CPU hard', online: 'online' };
+
+// What kind of frame this is for your stats (null = not saved), and which player is you
+function acctKind() {
+  if (!RULE.groupNames || RULE.training) return null;
+  if (net.on) return net.connected ? 'online' : null;
+  if (!game.cpu[0] === !game.cpu[1]) return null;   // two people, or two computers
+  return 'cpu_' + (game.cpu[0] || game.cpu[1]);
+}
+const acctSide = () => net.on ? net.me : game.cpu[0] ? 1 : 0;
+
+function loadSupabase() {
+  if (window.supabase && window.supabase.createClient) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = SUPABASE_JS; s.onload = res; s.onerror = () => rej(new Error('Could not load the sign-in code'));
+    document.head.append(s);
+  });
+}
+async function acctInit() {
+  if (!acctOn()) return;
+  acctEl('acctSec').hidden = false;
+  acctShow();
+  try {
+    await loadSupabase();
+    acct.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    acct.sb.auth.onAuthStateChange((ev, session) => {
+      if (ev === 'PASSWORD_RECOVERY') { acct.recovering = true; setTimeout(() => acctOpen('newpw'), 0); }
+      const u = session ? session.user : null;
+      if ((u && u.id) !== (acct.user && acct.user.id)) { acct.user = u; acct.name = ''; acct.stats = null; if (u) setTimeout(acctLoadMe, 0); }
+      acctShow();
+    });
+    const { data } = await acct.sb.auth.getSession();
+    acct.user = data.session ? data.session.user : null;
+    acct.ready = true;
+    if (acct.user) await acctLoadMe();
+  } catch (e) { acct.err = e.message || String(e); }
+  acct.ready = true;
+  acctShow();
+}
+// Your name and stats. The first time after making an account, the name you picked becomes your profile.
+async function acctLoadMe() {
+  if (!acct.sb || !acct.user) return;
+  const id = acct.user.id;
+  const { data: p } = await acct.sb.from('profiles').select('name').eq('id', id).maybeSingle();
+  if (!p) {
+    const want = acct.user.user_metadata && acct.user.user_metadata.name;
+    const { error } = want ? await acct.sb.rpc('set_name', { n: want }) : { error: { message: 'Pick a name' } };
+    if (error) { acct.name = ''; acctShow(); if (acctEl('acctCard').hidden) acctOpen('me', 'Pick a name for the leaderboards to finish making your account.'); return; }
+    acct.name = want;
+  } else acct.name = p.name;
+  const { data: st } = await acct.sb.from('stats').select('*').eq('user_id', id).maybeSingle();
+  if (!acct.user || acct.user.id !== id) return;
+  acct.stats = st || null;
+  acctShow();
+  if (!acctEl('acctCard').hidden && acct.mode === 'me') acctMode('me');
+}
+// The menu's Account section
+function acctShow() {
+  if (!acctOn()) return;
+  const line = acctEl('acctLine'), btn = acctEl('acctBtn');
+  if (acct.err && !acct.sb) { line.textContent = 'Accounts are unavailable right now (' + acct.err + ').'; btn.disabled = true; return; }
+  btn.disabled = !acct.ready;
+  if (acct.user) {
+    line.innerHTML = 'Signed in as <b></b>. Wins against the computer, online frames and training pots are saved.';
+    line.querySelector('b').textContent = acct.name || acct.user.email || 'you';
+    btn.textContent = 'Account';
+  } else {
+    line.textContent = 'Sign in to keep your wins and training pots, and get on the leaderboards.';
+    btn.textContent = 'Sign in';
+  }
+}
+
+// A frame just ended (the shooter's rules decided it, or online the result arrived): save it
+async function acctFrameEnd() {
+  const note = acctEl('overSaved'), kind = acctKind();
+  note.hidden = true;
+  if (!acctOn() || !kind) return;
+  const say = t => { note.textContent = t; note.hidden = false; };
+  if (!acct.user) { say('Sign in from the menu to keep your results.'); return; }
+  if (acct.tainted) { say('Not saved to your stats: the admin panel was used, or the computer was changed, this frame.'); return; }
+  // Online the same result can arrive twice (a resync after a dropped connection): only save it once
+  const key = (net.on ? net.code : 'local') + ':' + game.history.length + ':' + game.players.map(p => p.frames).join('-');
+  if (key === acct.lastKey) return;
+  acct.lastKey = key;
+  const won = game.history[game.history.length - 1] === acctSide();
+  const { data, error } = await acct.sb.rpc('record_frame', { kind, won });
+  if (error) say("Couldn't save to your stats: " + error.message);
+  else if (!data) say('Not saved: that was too quick after the last one.');
+  else { say((won ? 'Win' : 'Loss') + ' ' + KIND_NAMES[kind] + ' saved to your stats.'); acctLoadMe(); }
+}
+// A training shot (quietly: nothing on screen unless it fails)
+async function acctTrain(potted) {
+  if (!acct.sb || !acct.user || !acct.name || acct.tainted) return;
+  const { error } = await acct.sb.rpc('record_train', { level: train.level, potted: !!potted });
+  if (error) console.warn('Training shot not saved:', error.message);
+}
+
+// ---- The account card: sign in / make an account / forgotten password / new password / your account ----
+const ACCT_TITLES = { in: 'Sign in', up: 'Make an account', reset: 'Forgotten password', newpw: 'New password', me: 'Your account', check: 'Check your email' };
+const ACCT_GO = { in: 'Sign in', up: 'Make account', reset: 'Send reset link', newpw: 'Save password', me: 'Save name' };
+function acctMode(m, msg) {
+  acct.mode = m;
+  acctEl('acctTitle').textContent = ACCT_TITLES[m];
+  for (const e of acctEl('acctCard').querySelectorAll('[data-m]')) e.hidden = !e.dataset.m.split(' ').includes(m);
+  acctEl('acctGo').hidden = m === 'check';
+  acctEl('acctGo').textContent = ACCT_GO[m] || '';
+  acctEl('acctPass').autocomplete = m === 'in' ? 'current-password' : 'new-password';
+  acctEl('acctErr').textContent = '';
+  acctEl('acctMsg').textContent = msg || (m === 'up' ? 'Your name shows on the leaderboards. Your email is only for signing in.'
+    : m === 'reset' ? "We'll email you a link to set a new password." : '');
+  if (m === 'me') {
+    if (document.activeElement !== acctEl('acctName')) acctEl('acctName').value = acct.name;
+    acctEl('acctStats').innerHTML = acctStatsHTML();
+  }
+}
+function acctStatsHTML() {
+  const s = acct.stats;
+  if (!s) return '';
+  const row = (k, v) => '<span>' + k + '</span><b>' + v + '</b>';
+  const wl = k => s[k + '_w'] + ' won · ' + s[k + '_l'] + ' lost';
+  const tr = l => s['train_' + l + '_tries'] ? s['train_' + l + '_made'] + ' of ' + s['train_' + l + '_tries'] + ' · best run ' + s['train_' + l + '_best'] : 'not played';
+  return row('Online', wl('online')) + row('CPU hard', wl('cpu_hard')) + row('CPU medium', wl('cpu_medium')) + row('CPU easy', wl('cpu_easy'))
+    + row('Training easy', tr('easy')) + row('Training medium', tr('medium')) + row('Training hard', tr('hard'));
+}
+function acctOpen(m, msg) {
+  if (m === false) { acctEl('acctCard').hidden = true; acct.recovering = false; return; }
+  acctEl('acctCard').hidden = false;
+  acctMode(m || (acct.user ? 'me' : 'in'), msg);
+  if (acct.mode === 'me') acctLoadMe();   // fresh numbers
+  const first = [...acctEl('acctForm').querySelectorAll('input')].find(i => !i.hidden && !i.value);
+  if (first && m !== 'me') first.focus();
+}
+const NAME_OK = /^[A-Za-z0-9_. -]{2,16}$/;
+async function acctSubmit() {
+  if (!acct.sb) return;
+  const m = acct.mode, name = acctEl('acctName').value.trim(), email = acctEl('acctEmail').value.trim(), pass = acctEl('acctPass').value;
+  const err = t => { acctEl('acctErr').textContent = t; };
+  if ((m === 'up' || m === 'me') && !NAME_OK.test(name)) return err('Names are 2 to 16 letters, numbers, spaces, _ . or -');
+  if ((m === 'in' || m === 'up' || m === 'reset') && !/^\S+@\S+\.\S+$/.test(email)) return err('Type your email address.');
+  if ((m === 'in' || m === 'up' || m === 'newpw') && pass.length < 6) return err('Passwords are at least 6 characters.');
+  const card = acctEl('acctCard');
+  card.dataset.busy = ''; err('');
+  try {
+    const here = location.origin + location.pathname;
+    if (m === 'in') {
+      const { error } = await acct.sb.auth.signInWithPassword({ email, password: pass });
+      if (error) return err(/confirm/i.test(error.message) ? 'Confirm your email first: open the link we sent you.' : /invalid/i.test(error.message) ? 'That email and password don\'t match an account.' : error.message);
+      acctEl('acctPass').value = '';
+      acctOpen(false);
+    } else if (m === 'up') {
+      const { data: free } = await acct.sb.rpc('name_free', { n: name });
+      if (free === false) return err('Someone already has that name. Try another.');
+      const { data, error } = await acct.sb.auth.signUp({ email, password: pass, options: { data: { name }, emailRedirectTo: here } });
+      if (error) return err(error.message);
+      acctEl('acctPass').value = '';
+      if (data.session) acctOpen(false);   // signed straight in (email confirmation is off)
+      else acctMode('check', 'We sent a link to ' + email + '. Open it to confirm your account, and you\'ll be signed in.');
+    } else if (m === 'reset') {
+      const { error } = await acct.sb.auth.resetPasswordForEmail(email, { redirectTo: here });
+      if (error) return err(error.message);
+      acctMode('check', 'If there\'s an account for ' + email + ', a link to set a new password is on its way.');
+    } else if (m === 'newpw') {
+      const { error } = await acct.sb.auth.updateUser({ password: pass });
+      if (error) return err(error.message);
+      acctEl('acctPass').value = '';
+      acctOpen('me', 'Password changed.');
+    } else if (m === 'me') {
+      const { error } = await acct.sb.rpc('set_name', { n: name });
+      if (error) return err(/taken/i.test(error.message) ? 'Someone already has that name. Try another.' : error.message);
+      acct.name = name; acctShow(); await acctLoadMe();
+      acctEl('acctMsg').textContent = 'Name saved.';
+    }
+  } catch (e) { err(e.message || String(e)); }
+  finally { delete card.dataset.busy; }
+}
+acctEl('acctForm').addEventListener('submit', e => { e.preventDefault(); acctSubmit(); });
+acctEl('acctBtn').addEventListener('click', () => acctOpen());
+acctEl('acctClose').addEventListener('click', () => acctOpen(false));
+acctEl('acctToUp').addEventListener('click', () => acctMode('up'));
+acctEl('acctToReset').addEventListener('click', () => acctMode('reset'));
+acctEl('acctToIn').addEventListener('click', () => acctMode('in'));
+acctEl('acctOut').addEventListener('click', async () => { await acct.sb.auth.signOut(); acct.user = null; acct.name = ''; acct.stats = null; acctShow(); acctOpen(false); });
+
+// ---- Leaderboards: top 50 for each, wins first (then fewest losses); training by best run (then most pots) ----
+const board = { k: 'online', lv: 'medium', req: 0 };
+async function boardLoad() {
+  const tb = acctEl('boardTable'), note = acctEl('boardNote'), req = ++board.req;
+  for (const b of acctEl('boardTabs').children) b.setAttribute('aria-pressed', b.dataset.k === board.k);
+  for (const b of acctEl('boardLv').children) b.setAttribute('aria-pressed', b.dataset.l === board.lv);
+  acctEl('boardLv').hidden = board.k !== 'train';
+  const tr = board.k === 'train', p = 'train_' + board.lv;
+  tb.tHead.innerHTML = tr ? '<tr><th>#</th><th>Name</th><th title="Most pots in a row">Best run</th><th>Pots</th><th>Pot %</th></tr>'
+                          : '<tr><th>#</th><th>Name</th><th>Won</th><th>Lost</th><th>Win %</th></tr>';
+  note.textContent = 'Loading…';
+  if (!acct.sb) { note.textContent = acct.err ? 'Leaderboards are unavailable right now (' + acct.err + ').' : 'Loading…'; tb.tBodies[0].innerHTML = ''; return; }
+  const cols = tr ? [p + '_best', p + '_made', p + '_tries'] : [board.k + '_w', board.k + '_l'];
+  const { data, error } = await acct.sb.from('stats').select('user_id,' + cols.join(',') + ',profiles(name)')
+    .gt(cols[0], 0).order(cols[0], { ascending: false }).order(cols[1], { ascending: !tr }).limit(50);
+  if (req !== board.req) return;   // they switched tab while it loaded
+  if (error) { note.textContent = "Couldn't load the leaderboard: " + error.message; tb.tBodies[0].innerHTML = ''; return; }
+  const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '–';
+  const me = acct.user && acct.user.id;
+  tb.tBodies[0].innerHTML = '';
+  data.forEach((r, i) => {
+    const tr2 = document.createElement('tr');
+    if (r.user_id === me) tr2.className = 'me';
+    const vals = tr ? [r[cols[0]], r[cols[1]], pct(r[cols[1]], r[cols[2]])] : [r[cols[0]], r[cols[1]], pct(r[cols[0]], r[cols[0]] + r[cols[1]])];
+    for (const v of [i + 1, (r.profiles && r.profiles.name) || '?', ...vals]) { const td = document.createElement('td'); td.textContent = v; tr2.append(td); }
+    tb.tBodies[0].append(tr2);
+  });
+  const what = tr ? 'pot one in training (' + board.lv + ' pots)' : board.k === 'online' ? 'win a frame online' : 'beat CPU ' + board.k.slice(4);
+  note.textContent = data.length ? (acct.user ? '' : 'Sign in from the menu to get on here. ') + 'To get on this board, ' + what + '.'
+    : 'Nobody yet. ' + (acct.user ? '' : 'Sign in, then ') + what.charAt(0).toUpperCase() + what.slice(1) + ' to be first.';
+}
+function boardOpen(on) {
+  acctEl('boardCard').hidden = !on;
+  if (on) boardLoad();
+}
+acctEl('boardBtn').addEventListener('click', () => boardOpen(true));
+acctEl('boardClose').addEventListener('click', () => boardOpen(false));
+acctEl('boardTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { board.k = b.dataset.k; boardLoad(); } });
+acctEl('boardLv').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { board.lv = b.dataset.l; boardLoad(); } });
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!acctEl('boardCard').hidden) { e.stopImmediatePropagation(); boardOpen(false); }
+  else if (!acctEl('acctCard').hidden) { e.stopImmediatePropagation(); acctOpen(false); }
+}, true);
+acctInit();
 
 useTable(startKey);
 requestAnimationFrame(frame);
