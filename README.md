@@ -42,14 +42,24 @@ Two people on one screen isn't saved, and nor is a frame where the admin panel w
 
 1. Make a free account at supabase.com and create a **New project** (any name and region; keep the database password somewhere safe).
 2. Open **SQL Editor**, paste in all of `supabase/setup.sql` and press **Run**.
-3. **Authentication → Sign In / Providers → Email**: switch off **Confirm email** if you'd rather people are signed in straight away (Supabase's built-in email only sends a few messages an hour). Leave it on to make people confirm their address.
-4. **Authentication → URL Configuration**: set **Site URL** to `https://oscarmadd.github.io/pool-game/`, so confirmation and password-reset links come back to the game.
+3. **Authentication → Sign In / Providers**: switch off **Confirm email**. Accounts are a username and password, with a made-up address behind each one (see below), so there's no email to confirm.
+4. (Nothing to do for URL Configuration: no emails are ever sent.)
 5. **Project Settings → API Keys**: copy the **publishable** key (`sb_publishable_…`) and the project URL (`https://<id>.supabase.co`) into `SUPABASE_KEY` and `SUPABASE_URL`. The publishable key is meant to be public. Never put the **secret** key in the game.
+
+### Usernames and passwords
+
+People sign in with a **username** (their leaderboard name) and a password. Supabase needs an email for each account, so the game makes one up from the username: `p` + the lower-case username in hex + `@pool.local` (`Oscar` → `p6f73636172@pool.local`). Nothing is ever sent there, so there's no password reset by email. To reset someone's password, run this in the SQL Editor (put in their username and the new password):
+
+```sql
+update auth.users set encrypted_password = crypt('new password here', gen_salt('bf'))
+where id = (select id from public.profiles where lower(name) = lower('Their name'));
+```
 
 ### Database updates
 
 Later changes to the database are in `supabase/migrations/`, oldest first. If Supabase's GitHub integration isn't set to deploy them, paste each new file into the SQL Editor and run it (they're safe to run twice). The game keeps working on an older database: it just saves less.
 
+- `20261203170000_usernames.sql`: username accounts. Moves existing accounts to sign in with their leaderboard name, and stops names being changed.
 - `20261203160000_frame_stats.sql`: per-frame stats for every board (shots, pot %, balls potted, fouls, best visit, clearances, win streaks, time played).
 
 Free Supabase projects pause after about a week with no use. Restore it from the dashboard if the leaderboards stop loading.
