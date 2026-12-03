@@ -33,7 +33,7 @@ Optional sign-in (Menu → **Account**) keeps your results and puts you on the *
 What gets saved, while you're signed in:
 
 - A frame against the computer, when one player is a person and the other is the computer.
-- An online frame, won or lost (each player saves their own).
+- An online frame, won or lost, when both players are signed in (each player saves their own). If your opponent isn't signed in, it doesn't count for either of you.
 - Every training shot.
 
 Two people on one screen isn't saved, and nor is a frame where the admin panel was opened or the computer's level was changed after the break. Players can't write to the tables directly: the game calls database functions that add one result at a time, at most one frame every 15 seconds. That stops casual fiddling, but it's not proof against someone determined to fake a score.

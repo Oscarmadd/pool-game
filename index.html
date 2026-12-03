@@ -143,6 +143,7 @@ body.notips #hint.tip{display:none}
 #acctCard[data-busy] button,#acctCard[data-busy] input{opacity:.6;pointer-events:none}
 .statgrid{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:14px;color:var(--dim)}
 .statgrid b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.acctlog{grid-column:1/-1;margin-top:8px;font-size:13px}.acctlog summary{cursor:pointer;color:var(--brass)}.acctlog div{padding:2px 0;border-bottom:1px solid var(--line)}.acctlog span{color:var(--dim)}
 #boardCard .seg{display:flex;gap:6px;flex-wrap:wrap}#boardCard .seg button{flex:1;padding:0 6px;min-height:36px;font-size:15px;white-space:nowrap}
 #boardCard .seg.sub button{min-height:30px;font-size:14px}
 #boardTable{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
@@ -3264,7 +3265,7 @@ const PEERJS_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js
 const netEl = id => document.getElementById(id);
 const cleanName = (s, fallback) => String(s || '').replace(/[<>&"'`]/g, '').trim().slice(0, 16) || fallback;
 Object.assign(net, { peer: null, conn: null, code: '', started: false, lastHeard: 0, lastPing: 0,
-                     lastAim: 0, aimKey: '', retry: null, friend: '' });
+                     lastAim: 0, aimKey: '', retry: null, friend: '', friendSigned: false });
 
 function loadPeerJS() {
   if (window.Peer) return Promise.resolve();
@@ -3361,6 +3362,7 @@ function applySync(s) {
   const g = s.game;
   Object.assign(game, { turn: g.turn, breaker: g.breaker, isBreak: g.isBreak, freeShot: g.freeShot, extraVisit: !!g.extraVisit, ballInHand: g.ballInHand, over: g.over, call: cleanCall(g.call) });
   game.players = g.players.map((p, i) => ({ name: cleanName(p.name, 'Player ' + (i + 1)), group: p.group, frames: p.frames | 0 }));
+  if ((g.puSeed | 0) !== game.puSeed) acct.tainted = false;   // a new frame (its seed is new): the admin mark starts clean, as in newFrame
   takeMatch(g); takePU(g);
   shotFx = NO_FX;
   net.seq = s.seq;
@@ -3379,7 +3381,7 @@ function onData(m) {
   if (!m || typeof m !== 'object') return;
   try {
     switch (m.t) {
-      case 'ping': break;
+      case 'ping': net.friendSigned = !!m.signed; break;   // online frames only count when both of you are signed in
       case 'hello': {   // the guest says who they are (host only)
         if (!net.host) break;
         net.friend = cleanName(m.name, 'Player 2');
@@ -3455,8 +3457,13 @@ function applyResult(m) {
   state = 'aim';
   if (shot && shot.crossed instanceof Set) shot.crossed = shot.crossed.size;
   applyBalls(m.before);
-  applyVerdict(m.v);     // same messages, fouls and frame-over card as the shooter saw
-  applySync(m.sync);     // then take their exact table and score
+  const wasOver = game.over;
+  acct.defer = true;     // section 13: save a frame result from their exact score, not our copy of it
+  try {
+    applyVerdict(m.v);     // same messages, fouls and frame-over card as the shooter saw
+    applySync(m.sync);     // then take their exact table and score
+  } finally { acct.defer = false; }
+  if (game.over && !wasOver) acctFrameEnd();
 }
 
 // Called every frame: send our aim while it's our turn, keep the connection alive, finish watched shots
@@ -3467,7 +3474,7 @@ function netTick(now) {
   // after theirs stopped, stop waiting and jump to their result.
   if (w && w.result && (w.done || now - w.at > 2500)) applyResult(w.result);
   if (!net.connected) return;
-  if (now - net.lastPing > 2000) { net.lastPing = now; netSend({ t: 'ping' }); }
+  if (now - net.lastPing > 2000) { net.lastPing = now; netSend({ t: 'ping', signed: !!(acct.user && acct.name) }); }   // signed: whether you're signed in (section 13)
   if (now - net.lastHeard > 9000) { try { net.conn.close(); } catch (e) {} dropped(false); return; }
   if (myTurn() && state === 'aim' && !game.over && now - net.lastAim > 66) {
     net.lastAim = now;
@@ -5353,7 +5360,7 @@ addEventListener('keydown', e => {
 // works the same without it, and nothing is loaded until the two settings below are filled in.
 // What's saved, and only while you're signed in:
 //   - frames against the computer: one player is a person (you) and the other is the computer, by level
-//   - online frames, won or lost (each of you saves your own)
+//   - online frames, won or lost, but only when both of you are signed in (each of you saves your own)
 //   - every training shot: pots, tries and best run of pots in a row, by level
 // Two people on one screen isn't saved (there's no telling who's who). Nor is a frame where the admin panel was
 // opened (by either player online) or the computer's level was changed after the break.
@@ -5442,26 +5449,52 @@ function acctShow() {
 // A frame just ended (the shooter's rules decided it, or online the result arrived): save it
 async function acctFrameEnd() {
   const note = acctEl('overSaved'), kind = acctKind();
+  if (acct.defer) return;   // online, a friend's result: wait until their exact table and score have been taken (applyResult)
   note.hidden = true;
   if (!acctOn() || !kind) return;
-  const say = t => { note.textContent = t; note.hidden = false; };
-  if (!acct.user) { say('Sign in from the menu to keep your results.'); return; }
-  if (acct.tainted) { say('Not saved to your stats: the admin panel was used, or the computer was changed, this frame.'); return; }
-  // Online the same result can arrive twice (a resync after a dropped connection): only save it once
-  const key = (net.on ? net.code : 'local') + ':' + game.history.length + ':' + game.players.map(p => p.frames).join('-');
+  const won = game.history[game.history.length - 1] === acctSide();
+  const say = (t, why) => { note.textContent = t; note.hidden = false; acctLog(kind, won, why || t); };
+  if (!acct.user) { say('Sign in from the menu to keep your results.', 'not signed in'); return; }
+  if (kind === 'online' && !net.friendSigned) { say("Not saved: online frames only count when both players are signed in, and your opponent isn't.", 'opponent not signed in'); return; }
+  if (acct.tainted) { say('Not saved to your stats: the admin panel was used, or the computer was changed, this frame.', 'admin panel / computer changed'); return; }
+  // Online the same result can arrive twice (a resync after a dropped connection): only save it once.
+  // puSeed is picked at random for every frame (and shared online), so it tells frames apart, even across matches.
+  const key = kind + ':' + game.puSeed;
   if (key === acct.lastKey) return;
   acct.lastKey = key;
-  const won = game.history[game.history.length - 1] === acctSide();
-  const { data, error } = await acct.sb.rpc('record_frame', { kind, won });
+  let { data, error } = await acct.sb.rpc('record_frame', { kind, won });
+  if (error) {   // most often an expired sign-in after the page sat open for hours: refresh it and try once more
+    try { await acct.sb.auth.refreshSession(); } catch (e) {}
+    ({ data, error } = await acct.sb.rpc('record_frame', { kind, won }));
+  }
   if (error) say("Couldn't save to your stats: " + error.message);
-  else if (!data) say('Not saved: that was too quick after the last one.');
-  else { say((won ? 'Win' : 'Loss') + ' ' + KIND_NAMES[kind] + ' saved to your stats.'); acctLoadMe(); }
+  else if (!data) say('Not saved: that was too quick after the last one.', 'too quick');
+  else { say((won ? 'Win' : 'Loss') + ' ' + KIND_NAMES[kind] + ' saved to your stats.', 'saved'); board.k = kind; acctLoadMe(); }   // the leaderboards open on this one next
+}
+// The last 20 frame results and what happened to each, kept in this browser and listed on the Account card,
+// so if a result ever goes missing we can see why
+function acctLog(kind, won, what) {
+  try {
+    const log = JSON.parse(localStorage.getItem('pool-acct-log') || '[]');
+    log.unshift({ at: Date.now(), kind, won, what });
+    localStorage.setItem('pool-acct-log', JSON.stringify(log.slice(0, 20)));
+  } catch (e) {}
+}
+function acctLogHTML() {
+  let log = [];
+  try { log = JSON.parse(localStorage.getItem('pool-acct-log') || '[]'); } catch (e) {}
+  if (!log.length) return '';
+  const esc = t => String(t).replace(/[<>&"]/g, c => '&#' + c.charCodeAt(0) + ';');
+  return '<details class="acctlog"><summary>Recent results</summary>' + log.map(r => '<div><span>'
+    + new Date(r.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</span> '
+    + (r.won ? 'Win' : 'Loss') + ' ' + esc(KIND_NAMES[r.kind] || r.kind) + ': ' + esc(r.what) + '</div>').join('') + '</details>';
 }
 // A training shot (quietly: nothing on screen unless it fails)
 async function acctTrain(potted) {
   if (!acct.sb || !acct.user || !acct.name || acct.tainted) return;
   const { error } = await acct.sb.rpc('record_train', { level: train.level, potted: !!potted });
   if (error) console.warn('Training shot not saved:', error.message);
+  else { board.k = 'train'; board.lv = train.level; }
 }
 
 // ---- The account card: sign in / make an account / forgotten password / new password / your account ----
@@ -5479,7 +5512,7 @@ function acctMode(m, msg) {
     : m === 'reset' ? "We'll email you a link to set a new password." : '');
   if (m === 'me') {
     if (document.activeElement !== acctEl('acctName')) acctEl('acctName').value = acct.name;
-    acctEl('acctStats').innerHTML = acctStatsHTML();
+    acctEl('acctStats').innerHTML = acctStatsHTML() + acctLogHTML();
   }
 }
 function acctStatsHTML() {
