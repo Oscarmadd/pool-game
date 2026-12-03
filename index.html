@@ -3944,7 +3944,7 @@ const LOBBY_KINDS = {
   free:     { title: 'Free play', modes: ['free'], who: [[''], ['']] },
   local:    { title: 'Local play', modes: ['blackball', 'powerups'], who: [[''], ['']] },
   cpu:      { title: 'Vs CPU', modes: ['blackball', 'powerups'], who: [[''], ['easy', 'medium', 'hard']] },
-  online:   { title: 'Online game', modes: ['blackball', 'powerups', 'free'], who: [[''], ['online']] },
+  online:   { title: 'Online game', modes: ['blackball', 'powerups'], who: [[''], ['online']] },
 };
 const lobbyKindNow = () => net.on ? 'online' : RULE.training ? 'training' : rulesSel.value === 'free' ? 'free' : (game.cpu[0] || game.cpu[1]) ? 'cpu' : 'local';
 let myName = '';      // your name for online games (also the account name once you sign in)
@@ -4046,7 +4046,7 @@ function lobbyRender() {
   // Game mode
   for (const b of lobEl('lbMode').children) {
     press(b, b.dataset.m === L.mode);
-    b.hidden = K ? !K.modes.includes(b.dataset.m) : b.dataset.m === 'training' && online;   // only this kind of game's modes
+    b.hidden = K ? !K.modes.includes(b.dataset.m) : online && !LOBBY_KINDS.online.modes.includes(b.dataset.m);   // only this kind of game's modes
     b.disabled = ro;
   }
   lobEl('lbMode').hidden = K && K.modes.length < 2;
@@ -4169,7 +4169,7 @@ function lobbyGot(m) {
 function lobbyJoined() {
   if (!lob) lob = lobbyDraft();
   lob.who = ['', 'online'];
-  if (lob.mode === 'training') lob.mode = 'blackball';
+  if (!LOBBY_KINDS.online.modes.includes(lob.mode)) lob.mode = 'blackball';   // online plays blackball or power-ups only
   if (!lobbyIsOpen()) { lobEl('matchCard').hidden = false; setMenu(false); }
   lobbyRender();
   lobbyBroadcast();
@@ -4330,7 +4330,7 @@ function browseList(state) {
     const code = String(m.code || '');
     if (!/^[A-Z0-9]{5}$/.test(code) || seen.has(code) || (net.on && code === net.code)) continue;
     seen.add(code);
-    out.push({ code, name: cleanName(m.name, 'Player'), signed: !!m.signed, mode: ['blackball', 'powerups', 'free'].includes(m.mode) ? m.mode : 'blackball',
+    out.push({ code, name: cleanName(m.name, 'Player'), signed: !!m.signed, mode: ['blackball', 'powerups'].includes(m.mode) ? m.mode : 'blackball',
                table: TABLES[m.table] ? m.table : 'uk7', cloth: CLOTHS[m.cloth] ? m.cloth : 'green', bestOf: [3, 5, 7].includes(m.bestOf) ? m.bestOf : 0,
                call: m.call !== false, at: +m.at || 0 });
   }
@@ -4365,8 +4365,8 @@ function browseRender() {
     note.textContent = browse.games.length ? browse.games.length + ' waiting' : '';
     html = browse.games.length ? browse.games.map(g => {
       const bits = [RULESETS[g.mode].name, TABLES[g.table].name.split(' · ')[0]];
-      if (g.mode !== 'free') bits.push(g.bestOf ? 'best of ' + g.bestOf : 'no frame limit');
-      if (g.mode !== 'free' && !g.call) bits.push('no calling the black');
+      bits.push(g.bestOf ? 'best of ' + g.bestOf : 'no frame limit');
+      if (!g.call) bits.push('no calling the black');
       return `<div class="g"><span class="sw" style="background:${CLOTHS[g.cloth].hex}" title="${CLOTHS[g.cloth].name} cloth"></span>`
         + `<div><b>${g.name}</b>${g.signed ? '<i>signed in</i>' : ''}<small>${bits.join(' · ')}</small></div>`
         + `<button data-code="${g.code}" aria-label="Join ${g.name}'s game">Join</button></div>`;
