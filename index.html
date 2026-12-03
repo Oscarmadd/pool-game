@@ -259,9 +259,29 @@ body.home #matchCard{background:var(--bg)}
 #matchCard .main[disabled]{opacity:.45;cursor:default}
 @media(max-width:700px){#matchCard .lgrid{grid-template-columns:1fr}}
 /* Match browser: open public games, from Supabase Realtime presence (section 9d) */
-#lbBrowse{display:flex;flex-direction:column;gap:8px}
-#lbBrowse .bh{display:flex;align-items:baseline;gap:10px;margin-top:4px}
-#lbGames{display:flex;flex-direction:column;gap:6px;max-height:228px;overflow:auto}
+#bwCard{position:fixed;inset:0;z-index:21;display:grid;place-items:center;background:var(--bg);overflow:auto;touch-action:auto}
+#bwCard[hidden],#bwCard [hidden]{display:none}
+body.home #netCard{z-index:22}
+#bwCard .card{display:flex;flex-direction:column;gap:14px;align-items:stretch;text-align:left;width:720px;max-width:94%;max-height:94%;overflow:auto;padding:22px 26px}
+#bwCard .bwh{display:flex;align-items:center;gap:12px}
+#bwCard h2{margin:0}
+#bwCard .small{font-size:13px;color:var(--dim)}
+#bwRefresh{display:flex;align-items:center;gap:6px}
+#bwRefresh svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bwRefresh.spin svg{animation:bwspin .6s linear}
+@keyframes bwspin{to{transform:rotate(360deg)}}
+#bwCard #lbGames{min-height:240px;max-height:46vh}
+#bwCard .bwfoot{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+#bwCard .f{display:flex;flex-direction:column;gap:4px}
+#bwCard label{font-size:13px;color:var(--dim)}
+#bwCard input{font:500 17px Barlow,sans-serif;color:var(--ink);background:#0f0d0b;border:1px solid #3d352d;border-radius:8px;min-height:44px;padding:0 12px;width:170px}
+#bwCard input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+#bwCard input.code{font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.18em;text-transform:uppercase;text-align:center;width:110px}
+#bwCard .row{display:flex;gap:8px}
+#bwCard .main{border-color:var(--brass);color:var(--brass)}
+#bwCard .err{color:#ef8a6d;font-size:15px;margin:0}
+#bwCard .err:empty{display:none}
+#lbGames{display:flex;flex-direction:column;gap:6px;overflow:auto}
 #lbGames .g{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border:1px solid var(--line);border-radius:10px;background:#16130f}
 #lbGames .g .sw{flex:0 0 auto;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
 #lbGames .g div{flex:1;line-height:1.25}
@@ -511,6 +531,19 @@ body.home #matchCard{background:var(--bg)}
       <div id="boardWrap"><table id="boardTable"><thead></thead><tbody></tbody></table></div>
     </div></div>
   </div>
+  <div id="bwCard" hidden><div class="card" role="dialog" aria-labelledby="bwTitle">
+    <div class="bwh"><h2 id="bwTitle">Online games</h2><span class="small" id="lbBrowseNote"></span><span class="grow"></span>
+      <button id="bwRefresh" title="Look for games again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>Refresh</button></div>
+    <div id="lbGames"></div>
+    <div class="bwfoot">
+      <div class="f"><label for="bwName">Your name</label><input id="bwName" maxlength="16" autocomplete="nickname" placeholder="Player"></div>
+      <div class="f"><label for="bwCode">Got a code?</label><div class="row"><input id="bwCode" class="code" maxlength="5" autocomplete="off" spellcheck="false" placeholder="CODE"><button id="bwJoin">Join</button></div></div>
+      <span class="grow"></span>
+      <button id="bwBack">Back</button>
+      <button id="bwCreate" class="main">Create new game</button>
+    </div>
+    <p class="err" id="bwErr" role="alert"></p>
+  </div></div>
   <div id="matchCard" hidden><div class="card lobby" role="dialog" aria-labelledby="matchTitle">
     <div class="lh"><h2 id="matchTitle">New match</h2><span id="lbStatus" class="pill" hidden></span></div>
     <div class="lgrid">
@@ -527,10 +560,6 @@ body.home #matchCard{background:var(--bg)}
           <div class="lp">
             <div class="lpn"><input id="mName1" maxlength="16" autocomplete="off" placeholder="Player 2" aria-label="Player 2 name"><span class="tags" id="lbTag1"></span></div>
             <div class="seg who" id="mWho1" role="group" aria-label="Who plays Player 2"><button data-l="">Person</button><button data-l="easy" title="Computer, easy">CPU easy</button><button data-l="medium" title="Computer, medium">CPU med</button><button data-l="hard" title="Computer, hard">CPU hard</button><button data-l="online" title="A friend on another computer">Online</button></div>
-          </div>
-          <div id="lbBrowse" hidden>
-            <div class="bh"><h3>Open games</h3><span class="small" id="lbBrowseNote"></span></div>
-            <div id="lbGames"></div>
           </div>
           <div id="lbInvite" hidden>
             <button id="hostBtn" class="main">Host a game</button>
@@ -4041,7 +4070,6 @@ function lobbyRender() {
     : net.connected ? net.friend + ' is here. They can see everything you pick.'
     : 'Waiting for ' + (net.friend || 'your friend') + ' to come back with code ' + net.code + '…';
 
-  browseRender(!guest && !net.on && !net.peer && L.who[1] === 'online' && L.mode !== 'training');
 
   // Table: size and cloth
   for (const b of lobEl('lbTable').children) { press(b, b.dataset.k === L.table); b.disabled = ro; }
@@ -4235,6 +4263,8 @@ function lobbyKey(e) {
     else if (!(e.target.closest && e.target.closest('#setCard'))) e.stopImmediatePropagation();
     return;
   }
+  if (document.getElementById('matchCard').hidden && !document.getElementById('bwCard').hidden && e.key === 'Escape'
+      && document.getElementById('netCard').hidden && document.getElementById('acctCard').hidden) { e.stopImmediatePropagation(); bwShow(false); return; }
   if (document.getElementById('matchCard').hidden) {
     // On the main menu the game's keys do nothing (Esc still closes the sign-in / leaderboard cards)
     if (homeOn() && e.key !== 'Escape' && !(e.target.closest && e.target.closest('input'))) e.stopImmediatePropagation();
@@ -4260,12 +4290,12 @@ const browseOn = () => !!(acctOn() && acct.sb);
 function browseJoin() {
   if (browse.ch || !browseOn()) return;
   const ch = browse.ch = acct.sb.channel('pool-lobbies', { config: { presence: { key: Math.random().toString(36).slice(2, 12) } } });
-  ch.on('presence', { event: 'sync' }, () => { browse.games = browseList(ch.presenceState()); lobbyRender(); });
+  ch.on('presence', { event: 'sync' }, () => { browse.games = browseList(ch.presenceState()); browseRender(); });
   ch.subscribe(st => {
     browse.ready = st === 'SUBSCRIBED';
     browse.err = st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' ? "Couldn't reach the list of open games." : '';
     if (browse.ready) { browse.sent = ''; browseAdvert(); }
-    lobbyRender();
+    browseRender(); lobbyRender();
   });
 }
 // Everyone's listings, cleaned up (they come from other people's browsers): newest first, not your own
@@ -4298,15 +4328,14 @@ function browseAdvert() {
     Promise.resolve(ad ? browse.ch.track(ad) : browse.ch.untrack()).catch(() => { browse.sent = '?'; });
   }, want ? 350 : 0);
 }
-function browseRender(show) {
-  const box = lobEl('lbBrowse');
-  box.hidden = !show;
-  if (!show) return;
+// The Online page (Main menu → Online): the list, Refresh, a code box and Create new game
+function browseRender() {
+  if (lobEl('bwCard').hidden) return;
   browseJoin();
   const note = lobEl('lbBrowseNote'), list = lobEl('lbGames');
   let html;
   if (!browseOn()) { note.textContent = ''; html = '<p class="none">The list of open games isn\'t available right now. Codes still work.</p>'; }
-  else if (!browse.ready) { note.textContent = browse.err || 'Looking…'; html = browse.err ? '<p class="none">Codes still work: host a game and send the code, or type a friend\'s code below.</p>' : ''; }
+  else if (!browse.ready) { note.textContent = browse.err || 'Looking…'; html = browse.err ? '<p class="none">Codes still work: create a game and send the code, or type a friend\'s code below.</p>' : ''; }
   else {
     note.textContent = browse.games.length ? browse.games.length + ' waiting' : '';
     html = browse.games.length ? browse.games.map(g => {
@@ -4316,14 +4345,48 @@ function browseRender(show) {
       return `<div class="g"><span class="sw" style="background:${CLOTHS[g.cloth].hex}" title="${CLOTHS[g.cloth].name} cloth"></span>`
         + `<div><b>${g.name}</b>${g.signed ? '<i>signed in</i>' : ''}<small>${bits.join(' · ')}</small></div>`
         + `<button data-code="${g.code}" aria-label="Join ${g.name}'s game">Join</button></div>`;
-    }).join('') : '<p class="none">No open games right now. Host one and it shows up here for everyone else.</p>';
+    }).join('') : '<p class="none">No open games right now. Create one and it shows up here for everyone else.</p>';
   }
   if (list.dataset.html !== html) { list.dataset.html = html; list.innerHTML = html; }   // unchanged: keep the buttons (and focus) as they are
 }
-lobEl('lbGames').addEventListener('click', e => {
-  const b = e.target.closest('button[data-code]');
-  if (!b || net.on || net.peer) return;
-  audioInit(); lobbyTakeName(); joinGame(b.dataset.code);
+function bwShow(on) {
+  lobEl('bwCard').hidden = !on;
+  if (!on) return;
+  lobEl('bwErr').textContent = '';
+  const nm = lobEl('bwName');
+  if (document.activeElement !== nm) nm.value = myName || acct.name || '';
+  browseRender();
+}
+function bwTakeName() {
+  const n = cleanName(lobEl('bwName').value, '');
+  if (n) { myName = n; try { localStorage.setItem('pool-name', myName); } catch (e) {} }
+}
+// Join or create from the Online page: the lobby opens over it (Back in the lobby comes back here)
+function bwJoin(code) {
+  code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 5) { lobEl('bwErr').textContent = 'Game codes are 5 letters and numbers.'; return; }
+  if (net.on || net.peer) return;
+  audioInit(); bwTakeName();
+  homePick('online', true);
+  joinGame(code);
+}
+lobEl('lbGames').addEventListener('click', e => { const b = e.target.closest('button[data-code]'); if (b) bwJoin(b.dataset.code); });
+lobEl('bwJoin').addEventListener('click', () => bwJoin(lobEl('bwCode').value));
+lobEl('bwCode').addEventListener('keydown', e => { if (e.key === 'Enter') bwJoin(lobEl('bwCode').value); });
+lobEl('bwCreate').addEventListener('click', () => {
+  if (net.on || net.peer) return;
+  audioInit(); bwTakeName();
+  homePick('online', true);
+  if (lob) lob.names[0] = lobbyMyName();
+  lobbyTakeName(); hostGame();
+});
+lobEl('bwBack').addEventListener('click', () => bwShow(false));
+lobEl('bwRefresh').addEventListener('click', () => {
+  const b = lobEl('bwRefresh');
+  b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
+  if (browse.ch && acct.sb) { try { acct.sb.removeChannel(browse.ch); } catch (e) {} }
+  browse.ch = null; browse.ready = false; browse.err = ''; browse.games = []; browse.sent = '';
+  browseRender();
 });
 lobEl('lbPublic').addEventListener('click', () => {
   browse.pub = !browse.pub;
@@ -4342,12 +4405,14 @@ const homeOn = () => document.body.classList.contains('home');
 function homeShow(on) {
   document.body.classList.toggle('home', on);
   homeEl.hidden = !on;
+  if (!on) lobEl('bwCard').hidden = true;
   if (on) { setMenu(false); homeAcct(); }
   updateUI();
 }
 // A choice on the main menu: open the lobby with that mode (and opponent) already picked
-function homePick(kind) {
+function homePick(kind, direct) {
   audioInit();
+  if (kind === 'online' && !direct) { bwShow(true); return; }   // the list of open games first (section 9d)
   lobbyShow(true);
   if (!lob || lobbyGuest()) return;
   const keepMode = ['blackball', 'powerups'].includes(lob.mode) ? lob.mode : 'blackball';
@@ -6442,7 +6507,7 @@ useTable(startKey);
 homeShow(true);
 {
   const j = new URLSearchParams(location.search).get('join');
-  if (j) { homePick('online'); netEl('joinCode').value = j.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); netEl('joinBtn').focus(); }
+  if (j) { bwShow(true); netEl('bwCode').value = j.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); netEl('bwJoin').focus(); }
 }
 requestAnimationFrame(frame);
 }
