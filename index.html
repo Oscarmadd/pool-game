@@ -4565,8 +4565,6 @@ function applyAdmin(m) {
   netEl('over').hidden = !g.over;
   // Only move the camera if we now have to place the white (or it stopped being our turn)
   if (view === 'cue' && (!myTurn() || (game.ballInHand && game.ballInHand !== 'baulk-optional'))) { looking = false; gesture = null; setView('top'); }
-  const who = game.players[m.by === 0 || m.by === 1 ? m.by : 1 - net.me].name;
-  setReport('<strong>' + cleanName(who, 'Your friend') + ' changed the table.</strong>');
   finder.found = null;
   updateUI(); adminRefresh();
 }
