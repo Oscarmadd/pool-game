@@ -6218,13 +6218,13 @@ async function acctFrameEnd() {
   else if (!data) say('Not saved: that was too quick after the last one.', 'too quick');
   else { say((won ? 'Win' : 'Loss') + ' ' + KIND_NAMES[kind] + ' saved to your stats.', 'saved'); board.k = kind; acctLoadMe(); }   // the leaderboards open on this one next
 }
-// The last 20 frame results and what happened to each, kept in this browser and listed on the Account card,
+// The last 40 results (frames and training shots) and what happened to each, kept in this browser and listed on the Account card,
 // so if a result ever goes missing we can see why
 function acctLog(kind, won, what) {
   try {
     const log = JSON.parse(localStorage.getItem('pool-acct-log') || '[]');
     log.unshift({ at: Date.now(), kind, won, what });
-    localStorage.setItem('pool-acct-log', JSON.stringify(log.slice(0, 20)));
+    localStorage.setItem('pool-acct-log', JSON.stringify(log.slice(0, 40)));
   } catch (e) {}
 }
 function acctLogHTML() {
@@ -6234,14 +6234,30 @@ function acctLogHTML() {
   const esc = t => String(t).replace(/[<>&"]/g, c => '&#' + c.charCodeAt(0) + ';');
   return '<details class="acctlog"><summary>Recent results</summary>' + log.map(r => '<div><span>'
     + new Date(r.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</span> '
-    + (r.won ? 'Win' : 'Loss') + ' ' + esc(KIND_NAMES[r.kind] || r.kind) + ': ' + esc(r.what) + '</div>').join('') + '</details>';
+    + (/^train_/.test(r.kind) ? (r.won ? 'Pot' : 'Miss') + ' in training (' + esc(r.kind.slice(6)) + ' pots)'
+       : (r.won ? 'Win' : 'Loss') + ' ' + esc(KIND_NAMES[r.kind] || r.kind)) + ': ' + esc(r.what) + '</div>').join('') + '</details>';
 }
 // A training shot (quietly: nothing on screen unless it fails)
+// Every shot goes in Recent results with what happened to it. Signed out, the shot report says once that
+// training isn't being saved, so it never looks saved when it isn't.
 async function acctTrain(potted) {
-  if (!acct.sb || !acct.user || !acct.name || acct.tainted) return;
-  const { error } = await acct.sb.rpc('record_train', { level: train.level, potted: !!potted });
-  if (error) console.warn('Training shot not saved:', error.message);
-  else { board.k = 'train'; board.lv = train.level; }
+  if (!acctOn()) return;
+  const kind = 'train_' + train.level, log = what => acctLog(kind, !!potted, what);
+  if (!acct.user || !acct.name) {
+    log('not signed in');
+    if (!acct.trainNudged) { acct.trainNudged = true; setTimeout(() => document.getElementById('report').insertAdjacentHTML('beforeend', ' <small>(You\'re not signed in, so training isn\'t being saved.)</small>')); }
+    return;
+  }
+  if (acct.tainted) { log('admin panel used'); return; }
+  const args = { level: train.level, potted: !!potted };
+  let { data, error } = await acct.sb.rpc('record_train', args);
+  if (error) {   // an expired sign-in after the page sat open: refresh it and try once more
+    try { await acct.sb.auth.refreshSession(); } catch (e) {}
+    ({ data, error } = await acct.sb.rpc('record_train', args));
+  }
+  if (error) { log('not saved: ' + error.message); console.warn('Training shot not saved:', error.message); }
+  else if (data === false) log('not saved: too quick after the last one');
+  else { log('saved'); board.k = 'train'; board.lv = train.level; }
 }
 
 // ---- The account page: sign in / make an account / new password / your account ----
