@@ -258,6 +258,18 @@ body.home #matchCard{background:var(--bg)}
 #matchCard .main{border-color:var(--brass);color:var(--brass)}
 #matchCard .main[disabled]{opacity:.45;cursor:default}
 @media(max-width:700px){#matchCard .lgrid{grid-template-columns:1fr}}
+/* Match browser: open public games, from Supabase Realtime presence (section 9d) */
+#lbBrowse{display:flex;flex-direction:column;gap:8px}
+#lbBrowse .bh{display:flex;align-items:baseline;gap:10px;margin-top:4px}
+#lbGames{display:flex;flex-direction:column;gap:6px;max-height:228px;overflow:auto}
+#lbGames .g{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border:1px solid var(--line);border-radius:10px;background:#16130f}
+#lbGames .g .sw{flex:0 0 auto;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
+#lbGames .g div{flex:1;line-height:1.25}
+#lbGames .g b{font:600 17px "Barlow Condensed",sans-serif}
+#lbGames .g i{font:600 10px Barlow,sans-serif;font-style:normal;letter-spacing:.03em;text-transform:uppercase;color:#9fd3a9;background:#1d2b20;border-radius:8px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+#lbGames .g small{display:block;font:400 13px Barlow,sans-serif;color:var(--dim)}
+#lbGames .g button{min-height:36px;border-color:var(--brass);color:var(--brass)}
+#lbGames .none{font-size:13px;color:var(--dim);padding:10px 12px;border:1px dashed var(--line);border-radius:10px;margin:0}
 /* Table preview: shown while you hover (or tab onto) a table size in the lobby. All drawn to the same scale. */
 #lbPreview{position:fixed;z-index:30;pointer-events:none;background:var(--panel);border:1px solid #4a4037;border-radius:12px;padding:12px 14px 10px;box-shadow:0 16px 40px rgba(0,0,0,.55);width:304px}
 #lbPreview[hidden]{display:none}
@@ -516,8 +528,13 @@ body.home #matchCard{background:var(--bg)}
             <div class="lpn"><input id="mName1" maxlength="16" autocomplete="off" placeholder="Player 2" aria-label="Player 2 name"><span class="tags" id="lbTag1"></span></div>
             <div class="seg who" id="mWho1" role="group" aria-label="Who plays Player 2"><button data-l="">Person</button><button data-l="easy" title="Computer, easy">CPU easy</button><button data-l="medium" title="Computer, medium">CPU med</button><button data-l="hard" title="Computer, hard">CPU hard</button><button data-l="online" title="A friend on another computer">Online</button></div>
           </div>
+          <div id="lbBrowse" hidden>
+            <div class="bh"><h3>Open games</h3><span class="small" id="lbBrowseNote"></span></div>
+            <div id="lbGames"></div>
+          </div>
           <div id="lbInvite" hidden>
-            <button id="hostBtn" class="main">Invite a friend</button>
+            <button id="hostBtn" class="main">Host a game</button>
+            <button class="tog" id="lbPublic" aria-pressed="true"><i></i><span>Show it in Open games<small>Anyone looking for a game can see it and join with one click. Off: only people you give the code to.</small></span></button>
             <div id="lbCodeRow" hidden><span class="big" id="lbCode"></span><button id="lbCopy">Copy invite link</button></div>
             <p class="small" id="lbInviteText"></p>
           </div>
@@ -3613,6 +3630,12 @@ function onData(m) {
         break;
       case 'chat': chatGot(m); break;   // a chat message from the other player
       case 'bye': dropped(true); break;
+      case 'full':   // someone else got in first (from Open games, section 9d)
+        if (net.host) break;
+        net.started = false; lob = null;
+        netFail('That game has just filled up. Pick another one, or host your own.');
+        if (lob) { lob.who = ['', 'online']; lob.names[1] = ''; lobbyRender(); }
+        break;
     }
   } catch (e) { console.error('online message', m.t, e); }
 }
@@ -3683,7 +3706,10 @@ async function hostGame() {
   });
   peer.on('connection', conn => {
     // One friend at a time: turn away a second person while the first is still here
-    if (net.connected && net.conn && net.conn.open) { conn.on('open', () => setTimeout(() => conn.close(), 300)); return; }
+    if (net.connected && net.conn && net.conn.open) {
+      conn.on('open', () => { try { conn.send({ t: 'full' }); } catch (e) {} setTimeout(() => conn.close(), 300); });
+      return;
+    }
     attach(conn);
   });
   peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1500); });
@@ -3757,6 +3783,7 @@ function leaveOnline(tell) {
   if (typeof chatClear !== 'undefined') chatClear();
   hideCard();
   lobbyLeft(wasGuest);
+  browseAdvert();
   updateUI();
 }
 
@@ -3958,6 +3985,7 @@ lobEl('lbCloth').innerHTML = Object.entries(CLOTHS).map(([k, c]) =>
   `<button data-c="${k}" style="background:${c.hex}" title="${c.name} cloth" aria-label="${c.name} cloth"></button>`).join('');
 
 function lobbyRender() {
+  browseAdvert();   // section 9d: list (or unlist) your hosted game
   if (!lobbyIsOpen()) { lobEl('lbPreview').hidden = true; return; }
   if (!lob) lob = lobbyDraft();
   const L = lob, guest = lobbyGuest(), host = net.on && net.host, ro = guest;
@@ -4002,13 +4030,18 @@ function lobbyRender() {
   const inv = lobEl('lbInvite');
   inv.hidden = guest || L.who[1] !== 'online' || L.mode === 'training';
   lobEl('hostBtn').hidden = net.on || !!net.peer;
+  lobEl('lbPublic').hidden = net.started;
+  lobEl('lbPublic').setAttribute('aria-pressed', browse.pub && browseOn());
+  lobEl('lbPublic').disabled = !browseOn();
   lobEl('lbCodeRow').hidden = !host || net.connected;
   lobEl('lbCode').textContent = net.code;
-  lobEl('lbInviteText').textContent = !net.on && !net.peer ? 'Get a code to send your friend. They type it under "Join a friend\'s game", or just open the invite link. The game then runs directly between your two browsers (PeerJS only introduces them).'
+  lobEl('lbInviteText').textContent = !net.on && !net.peer ? 'Hosting gives you a code to send a friend (or they open the invite link). The game then runs directly between your two browsers.'
     : !net.on ? lobMsg
-    : !net.started ? 'Send your friend this code or the invite link. They\'ll show up here when they join.'
+    : !net.started ? (browse.pub && browseOn() ? 'Listed in Open games. ' : '') + 'Send a friend this code or the invite link. Whoever joins shows up here.'
     : net.connected ? net.friend + ' is here. They can see everything you pick.'
     : 'Waiting for ' + (net.friend || 'your friend') + ' to come back with code ' + net.code + '…';
+
+  browseRender(!guest && !net.on && !net.peer && L.who[1] === 'online' && L.mode !== 'training');
 
   // Table: size and cloth
   for (const b of lobEl('lbTable').children) { press(b, b.dataset.k === L.table); b.disabled = ro; }
@@ -4212,6 +4245,92 @@ function lobbyKey(e) {
   if (document.body.classList.contains('menu') || !document.getElementById('acctCard').hidden) return;
   e.stopImmediatePropagation();   // buttons still work with Enter / Space (that's the browser's own default)
 }
+
+// ================================================================
+// 9d. OPEN GAMES (the match browser)
+// ================================================================
+// A host who leaves "Show it in Open games" on is listed for everyone looking at the online lobby, and anyone can
+// join with one click (it's just joinGame with their code). The list is Supabase Realtime presence on one channel:
+// nothing is stored, and a host drops off it by itself when they close the tab or lose their connection. The host
+// takes the listing down as soon as someone joins, or when they leave, cancel or switch it off.
+// Needs Supabase (section 13); without it the list just says it's unavailable and codes work as before.
+const browse = { ch: null, ready: false, err: '', games: [], pub: true, sent: '', t: 0, since: 0 };
+try { browse.pub = localStorage.getItem('pool-public') !== 'off'; } catch (e) {}
+const browseOn = () => !!(acctOn() && acct.sb);
+function browseJoin() {
+  if (browse.ch || !browseOn()) return;
+  const ch = browse.ch = acct.sb.channel('pool-lobbies', { config: { presence: { key: Math.random().toString(36).slice(2, 12) } } });
+  ch.on('presence', { event: 'sync' }, () => { browse.games = browseList(ch.presenceState()); lobbyRender(); });
+  ch.subscribe(st => {
+    browse.ready = st === 'SUBSCRIBED';
+    browse.err = st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' ? "Couldn't reach the list of open games." : '';
+    if (browse.ready) { browse.sent = ''; browseAdvert(); }
+    lobbyRender();
+  });
+}
+// Everyone's listings, cleaned up (they come from other people's browsers): newest first, not your own
+function browseList(state) {
+  const out = [], seen = new Set();
+  for (const metas of Object.values(state || {})) for (const m of metas || []) {
+    const code = String(m.code || '');
+    if (!/^[A-Z0-9]{5}$/.test(code) || seen.has(code) || (net.on && code === net.code)) continue;
+    seen.add(code);
+    out.push({ code, name: cleanName(m.name, 'Player'), signed: !!m.signed, mode: ['blackball', 'powerups', 'free'].includes(m.mode) ? m.mode : 'blackball',
+               table: TABLES[m.table] ? m.table : 'uk7', cloth: CLOTHS[m.cloth] ? m.cloth : 'green', bestOf: [3, 5, 7].includes(m.bestOf) ? m.bestOf : 0,
+               call: m.call !== false, at: +m.at || 0 });
+  }
+  return out.sort((a, b) => b.at - a.at);
+}
+// Host: what the listing should say right now (none = not listed). Sent a moment after the last change.
+function browseAdvert() {
+  const want = net.on && net.host && !net.started && browse.pub && !!net.code;
+  if (want) browseJoin();
+  if (!want) browse.since = 0; else if (!browse.since) browse.since = Date.now();
+  clearTimeout(browse.t);
+  browse.t = setTimeout(() => {
+    if (!browse.ch || !browse.ready) return;
+    const L = lob || lobbyDraft();
+    const ad = want ? { code: net.code, name: lobbyMyName(), signed: acctSigned(), mode: L.mode === 'training' ? 'blackball' : L.mode, table: L.table,
+                        cloth: L.cloth, bestOf: L.bestOf, call: L.call, at: browse.since } : null;
+    const key = ad ? JSON.stringify(ad) : '';
+    if (key === browse.sent) return;
+    browse.sent = key;
+    Promise.resolve(ad ? browse.ch.track(ad) : browse.ch.untrack()).catch(() => { browse.sent = '?'; });
+  }, want ? 350 : 0);
+}
+function browseRender(show) {
+  const box = lobEl('lbBrowse');
+  box.hidden = !show;
+  if (!show) return;
+  browseJoin();
+  const note = lobEl('lbBrowseNote'), list = lobEl('lbGames');
+  let html;
+  if (!browseOn()) { note.textContent = ''; html = '<p class="none">The list of open games isn\'t available right now. Codes still work.</p>'; }
+  else if (!browse.ready) { note.textContent = browse.err || 'Looking…'; html = browse.err ? '<p class="none">Codes still work: host a game and send the code, or type a friend\'s code below.</p>' : ''; }
+  else {
+    note.textContent = browse.games.length ? browse.games.length + ' waiting' : '';
+    html = browse.games.length ? browse.games.map(g => {
+      const bits = [RULESETS[g.mode].name, TABLES[g.table].name.split(' · ')[0]];
+      if (g.mode !== 'free') bits.push(g.bestOf ? 'best of ' + g.bestOf : 'no frame limit');
+      if (g.mode !== 'free' && !g.call) bits.push('no calling the black');
+      return `<div class="g"><span class="sw" style="background:${CLOTHS[g.cloth].hex}" title="${CLOTHS[g.cloth].name} cloth"></span>`
+        + `<div><b>${g.name}</b>${g.signed ? '<i>signed in</i>' : ''}<small>${bits.join(' · ')}</small></div>`
+        + `<button data-code="${g.code}" aria-label="Join ${g.name}'s game">Join</button></div>`;
+    }).join('') : '<p class="none">No open games right now. Host one and it shows up here for everyone else.</p>';
+  }
+  if (list.dataset.html !== html) { list.dataset.html = html; list.innerHTML = html; }   // unchanged: keep the buttons (and focus) as they are
+}
+lobEl('lbGames').addEventListener('click', e => {
+  const b = e.target.closest('button[data-code]');
+  if (!b || net.on || net.peer) return;
+  audioInit(); lobbyTakeName(); joinGame(b.dataset.code);
+});
+lobEl('lbPublic').addEventListener('click', () => {
+  browse.pub = !browse.pub;
+  try { localStorage.setItem('pool-public', browse.pub ? 'on' : 'off'); } catch (e) {}
+  lobbyRender();
+});
+addEventListener('beforeunload', () => { if (browse.ch) try { browse.ch.untrack(); } catch (e) {} });
 
 // ================================================================
 // 9c. MAIN MENU AND SETTINGS
