@@ -123,7 +123,6 @@ body.notips #hint.tip{display:none}
 /* Accounts (section 13): the menu's Account section, the sign-in card and the leaderboards */
 #menu .mnote{margin:0;font-size:13px;line-height:1.35;color:var(--dim)}
 #menu .mnote b{color:var(--ink);font-weight:600}
-#acctCard,#boardCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.6);z-index:5}
 /* Main menu (section 9c): full screen when the page opens, nothing of the table behind it */
 #home{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;overflow:auto;
   background:radial-gradient(ellipse 70% 55% at 50% 0%,#2b2219 0,rgba(43,34,25,0) 70%),var(--bg)}
@@ -140,43 +139,67 @@ body.notips #hint.tip{display:none}
 #home .hrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #home .hrow button{min-width:140px}
 @media(max-width:820px){#home .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#home .tile{min-height:140px}}
-body.home #matchCard,body.home #acctCard,body.home #boardCard,body.home #setCard,body.home #netCard{position:fixed;z-index:21}
+body.home #matchCard,body.home #setCard,body.home #netCard{position:fixed;z-index:21}
 body.home #matchCard{background:var(--bg)}
 #setCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.6);z-index:5}
 #setCard[hidden]{display:none}
 #setCard .card{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:left;width:400px;max-width:92%}
 #setCard h2{margin:0 0 4px;text-align:center}
 #setCard h3{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin:6px 0 0}
-#acctCard[hidden],#boardCard[hidden],#acctCard [hidden],#boardCard [hidden]{display:none}
-#acctCard .card,#boardCard .card{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:left;max-width:min(400px,92%);max-height:92%;overflow:auto}
-#boardCard .card{max-width:min(520px,94%);width:520px}
-#acctCard h2,#boardCard h2{margin:0;text-align:center}
-#acctCard p,#boardCard p{margin:0}
-#acctCard form{display:flex;flex-direction:column;gap:10px}
+/* Account and Leaderboards (section 13): full-screen pages, like the main menu, with a back arrow top left */
+.page{position:fixed;inset:0;z-index:21;display:flex;flex-direction:column;overflow:hidden;
+  background:radial-gradient(ellipse 70% 55% at 50% 0%,#2b2219 0,rgba(43,34,25,0) 70%),var(--bg)}
+.page[hidden],.page [hidden]{display:none!important}
+.page .ph{display:flex;align-items:center;gap:14px;padding:14px max(2vw,16px);border-bottom:1px solid var(--line);flex:0 0 auto}
+.page .ph h2{font:700 34px/1 "Barlow Condensed",sans-serif;margin:0}
+.page .ph .grow{flex:1}
+.page .back{display:flex;align-items:center;gap:6px;padding:0 14px 0 10px}
+.page .back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.page .pbody{flex:1;overflow:auto;touch-action:auto;padding:22px max(2vw,16px) 40px}
+.page .pin{width:min(1100px,100%);margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.page p{margin:0}
+.page .small{font-size:13px;color:var(--dim)}
+.page .main{border-color:var(--brass);color:var(--brass)}
+#acctForm{display:flex;flex-direction:column;gap:10px;width:min(400px,100%);margin:0 auto}
+#acctCard[data-mode=me] #acctForm{width:100%;flex-direction:row;flex-wrap:wrap;align-items:flex-end}
+#acctCard[data-mode=me] #acctForm .nm{flex:1 1 220px;max-width:360px;display:flex;flex-direction:column;gap:10px}
 #acctCard label{font-size:13px;color:var(--dim);margin-bottom:-6px}
 #acctCard input{font:500 17px Barlow,sans-serif;color:var(--ink);background:#0f0d0b;border:1px solid #3d352d;border-radius:8px;min-height:44px;padding:0 12px;width:100%}
 #acctCard input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
-#acctCard .main,#boardCard .main{border-color:var(--brass);color:var(--brass)}
-#acctCard .small,#boardCard .small{font-size:13px;color:var(--dim)}
-#acctCard .err{font-size:14px;color:#ef8a6d;min-height:0}
-#acctCard .err:empty{display:none}
-#acctCard .links{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#acctCard .err{font-size:14px;color:#ef8a6d}
+#acctCard .err:empty,#acctCard .small:empty{display:none}
+#acctCard[data-mode=me] #acctMsg,#acctCard[data-mode=me] #acctErr{flex-basis:100%}
+#acctCard .links{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;width:min(400px,100%);margin:0 auto}
 #acctCard .link{background:none;border:none;min-height:32px;padding:0;color:var(--brass);font:500 14px Barlow,sans-serif;text-decoration:underline;text-underline-offset:3px}
 #acctCard .link:hover{background:none;color:var(--ink)}
 #acctCard[data-busy] button,#acctCard[data-busy] input{opacity:.6;pointer-events:none}
-.statgrid{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:14px;color:var(--dim)}
-.statgrid b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-.acctlog{grid-column:1/-1;margin-top:8px;font-size:13px}.acctlog summary{cursor:pointer;color:var(--brass)}.acctlog div{padding:2px 0;border-bottom:1px solid var(--line)}.acctlog span{color:var(--dim)}
-#boardCard .seg{display:flex;gap:6px;flex-wrap:wrap}#boardCard .seg button{flex:1;padding:0 6px;min-height:36px;font-size:15px;white-space:nowrap}
-#boardCard .seg.sub button{min-height:30px;font-size:14px}
-#boardTable{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
-#boardTable th{white-space:nowrap;font:600 12px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:right;padding:4px 6px;border-bottom:1px solid var(--line)}
-#boardTable td{text-align:right;padding:5px 6px;border-bottom:1px solid var(--line)}
+.scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.scard{border:1px solid #3d352d;border-radius:14px;background:linear-gradient(180deg,#221e19,#191613);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.scard.wide{grid-column:1/-1}
+.scard h3{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin:0}
+.scard .big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.scard .big b{font:700 34px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.scard .big span{color:var(--dim);font-size:14px}
+.scard dl{display:grid;grid-template-columns:1fr auto;gap:3px 14px;margin:0;font-size:14px}
+.scard.wide dl{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 18px}
+.scard.wide dl div{display:flex;flex-direction:column}
+.scard dt{color:var(--dim)}.scard dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.scard.wide dd{text-align:left;font:700 22px/1.1 "Barlow Condensed",sans-serif}
+.scard .none{color:var(--dim);font-size:14px}
+.acctlog{font-size:13px}.acctlog summary{cursor:pointer;color:var(--brass);font-size:14px}.acctlog div{padding:3px 0;border-bottom:1px solid var(--line)}.acctlog span{color:var(--dim)}
+#boardCard .seg{display:flex;gap:6px;flex-wrap:wrap}#boardCard .seg button{flex:1;padding:0 10px;min-height:40px;font-size:16px;white-space:nowrap}
+#boardCard .seg.sub{width:min(520px,100%)}#boardCard .seg.sub button{min-height:34px;font-size:15px}
+#boardWrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.15)}
+#boardTable{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
+#boardTable th{white-space:nowrap;font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);text-align:right;padding:10px 12px;border-bottom:1px solid var(--line)}
+#boardTable th[data-s]{cursor:pointer}#boardTable th[data-s]:hover{color:var(--ink)}
+#boardTable th.on{color:var(--brass)}#boardTable th.on::after{content:" \25BE"}#boardTable th.on.up::after{content:" \25B4"}
+#boardTable td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+#boardTable tr:last-child td{border-bottom:none}
 #boardTable th:nth-child(2),#boardTable td:nth-child(2){text-align:left;width:100%}
-#boardTable td:nth-child(2){max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#boardTable td:nth-child(2){max-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 #boardTable td:first-child{color:var(--dim)}
 #boardTable tr.me td{color:var(--brass)}
-#boardWrap{min-height:120px}
 #overSaved{font-size:13px;margin:-8px 0 14px}
 #matchCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.72);z-index:5;overflow:auto;touch-action:auto}
 #matchCard[hidden],#matchCard [hidden]{display:none}
@@ -442,33 +465,34 @@ body.home #matchCard{background:var(--bg)}
     <section><h3>Readout</h3><pre id="admRead"></pre></section>
   </div>
   <div id="over" hidden><div class="card"><h2 id="overTitle">Player 1 wins</h2><p id="overWhy"></p><p id="overScore" class="score"></p><p id="overSaved" hidden></p><div id="overHist" class="hist"></div><button id="overReplay" hidden>Watch the last shot</button><button id="nextBtn">Next frame</button><button id="overLobby" hidden>Match lobby</button></div></div>
-  <div id="acctCard" hidden><div class="card" role="dialog" aria-labelledby="acctTitle">
-    <h2 id="acctTitle">Sign in</h2>
-    <form id="acctForm" novalidate>
-      <label for="acctName" data-m="up me">Name on the leaderboards</label><input id="acctName" data-m="up me" maxlength="16" autocomplete="nickname" placeholder="2–16 letters or numbers">
-      <label for="acctEmail" data-m="in up reset">Email</label><input id="acctEmail" data-m="in up reset" type="email" autocomplete="email" placeholder="you@example.com">
-      <label for="acctPass" data-m="in up newpw">Password</label><input id="acctPass" data-m="in up newpw" type="password" autocomplete="current-password" placeholder="At least 6 characters">
-      <p class="small" id="acctMsg"></p>
-      <p class="err" id="acctErr" role="alert"></p>
-      <button id="acctGo" class="main" type="submit">Sign in</button>
-    </form>
-    <div class="statgrid" id="acctStats" data-m="me"></div>
-    <div class="links">
-      <button class="link" id="acctToUp" data-m="in" type="button">Make an account</button>
-      <button class="link" id="acctToReset" data-m="in" type="button">Forgot password?</button>
-      <button class="link" id="acctToIn" data-m="up reset check" type="button">I have an account: sign in</button>
-    </div>
-    <button id="acctOut" data-m="me">Sign out</button>
-    <button id="acctClose">Close</button>
-  </div></div>
-  <div id="boardCard" hidden><div class="card" role="dialog" aria-labelledby="boardTitle">
-    <h2 id="boardTitle">Leaderboards</h2>
-    <div class="seg" id="boardTabs" role="group" aria-label="Which leaderboard"><button data-k="online">Online</button><button data-k="cpu_hard">CPU hard</button><button data-k="cpu_medium">CPU med</button><button data-k="cpu_easy">CPU easy</button><button data-k="train">Training</button></div>
-    <div class="seg sub" id="boardLv" role="group" aria-label="Training level" hidden><button data-l="easy">Easy pots</button><button data-l="medium">Medium pots</button><button data-l="hard">Hard pots</button></div>
-    <p class="small" id="boardNote"></p>
-    <div id="boardWrap"><table id="boardTable"><thead></thead><tbody></tbody></table></div>
-    <button id="boardClose">Close</button>
-  </div></div>
+  <div id="acctCard" class="page" hidden role="dialog" aria-labelledby="acctTitle">
+    <div class="ph"><button class="back" id="acctClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="acctTitle">Sign in</h2><span class="grow"></span><button id="acctOut" data-m="me">Sign out</button></div>
+    <div class="pbody"><div class="pin">
+      <form id="acctForm" novalidate>
+        <div class="nm" data-m="up me"><label for="acctName">Name on the leaderboards</label><input id="acctName" maxlength="16" autocomplete="nickname" placeholder="2–16 letters or numbers"></div>
+        <label for="acctEmail" data-m="in up reset">Email</label><input id="acctEmail" data-m="in up reset" type="email" autocomplete="email" placeholder="you@example.com">
+        <label for="acctPass" data-m="in up newpw">Password</label><input id="acctPass" data-m="in up newpw" type="password" autocomplete="current-password" placeholder="At least 6 characters">
+        <p class="small" id="acctMsg"></p>
+        <p class="err" id="acctErr" role="alert"></p>
+        <button id="acctGo" class="main" type="submit">Sign in</button>
+      </form>
+      <div class="links" data-m="in up reset check">
+        <button class="link" id="acctToUp" data-m="in" type="button">Make an account</button>
+        <button class="link" id="acctToReset" data-m="in" type="button">Forgot password?</button>
+        <button class="link" id="acctToIn" data-m="up reset check" type="button">I have an account: sign in</button>
+      </div>
+      <div id="acctStats" data-m="me"></div>
+    </div></div>
+  </div>
+  <div id="boardCard" class="page" hidden role="dialog" aria-labelledby="boardTitle">
+    <div class="ph"><button class="back" id="boardClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="boardTitle">Leaderboards</h2></div>
+    <div class="pbody"><div class="pin">
+      <div class="seg" id="boardTabs" role="group" aria-label="Which leaderboard"><button data-k="all">All frames</button><button data-k="online">Online</button><button data-k="cpu_hard">CPU hard</button><button data-k="cpu_medium">CPU medium</button><button data-k="cpu_easy">CPU easy</button><button data-k="train">Training</button></div>
+      <div class="seg sub" id="boardLv" role="group" aria-label="Training level" hidden><button data-l="easy">Easy pots</button><button data-l="medium">Medium pots</button><button data-l="hard">Hard pots</button></div>
+      <p class="small" id="boardNote"></p>
+      <div id="boardWrap"><table id="boardTable"><thead></thead><tbody></tbody></table></div>
+    </div></div>
+  </div>
   <div id="matchCard" hidden><div class="card lobby" role="dialog" aria-labelledby="matchTitle">
     <div class="lh"><h2 id="matchTitle">New match</h2><span id="lbStatus" class="pill" hidden></span></div>
     <div class="lgrid">
@@ -909,7 +933,7 @@ const net = { on: false, host: false, connected: false, me: 0, seq: 0, watch: nu
 // While the match lobby (section 9b) is open, the game's own keys stay quiet
 addEventListener('keydown', e => lobbyKey(e), true);
 // Accounts (section 13): the sign-in client, who's signed in, and whether the admin panel was opened this frame
-const acct = { sb: null, user: null, name: '', stats: null, ready: false, err: '', tainted: false, recovering: false, mode: '', lastKey: '' };
+const acct = { sb: null, user: null, name: '', stats: null, fs: null, ready: false, err: '', tainted: false, recovering: false, mode: '', lastKey: '' };
 // Computer opponent levels (section 11). aim = how far its cueing wanders (radians, one standard deviation),
 // pow / spinErr = the same for weight and spin. The rest is how hard it thinks: how many pots it looks at
 // (pairs), other weights and spin to try on its best ones (variants: power x, side, top/screw), how much it
@@ -937,6 +961,7 @@ function newFrame(breaker) {
   game.breaker = breaker; game.turn = breaker; game.call = -1;
   game.isBreak = !RULE.training; game.freeShot = false; game.extraVisit = false; game.over = false;
   acct.tainted = false;   // section 13: results only count from frames the admin panel stayed shut for
+  acctFrameStart();
   for (const p of game.players) p.group = null;
   game.ballInHand = RULE.training ? null : RULE.baulk ? 'baulk' : 'anywhere';
   game.puSeed = Math.floor(Math.random() * 1e9); game.visit = 0; game.pu = [null, null];
@@ -1924,6 +1949,7 @@ function finishShot() {
   }
   shotFx = NO_FX;
   const before = net.on ? ballState() : null;   // where the balls stopped, before the rules move the white
+  try { acctShot(shot, v); } catch (e) { console.warn(e); }   // section 13: your shots, pots and fouls this frame (never in the way of the game)
   applyVerdict(v);
   netSendResult(before, v);           // online: the shooter's table is the one that counts
 }
@@ -3490,7 +3516,7 @@ function applySync(s) {
   const g = s.game;
   Object.assign(game, { turn: g.turn, breaker: g.breaker, isBreak: g.isBreak, freeShot: g.freeShot, extraVisit: !!g.extraVisit, ballInHand: g.ballInHand, over: g.over, call: cleanCall(g.call) });
   game.players = g.players.map((p, i) => ({ name: cleanName(p.name, 'Player ' + (i + 1)), group: p.group, frames: p.frames | 0 }));
-  if ((g.puSeed | 0) !== game.puSeed) acct.tainted = false;   // a new frame (its seed is new): the admin mark starts clean, as in newFrame
+  if ((g.puSeed | 0) !== game.puSeed) { acct.tainted = false; acctFrameStart(); }   // a new frame (its seed is new): the admin mark and your frame's numbers start clean, as in newFrame
   takeMatch(g); takePU(g);
   shotFx = NO_FX;
   net.seq = s.seq;
@@ -5873,6 +5899,21 @@ function acctShow() {
   }
 }
 
+// Your numbers for the frame being played: shots, shots that potted something, balls potted, fouls, the visit
+// going now and the best one (most balls in one visit), and when the frame started. Only your own shots count,
+// and they're always judged on your own table (online the shooter's table decides), so they're exact.
+function acctFrameStart() { acct.fs = { shots: 0, potshots: 0, pots: 0, fouls: 0, visit: 0, best: 0, t0: performance.now() }; }
+function acctShot(s, v) {
+  if (!acct.fs) acctFrameStart();
+  if (!acctKind() || game.turn !== acctSide() || !s || v.result === 'retake' || v.result === 'rerack') return;
+  const f = acct.fs, ok = v.result === 'continue' || v.result === 'win';
+  const n = ok && Array.isArray(s.potted) ? s.potted.length : 0;
+  f.shots++;
+  if (n) { f.potshots++; f.pots += n; f.visit += n; f.best = Math.max(f.best, f.visit); }
+  if (v.result === 'foul' || v.result === 'lose') f.fouls++;
+  if (!ok) f.visit = 0;   // the visit's over (a win keeps it, for the clearance check)
+}
+
 // A frame just ended (the shooter's rules decided it, or online the result arrived): save it
 async function acctFrameEnd() {
   const note = acctEl('overSaved'), kind = acctKind();
@@ -5889,10 +5930,20 @@ async function acctFrameEnd() {
   const key = kind + ':' + game.puSeed;
   if (key === acct.lastKey) return;
   acct.lastKey = key;
-  let { data, error } = await acct.sb.rpc('record_frame', { kind, won });
+  // The frame's numbers. A clearance is winning with 8 or more balls in the last visit (your group and the black).
+  const f = acct.fs || { shots: 0, potshots: 0, pots: 0, fouls: 0, visit: 0, best: 0, t0: performance.now() };
+  const full = { kind, won, shots: f.shots, potshots: f.potshots, pots: f.pots, fouls: f.fouls, best_visit: f.best,
+                 clears: won && f.visit >= 8 ? 1 : 0, secs: Math.round((performance.now() - f.t0) / 1000) };
+  const send = async () => {
+    let r = await acct.sb.rpc('record_frame', full);
+    // The database hasn't had the frame-stats update yet (supabase/migrations): save just the result
+    if (r.error && /record_frame|function|schema cache/i.test(r.error.message) && r.error.code !== '42501') r = await acct.sb.rpc('record_frame', { kind, won });
+    return r;
+  };
+  let { data, error } = await send();
   if (error) {   // most often an expired sign-in after the page sat open for hours: refresh it and try once more
     try { await acct.sb.auth.refreshSession(); } catch (e) {}
-    ({ data, error } = await acct.sb.rpc('record_frame', { kind, won }));
+    ({ data, error } = await send());
   }
   if (error) say("Couldn't save to your stats: " + error.message);
   else if (!data) say('Not saved: that was too quick after the last one.', 'too quick');
@@ -5929,6 +5980,7 @@ const ACCT_TITLES = { in: 'Sign in', up: 'Make an account', reset: 'Forgotten pa
 const ACCT_GO = { in: 'Sign in', up: 'Make account', reset: 'Send reset link', newpw: 'Save password', me: 'Save name' };
 function acctMode(m, msg) {
   acct.mode = m;
+  acctEl('acctCard').dataset.mode = m;
   acctEl('acctTitle').textContent = ACCT_TITLES[m];
   for (const e of acctEl('acctCard').querySelectorAll('[data-m]')) e.hidden = !e.dataset.m.split(' ').includes(m);
   acctEl('acctGo').hidden = m === 'check';
@@ -5939,24 +5991,59 @@ function acctMode(m, msg) {
     : m === 'reset' ? "We'll email you a link to set a new password." : '');
   if (m === 'me') {
     if (document.activeElement !== acctEl('acctName')) acctEl('acctName').value = acct.name;
-    acctEl('acctStats').innerHTML = acctStatsHTML() + acctLogHTML();
+    acctEl('acctStats').innerHTML = acctStatsHTML() + '<div style="margin-top:18px">' + acctLogHTML() + '</div>';
   }
 }
+// ---- Your stats, as cards: every frame together, then each kind of frame, then training ----
+const FRAME_KINDS = [['online', 'Online'], ['cpu_hard', 'CPU hard'], ['cpu_medium', 'CPU medium'], ['cpu_easy', 'CPU easy']];
+const TRAIN_LEVELS_N = [['easy', 'Easy pots'], ['medium', 'Medium pots'], ['hard', 'Hard pots']];
+const STAT_COLS = ['w', 'l', 'shots', 'potshots', 'pots', 'fouls', 'best_visit', 'clears', 'streak', 'best_streak', 'secs'];
+// One kind's numbers from a stats row ('all' adds the four together; bests are the best of them)
+function frameStats(r, k) {
+  const g = (kk, c) => +r[kk + '_' + c] || 0;
+  const o = {};
+  for (const c of STAT_COLS) o[c] = k === 'all'
+    ? (c === 'best_visit' || c === 'best_streak' ? Math.max(...FRAME_KINDS.map(([kk]) => g(kk, c))) : c === 'streak' ? null : FRAME_KINDS.reduce((t, [kk]) => t + g(kk, c), 0))
+    : g(k, c);
+  o.played = o.w + o.l;
+  o.winPct = o.played ? o.w / o.played : null;
+  o.potPct = o.shots ? o.potshots / o.shots : null;
+  o.foulsPer = o.played && o.shots ? o.fouls / o.played : null;
+  o.potsPer = o.played && o.shots ? o.pots / o.played : null;
+  return o;
+}
+const fmtPct = x => x == null ? '–' : Math.round(100 * x) + '%';
+const fmtNum = (x, d = 1) => x == null ? '–' : x.toFixed(d).replace(/\.0$/, '');
+const fmtTime = t => !t ? '–' : t < 3600 ? Math.max(1, Math.round(t / 60)) + ' min' : Math.floor(t / 3600) + ' h ' + Math.round(t % 3600 / 60) + ' min';
 function acctStatsHTML() {
   const s = acct.stats;
-  if (!s) return '';
-  const row = (k, v) => '<span>' + k + '</span><b>' + v + '</b>';
-  const wl = k => s[k + '_w'] + ' won · ' + s[k + '_l'] + ' lost';
-  const tr = l => s['train_' + l + '_tries'] ? s['train_' + l + '_made'] + ' of ' + s['train_' + l + '_tries'] + ' · best run ' + s['train_' + l + '_best'] : 'not played';
-  return row('Online', wl('online')) + row('CPU hard', wl('cpu_hard')) + row('CPU medium', wl('cpu_medium')) + row('CPU easy', wl('cpu_easy'))
-    + row('Training easy', tr('easy')) + row('Training medium', tr('medium')) + row('Training hard', tr('hard'));
+  if (!s) return '<p class="small">Loading your stats…</p>';
+  const dl = rows => '<dl>' + rows.map(([a, b]) => '<div style="display:contents"><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('') + '</dl>';
+  const frameCard = (k, title, wide) => {
+    const o = frameStats(s, k);
+    if (!o.played) return '<div class="scard"><h3>' + title + '</h3><p class="none">' + (k === 'online' ? 'No online frames yet (both players need to be signed in).' : 'Not played yet.') + '</p></div>';
+    const rows = [['Played', o.played], ['Win %', fmtPct(o.winPct)], ['Pot %', fmtPct(o.potPct)], ['Balls per frame', fmtNum(o.potsPer)],
+      ['Fouls per frame', fmtNum(o.foulsPer)], ['Best visit', o.best_visit ? o.best_visit + ' balls' : '–'], ['Clearances', o.clears],
+      ['Win streak', k === 'all' ? 'best ' + o.best_streak : o.streak + ' now · best ' + o.best_streak], ['Time played', fmtTime(o.secs)]];
+    const body = wide ? '<dl>' + rows.map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('') + '</dl>' : dl(rows);
+    return '<div class="scard' + (wide ? ' wide' : '') + '"><h3>' + title + '</h3><div class="big"><b>' + o.w + '–' + o.l + '</b><span>won – lost</span></div>' + body + '</div>';
+  };
+  const trainCard = (l, title) => {
+    const p = 'train_' + l, tries = +s[p + '_tries'] || 0, made = +s[p + '_made'] || 0;
+    if (!tries) return '<div class="scard"><h3>Training · ' + title + '</h3><p class="none">Not played yet.</p></div>';
+    return '<div class="scard"><h3>Training · ' + title + '</h3><div class="big"><b>' + made + '</b><span>potted from ' + tries + '</span></div>'
+      + dl([['Pot %', fmtPct(made / tries)], ['Best run', (+s[p + '_best'] || 0) + ' in a row'], ['Run now', +s[p + '_run'] || 0]]) + '</div>';
+  };
+  return '<div class="scards">' + frameCard('all', 'All frames', true) + FRAME_KINDS.map(([k, t]) => frameCard(k, t)).join('')
+    + TRAIN_LEVELS_N.map(([l, t]) => trainCard(l, t)).join('') + '</div>'
+    + '<p class="small" style="margin-top:12px">Pot % is the share of your shots that potted a ball. A clearance is winning with 8 or more balls in your last visit. Shot numbers count from this update on.</p>';
 }
 function acctOpen(m, msg) {
   if (m === false) { acctEl('acctCard').hidden = true; acct.recovering = false; return; }
   acctEl('acctCard').hidden = false;
   acctMode(m || (acct.user ? 'me' : 'in'), msg);
   if (acct.mode === 'me') acctLoadMe();   // fresh numbers
-  const first = [...acctEl('acctForm').querySelectorAll('input')].find(i => !i.hidden && !i.value);
+  const first = [...acctEl('acctForm').querySelectorAll('input')].find(i => i.offsetParent && !i.value);
   if (first && m !== 'me') first.focus();
 }
 const NAME_OK = /^[A-Za-z0-9_. -]{2,16}$/;
@@ -6010,40 +6097,63 @@ acctEl('acctToReset').addEventListener('click', () => acctMode('reset'));
 acctEl('acctToIn').addEventListener('click', () => acctMode('in'));
 acctEl('acctOut').addEventListener('click', async () => { await acct.sb.auth.signOut(); acct.user = null; acct.name = ''; acct.stats = null; acctShow(); acctOpen(false); });
 
-// ---- Leaderboards: top 50 for each, wins first (then fewest losses); training by best run (then most pots) ----
-const board = { k: 'online', lv: 'medium', req: 0 };
-async function boardLoad() {
+// ---- Leaderboards: everyone with a result on that board, sorted by any column (click a heading) ----
+// Frame boards sort by wins (then fewest losses) to start with; training by best run (then most pots).
+const board = { k: 'all', lv: 'medium', req: 0, rows: null, sort: { frames: ['w', -1], train: ['best', -1] } };
+const BOARD_FRAME_COLS = [['played', 'Played'], ['w', 'Won'], ['l', 'Lost'], ['winPct', 'Win %', fmtPct], ['potPct', 'Pot %', fmtPct, 'Share of shots that potted a ball'],
+  ['potsPer', 'Balls/frame', fmtNum], ['foulsPer', 'Fouls/frame', fmtNum], ['best_visit', 'Best visit', null, 'Most balls in one visit'],
+  ['clears', 'Clears', null, 'Frames won with 8+ balls in the last visit'], ['best_streak', 'Best streak', null, 'Most frames won in a row']];
+const BOARD_TRAIN_COLS = [['best', 'Best run', null, 'Most pots in a row'], ['made', 'Pots'], ['tries', 'Shots'], ['pct', 'Pot %', fmtPct]];
+async function boardLoad(fetchAgain) {
   const tb = acctEl('boardTable'), note = acctEl('boardNote'), req = ++board.req;
   for (const b of acctEl('boardTabs').children) b.setAttribute('aria-pressed', b.dataset.k === board.k);
   for (const b of acctEl('boardLv').children) b.setAttribute('aria-pressed', b.dataset.l === board.lv);
-  acctEl('boardLv').hidden = board.k !== 'train';
-  const tr = board.k === 'train', p = 'train_' + board.lv;
-  tb.tHead.innerHTML = tr ? '<tr><th>#</th><th>Name</th><th title="Most pots in a row">Best run</th><th>Pots</th><th>Pot %</th></tr>'
-                          : '<tr><th>#</th><th>Name</th><th>Won</th><th>Lost</th><th>Win %</th></tr>';
-  note.textContent = 'Loading…';
-  if (!acct.sb) { note.textContent = acct.err ? 'Leaderboards are unavailable right now (' + acct.err + ').' : 'Loading…'; tb.tBodies[0].innerHTML = ''; return; }
-  const cols = tr ? [p + '_best', p + '_made', p + '_tries'] : [board.k + '_w', board.k + '_l'];
-  const { data, error } = await acct.sb.from('stats').select('user_id,' + cols.join(',') + ',profiles(name)')
-    .gt(cols[0], 0).order(cols[0], { ascending: false }).order(cols[1], { ascending: !tr }).limit(50);
-  if (req !== board.req) return;   // they switched tab while it loaded
-  if (error) { note.textContent = "Couldn't load the leaderboard: " + error.message; tb.tBodies[0].innerHTML = ''; return; }
-  const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '–';
-  const me = acct.user && acct.user.id;
+  acctEl('boardLv').hidden = board.k !== 'train';   // the levels are only for the training board
+  if (!acct.sb) { note.textContent = acct.err ? 'Leaderboards are unavailable right now (' + acct.err + ').' : 'Loading…'; tb.tHead.innerHTML = tb.tBodies[0].innerHTML = ''; return; }
+  if (!board.rows || fetchAgain) {
+    note.textContent = 'Loading…';
+    const { data, error } = await acct.sb.from('stats').select('*,profiles(name)').limit(1000);
+    if (req !== board.req) return;   // they switched tab while it loaded
+    if (error) { note.textContent = "Couldn't load the leaderboards: " + error.message; tb.tHead.innerHTML = tb.tBodies[0].innerHTML = ''; return; }
+    board.rows = data;
+  }
+  const tr = board.k === 'train', cols = tr ? BOARD_TRAIN_COLS : BOARD_FRAME_COLS, [sk, dir] = board.sort[tr ? 'train' : 'frames'];
+  const p = 'train_' + board.lv;
+  const rows = board.rows.map(r => {
+    const o = tr ? { best: +r[p + '_best'] || 0, made: +r[p + '_made'] || 0, tries: +r[p + '_tries'] || 0 } : frameStats(r, board.k);
+    if (tr) o.pct = o.tries ? o.made / o.tries : null;
+    o.id = r.user_id; o.name = (r.profiles && r.profiles.name) || '?';
+    return o;
+  }).filter(o => tr ? o.tries > 0 : o.played > 0);
+  const tie = tr ? ['made', -1] : ['l', 1];
+  const val = (o, k) => o[k] == null ? -Infinity : o[k];
+  rows.sort((a, b) => (val(a, sk) - val(b, sk)) * dir || (sk !== tie[0] ? (val(a, tie[0]) - val(b, tie[0])) * tie[1] : 0) || a.name.localeCompare(b.name));
+  tb.tHead.innerHTML = '<tr><th>#</th><th>Name</th>' + cols.map(([k, t, , tip]) => '<th data-s="' + k + '"' + (tip ? ' title="' + tip + '"' : '')
+    + (k === sk ? ' class="on' + (dir > 0 ? ' up' : '') + '"' : '') + '>' + t + '</th>').join('') + '</tr>';
   tb.tBodies[0].innerHTML = '';
-  data.forEach((r, i) => {
-    const tr2 = document.createElement('tr');
-    if (r.user_id === me) tr2.className = 'me';
-    const vals = tr ? [r[cols[0]], r[cols[1]], pct(r[cols[1]], r[cols[2]])] : [r[cols[0]], r[cols[1]], pct(r[cols[0]], r[cols[0]] + r[cols[1]])];
-    for (const v of [i + 1, (r.profiles && r.profiles.name) || '?', ...vals]) { const td = document.createElement('td'); td.textContent = v; tr2.append(td); }
-    tb.tBodies[0].append(tr2);
+  const me = acct.user && acct.user.id;
+  rows.forEach((o, i) => {
+    const row = document.createElement('tr');
+    if (o.id === me) row.className = 'me';
+    for (const v of [i + 1, o.name, ...cols.map(([k, , f]) => f ? f(o[k]) : o[k])]) { const td = document.createElement('td'); td.textContent = v; row.append(td); }
+    tb.tBodies[0].append(row);
   });
-  const what = tr ? 'pot one in training (' + board.lv + ' pots)' : board.k === 'online' ? 'win a frame online' : 'beat CPU ' + board.k.slice(4);
-  note.textContent = data.length ? (acct.user ? '' : 'Sign in from the menu to get on here. ') + 'To get on this board, ' + what + '.'
+  acctEl('boardWrap').hidden = !rows.length;
+  const what = tr ? 'take a shot in training (' + board.lv + ' pots)' : board.k === 'online' ? 'play a frame online (both players signed in)'
+    : board.k === 'all' ? 'play a frame online or against the computer' : 'play a frame against CPU ' + board.k.slice(4);
+  note.textContent = rows.length ? (acct.user ? '' : 'Sign in to get on here. ') + 'Click a heading to sort by it.'
     : 'Nobody yet. ' + (acct.user ? '' : 'Sign in, then ') + what.charAt(0).toUpperCase() + what.slice(1) + ' to be first.';
 }
+acctEl('boardTable').addEventListener('click', e => {
+  const th = e.target.closest('th[data-s]');
+  if (!th) return;
+  const key = board.k === 'train' ? 'train' : 'frames', cur = board.sort[key];
+  board.sort[key] = [th.dataset.s, cur[0] === th.dataset.s ? -cur[1] : -1];
+  boardLoad();
+});
 function boardOpen(on) {
   acctEl('boardCard').hidden = !on;
-  if (on) boardLoad();
+  if (on) boardLoad(true);
 }
 acctEl('boardBtn').addEventListener('click', () => boardOpen(true));
 acctEl('boardClose').addEventListener('click', () => boardOpen(false));
