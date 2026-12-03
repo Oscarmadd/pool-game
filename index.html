@@ -161,7 +161,7 @@ body.home #matchCard{background:var(--bg)}
 .page .small{font-size:13px;color:var(--dim)}
 .page .main{border-color:var(--brass);color:var(--brass)}
 #acctForm{display:flex;flex-direction:column;gap:10px;width:min(400px,100%);margin:0 auto}
-#acctCard[data-mode=me] #acctForm{width:100%;flex-direction:row;flex-wrap:wrap;align-items:flex-end}
+#acctCard[data-mode=me] #acctForm{width:100%}#acctCard[data-mode=me] .links{width:100%;margin:0}
 #acctCard[data-mode=me] #acctForm .nm{flex:1 1 220px;max-width:360px;display:flex;flex-direction:column;gap:10px}
 #acctCard label{font-size:13px;color:var(--dim);margin-bottom:-6px}
 #acctCard input{font:500 17px Barlow,sans-serif;color:var(--ink);background:#0f0d0b;border:1px solid #3d352d;border-radius:8px;min-height:44px;padding:0 12px;width:100%}
@@ -487,17 +487,17 @@ body.home #matchCard{background:var(--bg)}
     <div class="ph"><button class="back" id="acctClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="acctTitle">Sign in</h2><span class="grow"></span><button id="acctOut" data-m="me">Sign out</button></div>
     <div class="pbody"><div class="pin">
       <form id="acctForm" novalidate>
-        <div class="nm" data-m="up me"><label for="acctName">Name on the leaderboards</label><input id="acctName" maxlength="16" autocomplete="nickname" placeholder="2–16 letters or numbers"></div>
-        <label for="acctEmail" data-m="in up reset">Email</label><input id="acctEmail" data-m="in up reset" type="email" autocomplete="email" placeholder="you@example.com">
+        <label for="acctName" data-m="in up">Username</label><input id="acctName" data-m="in up" maxlength="64" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="2–16 letters or numbers">
         <label for="acctPass" data-m="in up newpw">Password</label><input id="acctPass" data-m="in up newpw" type="password" autocomplete="current-password" placeholder="At least 6 characters">
         <p class="small" id="acctMsg"></p>
         <p class="err" id="acctErr" role="alert"></p>
         <button id="acctGo" class="main" type="submit">Sign in</button>
       </form>
-      <div class="links" data-m="in up reset check">
+      <div class="links" data-m="in up check me newpw">
         <button class="link" id="acctToUp" data-m="in" type="button">Make an account</button>
-        <button class="link" id="acctToReset" data-m="in" type="button">Forgot password?</button>
-        <button class="link" id="acctToIn" data-m="up reset check" type="button">I have an account: sign in</button>
+        <button class="link" id="acctToIn" data-m="up check" type="button">I have an account: sign in</button>
+        <button class="link" id="acctToPw" data-m="me" type="button">Change password</button>
+        <button class="link" id="acctToMe" data-m="newpw" type="button">Back to your account</button>
       </div>
       <div id="acctStats" data-m="me"></div>
     </div></div>
@@ -6044,7 +6044,7 @@ async function acctLoadMe() {
   if (!p) {
     const want = acct.user.user_metadata && acct.user.user_metadata.name;
     const { error } = want ? await acct.sb.rpc('set_name', { n: want }) : { error: { message: 'Pick a name' } };
-    if (error) { acct.name = ''; acctShow(); if (acctEl('acctCard').hidden) acctOpen('me', 'Pick a name for the leaderboards to finish making your account.'); return; }
+    if (error) { await acct.sb.auth.signOut(); acct.user = null; acct.name = ''; acctShow(); acctOpen('up', 'That username was taken just as you made it. Pick another.'); return; }
     acct.name = want;
   } else acct.name = p.name;
   const { data: st } = await acct.sb.from('stats').select('*').eq('user_id', id).maybeSingle();
@@ -6149,22 +6149,26 @@ async function acctTrain(potted) {
   else { board.k = 'train'; board.lv = train.level; }
 }
 
-// ---- The account card: sign in / make an account / forgotten password / new password / your account ----
-const ACCT_TITLES = { in: 'Sign in', up: 'Make an account', reset: 'Forgotten password', newpw: 'New password', me: 'Your account', check: 'Check your email' };
-const ACCT_GO = { in: 'Sign in', up: 'Make account', reset: 'Send reset link', newpw: 'Save password', me: 'Save name' };
+// ---- The account page: sign in / make an account / new password / your account ----
+// Accounts are a username and a password. Supabase signs people in by email, so each username gets a made-up
+// address that's never written to: "p" + the lower-case username in hex + "@pool.local" (Oscar → p6f73636172@pool.local).
+// The username is also your name on the leaderboards, so it can't be changed. There's no email, so a forgotten
+// password is reset by whoever runs the Supabase project (README).
+const userEmail = n => 'p' + [...n.trim().toLowerCase()].map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('') + '@pool.local';
+const ACCT_TITLES = { in: 'Sign in', up: 'Make an account', newpw: 'New password', me: '', check: 'Almost there' };
+const ACCT_GO = { in: 'Sign in', up: 'Make account', newpw: 'Save password' };
 function acctMode(m, msg) {
   acct.mode = m;
   acctEl('acctCard').dataset.mode = m;
-  acctEl('acctTitle').textContent = ACCT_TITLES[m];
+  acctEl('acctTitle').textContent = m === 'me' ? acct.name || 'Your account' : ACCT_TITLES[m];
   for (const e of acctEl('acctCard').querySelectorAll('[data-m]')) e.hidden = !e.dataset.m.split(' ').includes(m);
-  acctEl('acctGo').hidden = m === 'check';
+  acctEl('acctGo').hidden = !ACCT_GO[m];
   acctEl('acctGo').textContent = ACCT_GO[m] || '';
   acctEl('acctPass').autocomplete = m === 'in' ? 'current-password' : 'new-password';
   acctEl('acctErr').textContent = '';
-  acctEl('acctMsg').textContent = msg || (m === 'up' ? 'Your name shows on the leaderboards. Your email is only for signing in.'
-    : m === 'reset' ? "We'll email you a link to set a new password." : '');
+  acctEl('acctMsg').textContent = msg || (m === 'up' ? 'Your username is your name on the leaderboards, and it can\'t be changed later. There\'s no email, so remember your password.'
+    : m === 'newpw' ? 'Type a new password for ' + acct.name + '.' : '');
   if (m === 'me') {
-    if (document.activeElement !== acctEl('acctName')) acctEl('acctName').value = acct.name;
     acctEl('acctStats').innerHTML = acctStatsHTML() + '<div style="margin-top:18px">' + acctLogHTML() + '</div>';
   }
 }
@@ -6223,42 +6227,33 @@ function acctOpen(m, msg) {
 const NAME_OK = /^[A-Za-z0-9_. -]{2,16}$/;
 async function acctSubmit() {
   if (!acct.sb) return;
-  const m = acct.mode, name = acctEl('acctName').value.trim(), email = acctEl('acctEmail').value.trim(), pass = acctEl('acctPass').value;
+  const m = acct.mode, name = acctEl('acctName').value.trim().replace(/\s+/g, ' '), pass = acctEl('acctPass').value;
   const err = t => { acctEl('acctErr').textContent = t; };
-  if ((m === 'up' || m === 'me') && !NAME_OK.test(name)) return err('Names are 2 to 16 letters, numbers, spaces, _ . or -');
-  if ((m === 'in' || m === 'up' || m === 'reset') && !/^\S+@\S+\.\S+$/.test(email)) return err('Type your email address.');
+  // Signing in also takes an email address, for accounts made before usernames
+  const byEmail = m === 'in' && name.includes('@');
+  if ((m === 'in' || m === 'up') && !byEmail && !NAME_OK.test(name)) return err('Usernames are 2 to 16 letters, numbers, spaces, _ . or -');
   if ((m === 'in' || m === 'up' || m === 'newpw') && pass.length < 6) return err('Passwords are at least 6 characters.');
   const card = acctEl('acctCard');
   card.dataset.busy = ''; err('');
   try {
-    const here = location.origin + location.pathname;
     if (m === 'in') {
-      const { error } = await acct.sb.auth.signInWithPassword({ email, password: pass });
-      if (error) return err(/confirm/i.test(error.message) ? 'Confirm your email first: open the link we sent you.' : /invalid/i.test(error.message) ? 'That email and password don\'t match an account.' : error.message);
+      const { error } = await acct.sb.auth.signInWithPassword({ email: byEmail ? name : userEmail(name), password: pass });
+      if (error) return err(/invalid/i.test(error.message) ? 'That username and password don\'t match an account.' : error.message);
       acctEl('acctPass').value = '';
       acctOpen(false);
     } else if (m === 'up') {
       const { data: free } = await acct.sb.rpc('name_free', { n: name });
-      if (free === false) return err('Someone already has that name. Try another.');
-      const { data, error } = await acct.sb.auth.signUp({ email, password: pass, options: { data: { name }, emailRedirectTo: here } });
-      if (error) return err(error.message);
+      if (free === false) return err('Someone already has that username. Try another.');
+      const { data, error } = await acct.sb.auth.signUp({ email: userEmail(name), password: pass, options: { data: { name } } });
+      if (error) return err(/registered|exists/i.test(error.message) ? 'Someone already has that username. Try another.' : error.message);
       acctEl('acctPass').value = '';
-      if (data.session) acctOpen(false);   // signed straight in (email confirmation is off)
-      else acctMode('check', 'We sent a link to ' + email + '. Open it to confirm your account, and you\'ll be signed in.');
-    } else if (m === 'reset') {
-      const { error } = await acct.sb.auth.resetPasswordForEmail(email, { redirectTo: here });
-      if (error) return err(error.message);
-      acctMode('check', 'If there\'s an account for ' + email + ', a link to set a new password is on its way.');
+      if (data.session) acctOpen(false);   // signed straight in (Confirm email is off in Supabase, as it must be for usernames)
+      else acctMode('check', 'Your account was made, but Supabase is still set to confirm emails, so it can\'t sign you in. Turn off Confirm email in Supabase (README).');
     } else if (m === 'newpw') {
       const { error } = await acct.sb.auth.updateUser({ password: pass });
       if (error) return err(error.message);
       acctEl('acctPass').value = '';
       acctOpen('me', 'Password changed.');
-    } else if (m === 'me') {
-      const { error } = await acct.sb.rpc('set_name', { n: name });
-      if (error) return err(/taken/i.test(error.message) ? 'Someone already has that name. Try another.' : error.message);
-      acct.name = name; acctShow(); await acctLoadMe();
-      acctEl('acctMsg').textContent = 'Name saved.';
     }
   } catch (e) { err(e.message || String(e)); }
   finally { delete card.dataset.busy; }
@@ -6267,7 +6262,8 @@ acctEl('acctForm').addEventListener('submit', e => { e.preventDefault(); acctSub
 acctEl('acctBtn').addEventListener('click', () => acctOpen());
 acctEl('acctClose').addEventListener('click', () => acctOpen(false));
 acctEl('acctToUp').addEventListener('click', () => acctMode('up'));
-acctEl('acctToReset').addEventListener('click', () => acctMode('reset'));
+acctEl('acctToPw').addEventListener('click', () => { acctMode('newpw'); acctEl('acctPass').focus(); });
+acctEl('acctToMe').addEventListener('click', () => acctMode('me'));
 acctEl('acctToIn').addEventListener('click', () => acctMode('in'));
 acctEl('acctOut').addEventListener('click', async () => { await acct.sb.auth.signOut(); acct.user = null; acct.name = ''; acct.stats = null; acctShow(); acctOpen(false); });
 
