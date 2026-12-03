@@ -4547,7 +4547,6 @@ function adminSend() {
 }
 // Their change arrives: take their table and score, but leave our camera and aim where they are
 function applyAdmin(m) {
-  acct.tainted = true;   // your friend used the admin panel, so this frame won't count either
   // We'd already shot from the old table when their change arrived: our shot wins, and once it stops we
   // send them the whole table so they catch up
   if (state === 'moving' && !net.watch) { net.syncAfterShot = true; return; }
