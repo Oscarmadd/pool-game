@@ -28,7 +28,7 @@ Open **Match** and set either player to **CPU easy**, **CPU medium** or **CPU ha
 
 ## Accounts and leaderboards
 
-Optional sign-in (Menu → **Account**) keeps your results and puts you on the **Leaderboards** (full-screen pages from the main menu or Menu): won/lost, win %, pot %, balls and fouls per frame, best visit, clearances and best win streak for online frames, each computer level and all frames together; and training pots by level (best run in a row, pot %). Click a column heading to sort by it. The Account page shows the same numbers for you, plus your last 20 results and whether each was saved. It runs on [Supabase](https://supabase.com), a free hosted database with sign-in, so the game itself stays on GitHub Pages. Until the two settings at the top of section 13 in `index.html` (`SUPABASE_URL`, `SUPABASE_KEY`) are filled in, the Account section is hidden and nothing extra loads.
+Optional sign-in (Menu → **Account**) keeps your results and puts you on the **Leaderboards** (full-screen pages from the main menu or Menu): won/lost, win %, pot %, balls and fouls per frame, best visit, clearances and best win streak for online frames and each computer level (kept separate, so easy wins can't pad your online numbers); and training pots by level (best run in a row, pot %). Click a column heading to sort by it. The Account page shows the same numbers for you, plus your last 20 results and whether each was saved. It runs on [Supabase](https://supabase.com), a free hosted database with sign-in, so the game itself stays on GitHub Pages. Until the two settings at the top of section 13 in `index.html` (`SUPABASE_URL`, `SUPABASE_KEY`) are filled in, the Account section is hidden and nothing extra loads.
 
 What gets saved, while you're signed in:
 

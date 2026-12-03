@@ -528,7 +528,7 @@ body.home #netCard{z-index:22}
   <div id="boardCard" class="page" hidden role="dialog" aria-labelledby="boardTitle">
     <div class="ph"><button class="back" id="boardClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="boardTitle">Leaderboards</h2></div>
     <div class="pbody"><div class="pin">
-      <div class="seg" id="boardTabs" role="group" aria-label="Which leaderboard"><button data-k="all">All frames</button><button data-k="online">Online</button><button data-k="cpu_hard">CPU hard</button><button data-k="cpu_medium">CPU medium</button><button data-k="cpu_easy">CPU easy</button><button data-k="train">Training</button></div>
+      <div class="seg" id="boardTabs" role="group" aria-label="Which leaderboard"><button data-k="online">Online</button><button data-k="cpu_hard">CPU hard</button><button data-k="cpu_medium">CPU medium</button><button data-k="cpu_easy">CPU easy</button><button data-k="train">Training</button></div>
       <div class="seg sub" id="boardLv" role="group" aria-label="Training level" hidden><button data-l="easy">Easy pots</button><button data-l="medium">Medium pots</button><button data-l="hard">Hard pots</button></div>
       <p class="small" id="boardNote"></p>
       <div id="boardWrap"><table id="boardTable"><thead></thead><tbody></tbody></table></div>
@@ -6271,13 +6271,10 @@ function acctMode(m, msg) {
 const FRAME_KINDS = [['online', 'Online'], ['cpu_hard', 'CPU hard'], ['cpu_medium', 'CPU medium'], ['cpu_easy', 'CPU easy']];
 const TRAIN_LEVELS_N = [['easy', 'Easy pots'], ['medium', 'Medium pots'], ['hard', 'Hard pots']];
 const STAT_COLS = ['w', 'l', 'shots', 'potshots', 'pots', 'fouls', 'best_visit', 'clears', 'streak', 'best_streak', 'secs'];
-// One kind's numbers from a stats row ('all' adds the four together; bests are the best of them)
+// One kind's numbers from a stats row (online or a computer level; never added together, so easy wins can't pad anything)
 function frameStats(r, k) {
-  const g = (kk, c) => +r[kk + '_' + c] || 0;
   const o = {};
-  for (const c of STAT_COLS) o[c] = k === 'all'
-    ? (c === 'best_visit' || c === 'best_streak' ? Math.max(...FRAME_KINDS.map(([kk]) => g(kk, c))) : c === 'streak' ? null : FRAME_KINDS.reduce((t, [kk]) => t + g(kk, c), 0))
-    : g(k, c);
+  for (const c of STAT_COLS) o[c] = +r[k + '_' + c] || 0;
   o.played = o.w + o.l;
   o.winPct = o.played ? o.w / o.played : null;
   o.potPct = o.shots ? o.potshots / o.shots : null;
@@ -6294,10 +6291,10 @@ function acctStatsHTML() {
   const dl = rows => '<dl>' + rows.map(([a, b]) => '<div style="display:contents"><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('') + '</dl>';
   const frameCard = (k, title, wide) => {
     const o = frameStats(s, k);
-    if (!o.played) return '<div class="scard"><h3>' + title + '</h3><p class="none">' + (k === 'online' ? 'No online frames yet (both players need to be signed in).' : 'Not played yet.') + '</p></div>';
+    if (!o.played) return '<div class="scard' + (wide ? ' wide' : '') + '"><h3>' + title + '</h3><p class="none">' + (k === 'online' ? 'No online frames yet (both players need to be signed in).' : 'Not played yet.') + '</p></div>';
     const rows = [['Played', o.played], ['Win %', fmtPct(o.winPct)], ['Pot %', fmtPct(o.potPct)], ['Balls per frame', fmtNum(o.potsPer)],
       ['Fouls per frame', fmtNum(o.foulsPer)], ['Best visit', o.best_visit ? o.best_visit + ' balls' : '–'], ['Clearances', o.clears],
-      ['Win streak', k === 'all' ? 'best ' + o.best_streak : o.streak + ' now · best ' + o.best_streak], ['Time played', fmtTime(o.secs)]];
+      ['Win streak', o.streak + ' now · best ' + o.best_streak], ['Time played', fmtTime(o.secs)]];
     const body = wide ? '<dl>' + rows.map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('') + '</dl>' : dl(rows);
     return '<div class="scard' + (wide ? ' wide' : '') + '"><h3>' + title + '</h3><div class="big"><b>' + o.w + '–' + o.l + '</b><span>won – lost</span></div>' + body + '</div>';
   };
@@ -6307,7 +6304,8 @@ function acctStatsHTML() {
     return '<div class="scard"><h3>Training · ' + title + '</h3><div class="big"><b>' + made + '</b><span>potted from ' + tries + '</span></div>'
       + dl([['Pot %', fmtPct(made / tries)], ['Best run', (+s[p + '_best'] || 0) + ' in a row'], ['Run now', +s[p + '_run'] || 0]]) + '</div>';
   };
-  return '<div class="scards">' + frameCard('all', 'All frames', true) + FRAME_KINDS.map(([k, t]) => frameCard(k, t)).join('')
+  // Online first and widest: it's the one that counts. No all-frames total (easy CPU frames would pad it).
+  return '<div class="scards">' + frameCard('online', 'Online', true) + FRAME_KINDS.filter(([k]) => k !== 'online').map(([k, t]) => frameCard(k, t)).join('')
     + TRAIN_LEVELS_N.map(([l, t]) => trainCard(l, t)).join('') + '</div>'
     + '<p class="small" style="margin-top:12px">Pot % is the share of your shots that potted a ball. A clearance is winning with 8 or more balls in your last visit. Shot numbers count from this update on.</p>';
 }
@@ -6364,7 +6362,7 @@ acctEl('acctOut').addEventListener('click', async () => { await acct.sb.auth.sig
 
 // ---- Leaderboards: everyone with a result on that board, sorted by any column (click a heading) ----
 // Frame boards sort by wins (then fewest losses) to start with; training by best run (then most pots).
-const board = { k: 'all', lv: 'medium', req: 0, rows: null, sort: { frames: ['w', -1], train: ['best', -1] } };
+const board = { k: 'online', lv: 'medium', req: 0, rows: null, sort: { frames: ['w', -1], train: ['best', -1] } };
 const BOARD_FRAME_COLS = [['played', 'Played'], ['w', 'Won'], ['l', 'Lost'], ['winPct', 'Win %', fmtPct], ['potPct', 'Pot %', fmtPct, 'Share of shots that potted a ball'],
   ['potsPer', 'Balls/frame', fmtNum], ['foulsPer', 'Fouls/frame', fmtNum], ['best_visit', 'Best visit', null, 'Most balls in one visit'],
   ['clears', 'Clears', null, 'Frames won with 8+ balls in the last visit'], ['best_streak', 'Best streak', null, 'Most frames won in a row']];
@@ -6405,7 +6403,7 @@ async function boardLoad(fetchAgain) {
   });
   acctEl('boardWrap').hidden = !rows.length;
   const what = tr ? 'take a shot in training (' + board.lv + ' pots)' : board.k === 'online' ? 'play a frame online (both players signed in)'
-    : board.k === 'all' ? 'play a frame online or against the computer' : 'play a frame against CPU ' + board.k.slice(4);
+    : 'play a frame against CPU ' + board.k.slice(4);
   note.textContent = rows.length ? (acct.user ? '' : 'Sign in to get on here. ') + 'Click a heading to sort by it.'
     : 'Nobody yet. ' + (acct.user ? '' : 'Sign in, then ') + what.charAt(0).toUpperCase() + what.slice(1) + ' to be first.';
 }
