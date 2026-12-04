@@ -493,7 +493,7 @@ body.home #netCard{z-index:22}
 #chatPeek.fade{opacity:0}
 @media(max-height:500px){#chatBox,#chatPeek{top:58px;right:8px}}
 @media(max-width:600px){#puBox{flex-direction:column;bottom:10px;max-width:calc(100% - 190px);gap:5px}.pu{width:auto;padding:5px 7px;gap:6px}.pu .ic{width:26px;height:26px}.pu .ic svg{width:16px;height:16px}.pu .tx b{font-size:15px}.pu button{min-height:32px;padding:0 9px}}
-#volSlider{flex:1;accent-color:var(--brass);cursor:pointer}
+#volSlider,#musicSlider{flex:1;accent-color:var(--brass);cursor:pointer}
 /* Small screens: icon-only corner buttons, and a footer that stays one or two slim rows so the table keeps the room */
 @media(max-width:760px){.corner span{display:none}.corner{padding:0;width:44px;justify-content:center}#banner{max-width:calc(100% - 124px);padding:6px 10px}#players{display:none}}
 @media(max-width:600px){#turnText{font-size:16px}#hint{font-size:12px;line-height:1.3}#score{font-size:15px;gap:7px}#score b{font-size:20px}#score .bo{font-size:11px}
@@ -548,6 +548,7 @@ body.home #netCard{z-index:22}
     <div hidden><select id="rulesSel" aria-hidden="true" tabindex="-1"></select><select id="tableSel" aria-hidden="true" tabindex="-1"></select></div>
     <section id="trainSec" hidden><h3><label for="trainSel">Training</label></h3><select id="trainSel"><option value="easy">Easy pots</option><option value="medium">Medium pots</option><option value="hard">Hard pots</option></select><button id="trainNew" title="Set up a different shot">New shot</button></section>
     <section><h3>Sound</h3><div class="mrow"><button id="soundBtn" aria-pressed="true" title="Sound on/off">Sound</button><input id="volSlider" type="range" min="0" max="100" step="1" aria-label="Volume" title="Volume"></div></section>
+    <section><h3>Music</h3><div class="mrow"><button id="musicBtn" aria-pressed="true" title="Music on/off">Music</button><input id="musicSlider" type="range" min="0" max="100" step="1" aria-label="Music volume" title="Music volume"></div></section>
   </aside>
   <div id="banner"><div id="score" hidden></div><b id="turnText">Player 1 to break</b><span id="fxLine" hidden></span><span id="hint">Move to aim · press and drag back to pull the cue · let go to shoot · ← → fine aim</span><span id="watchLine" hidden></span></div>
   <div id="puBox" hidden aria-label="Power-ups"></div>
@@ -3095,6 +3096,7 @@ function audioInit() {
     room.buffer = roomEcho(ctx); wet.gain.value = 0.04;   // mostly dry: up close, like a game
     sound.master.connect(room).connect(wet).connect(lim);
     buildBank();
+    startMusic();
   } catch (e) { sound.ctx = null; }
 }
 // Start sound on the first tap or key press anywhere (browsers won't play sound before that)
@@ -3331,6 +3333,49 @@ showSound();
 soundBtn.addEventListener('click', () => { audioInit(); sound.on = !sound.on; if (sound.on && sound.vol < 0.05) sound.vol = 0.5; showSound(); });
 volSlider.addEventListener('input', () => { audioInit(); sound.vol = volSlider.value / 100; sound.on = sound.vol > 0; showSound(); });
 volSlider.addEventListener('change', () => play('clack', 0.6, 0.7));   // a sample clack at the new level
+
+// ---- background music ----
+// One mellow jazz-bar loop (music/bar-trio.mp3, 80 s, made for this game). It has its own on/off and volume,
+// separate from the ball sounds, and goes straight to the speakers (not through the hit limiter).
+// The file is only fetched once music is on and sound has started (first tap/key press).
+const MUSIC_LEN = 80;   // the loop's exact length in seconds; looping on this keeps it gapless
+const music = { on: true, vol: 0.4, gain: null, src: null, loading: false };
+try {
+  music.on = localStorage.getItem('pool-music') !== 'off';
+  const v = parseFloat(localStorage.getItem('pool-music-vol'));
+  if (v >= 0 && v <= 1) music.vol = v;
+} catch (e) {}
+const musicLevel = () => music.on ? 0.6 * music.vol * music.vol : 0;
+function startMusic() {
+  const ctx = sound.ctx;
+  if (!ctx || !music.on || music.src || music.loading) return;
+  music.loading = true;
+  fetch('music/bar-trio.mp3').then(r => r.arrayBuffer()).then(data => new Promise((ok, no) => ctx.decodeAudioData(data, ok, no)))
+    .then(buf => {
+      music.gain = ctx.createGain();
+      music.gain.gain.value = 0;
+      music.gain.connect(ctx.destination);
+      const src = music.src = ctx.createBufferSource();
+      src.buffer = buf; src.loop = true;
+      src.loopStart = 0; src.loopEnd = Math.min(buf.duration, MUSIC_LEN);
+      src.connect(music.gain); src.start();
+      music.gain.gain.setTargetAtTime(musicLevel(), ctx.currentTime, 1.2);   // gentle fade in
+    })
+    .catch(() => {})
+    .finally(() => { music.loading = false; });
+}
+const musicBtn = document.getElementById('musicBtn'), musicSlider = document.getElementById('musicSlider');
+function showMusic() {
+  musicBtn.setAttribute('aria-pressed', music.on);
+  musicBtn.textContent = music.on ? 'Music' : 'Music off';
+  musicSlider.value = Math.round(music.vol * 100);
+  if (music.gain) music.gain.gain.setTargetAtTime(musicLevel(), sound.ctx.currentTime, 0.15);
+  if (music.on) startMusic();
+  try { localStorage.setItem('pool-music', music.on ? 'on' : 'off'); localStorage.setItem('pool-music-vol', music.vol); } catch (e) {}
+}
+showMusic();
+musicBtn.addEventListener('click', () => { audioInit(); music.on = !music.on; if (music.on && music.vol < 0.05) music.vol = 0.4; showMusic(); });
+musicSlider.addEventListener('input', () => { audioInit(); music.vol = musicSlider.value / 100; music.on = music.vol > 0; showMusic(); });
 
 // The number is the real strength: meter fill times the admin panel's max power (so a full meter at 150% max reads 150%)
 function updatePower() {
