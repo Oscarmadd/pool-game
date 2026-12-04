@@ -295,6 +295,47 @@ body.home #matchCard{background:var(--bg)}
 .crow .cprog small{flex:0 0 64px;text-align:right;font-size:13px;white-space:nowrap}
 .crow.done .cprog small{color:var(--brass)}
 @media(max-width:600px){.crow .cprog{flex-basis:100px}}
+/* Mastery finishes: swatches, the tier ladder, and a row of finishes for each cue */
+.fsw{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background-size:300% 300%;animation:fswMove 5s linear infinite;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.fsw.gold{background-image:linear-gradient(120deg,#6b420a,#d9a233 30%,#fff1bd 45%,#e9b84a 55%,#7a4d0c 75%,#d9a233)}
+.fsw.plat{background-image:linear-gradient(120deg,#6c7480,#cfd6df 30%,#ffffff 45%,#b8c1cc 55%,#6c7480 75%,#cfd6df)}
+.fsw.diamond{background-image:radial-gradient(circle at 30% 30%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 68% 60%,#fff 0 1px,transparent 2px),linear-gradient(120deg,#8fd3ff,#e8fbff 30%,#ffd6f4 42%,#b5f0ff 55%,#7cb8ff 75%,#e8fbff);background-size:100% 100%,100% 100%,300% 300%}
+.fsw.dark{background-image:radial-gradient(circle at 70% 30%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 25% 65%,#d8c8ff 0 .8px,transparent 1.4px),radial-gradient(ellipse at 30% 40%,rgba(150,60,255,.85),transparent 55%),radial-gradient(ellipse at 70% 70%,rgba(30,200,190,.6),transparent 50%);background-color:#07040d;background-size:100% 100%,100% 100%,200% 200%,200% 200%}
+.fsw.owner{background-image:radial-gradient(circle at 70% 30%,#ffd2a0 0 1px,transparent 1.6px),radial-gradient(circle at 25% 65%,#ff9a60 0 .8px,transparent 1.4px),radial-gradient(ellipse at 30% 40%,rgba(255,30,40,.9),transparent 55%),radial-gradient(ellipse at 70% 70%,rgba(255,120,30,.6),transparent 50%);background-color:#0d0405;background-size:100% 100%,100% 100%,200% 200%,200% 200%;animation-name:fswMove2}
+.mastrow.own{grid-template-columns:150px repeat(5,1fr)}
+.citem .cpic.fin.owner::after{background-image:linear-gradient(100deg,transparent 46%,rgba(255,80,60,.35) 50%,transparent 54%)}
+.fsw.off{filter:grayscale(.85) brightness(.65);animation:none}.fsw.dark.off{filter:grayscale(.5) brightness(1.4)}
+@keyframes fswMove{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+.fsw.diamond,.fsw.dark{animation-name:fswMove2}
+@keyframes fswMove2{0%{background-position:0 0,0 0,0% 50%,100% 50%}50%{background-position:0 0,0 0,100% 50%,0% 50%}100%{background-position:0 0,0 0,0% 50%,100% 50%}}
+#custTiers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ctier{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid #3d352d;background:linear-gradient(180deg,#221e19,#191613)}
+.ctier .tt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ctier .tt b{font:700 18px/1 "Barlow Condensed",sans-serif}
+.ctier .tt i{font-style:normal;font-size:12px;color:var(--dim);display:flex;gap:4px;align-items:center}
+.ctier .tt i svg,.fchip small svg{width:12px;height:12px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ctier.open{border-color:#6b5a44}
+#custMast{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.15)}
+.mastrow{display:grid;grid-template-columns:150px repeat(4,1fr);gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.mastrow:last-child{border-bottom:none}
+.mastrow > b{font:600 15px Barlow,sans-serif}
+.mastrow > b small{display:block;font:400 12px Barlow,sans-serif;color:var(--dim)}
+.fchip{display:flex;align-items:center;gap:8px;min-height:0;padding:6px 8px;border-radius:10px;border:1px solid #3d352d;background:#1b1815;text-align:left;font:inherit;color:inherit}
+.fchip > div{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.fchip b{font:600 13px Barlow,sans-serif}
+.fchip small{font-size:11.5px;color:var(--dim);display:flex;gap:4px;align-items:center;font-variant-numeric:tabular-nums}
+.fchip .trk{height:4px;border-radius:2px;background:#2c2722;overflow:hidden}.fchip .trk div{height:100%;background:var(--brass)}
+.fchip.got:hover{border-color:#6b5a44}
+.fchip.on{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}.fchip.on small{color:var(--brass)}
+.fchip.shut{opacity:.6}
+@media(max-width:760px){#custTiers{grid-template-columns:repeat(2,1fr)}.mastrow,.mastrow.own{grid-template-columns:repeat(2,1fr)}.mastrow > b{grid-column:1/-1}}
+/* a finished cue's picture: a band of light sweeps along it */
+.citem .cpic.fin{position:relative;overflow:hidden}
+.citem .cpic.fin::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 46%,rgba(255,250,230,.3) 50%,transparent 54%);background-size:400% 100%;animation:finSweep 3.5s linear infinite;pointer-events:none}
+.citem .cpic.fin.dark::after{background-image:linear-gradient(100deg,transparent 46%,rgba(170,110,255,.35) 50%,transparent 54%)}
+.citem .cpic.fin.diamond::after{background-image:linear-gradient(100deg,transparent 46%,rgba(200,240,255,.4) 50%,transparent 54%)}
+@keyframes finSweep{0%{background-position:150% 0}100%{background-position:-50% 0}}
+@media(prefers-reduced-motion:reduce){.fsw,.citem .cpic.fin::after{animation:none}}
 #matchCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.72);z-index:5;overflow:auto;touch-action:auto}
 #matchCard[hidden],#matchCard [hidden]{display:none}
 #matchCard .card{display:flex;flex-direction:column;gap:16px;align-items:stretch;text-align:left;width:760px;max-width:94%;max-height:94%;overflow:auto;padding:22px 26px}
@@ -682,6 +723,9 @@ body.home #netCard{z-index:22}
       <p class="small" id="custNote" role="status"></p>
       <section><h3>Table</h3><div class="cgrid" id="custCloths"></div></section>
       <section><h3>Cue</h3><div class="cgrid cues" id="custCues"></div></section>
+      <section><h3>Mastery finishes</h3>
+        <p class="small">Every cue has its own Gold challenge, played with that cue. Get Gold on every cue to open Platinum, Platinum on every cue to open Diamond, and Diamond on every cue to open Dark Matter. Pick an earned finish to put it on that cue; online, your opponent sees it too.</p>
+        <div id="custTiers"></div><div id="custMast"></div></section>
       <section><h3>Challenges</h3><div id="custChal"></div></section>
     </div></div>
   </div>
@@ -1053,6 +1097,32 @@ const chalFor = (kind, k) => CHALLENGES.find(c => (c[kind] || []).includes(k));
 // Can you use this cloth / cue? (the first of each is everyone's)
 const clothOwned = k => k === 'green' || (FESTIVE && k === 'xmas') || (!!CLOTHS[k] && !!chalFor('cloth', k) && chalDone(chalFor('cloth', k)));
 const cueOwned = k => k === 'classic' || (!!CUES[k] && !!chalFor('cue', k) && chalDone(chalFor('cue', k)));
+// Mastery finishes (section 16, painted in section 6): every cue has its own Gold challenge, played with that cue.
+// Gold on every cue opens the Platinum challenges, Platinum on every cue opens Diamond, and Diamond on every cue
+// opens Dark Matter. Progress is kept per cue (stats column `mastery`: { cue: { w, s, bs, big, clears } }) from
+// frames against the computer or online, with the same rules as the challenges. f = which number counts.
+//   w: wins   bs: best run of wins in a row   big: wins against the hard computer or online   clears: clearances
+const TIERS = [
+  { id: 'gold',    name: 'Gold',        need: 15, f: 'w',     text: 'Win 15 frames with it',                                   unit: 'wins' },
+  { id: 'plat',    name: 'Platinum',    need: 3, f: 'bs',     text: 'Win 3 frames in a row with it',                          unit: 'in a row' },
+  { id: 'diamond', name: 'Diamond',     need: 5, f: 'big',    text: 'Win 5 frames with it against the hard computer or online', unit: 'wins' },
+  { id: 'dark',    name: 'Dark Matter', need: 2, f: 'clears', text: 'Win 2 frames with it by clearing the table in one visit', unit: 'clears' },
+];
+const TIER_IX = { gold: 0, plat: 1, diamond: 2, dark: 3 };
+const mOf = (S, k, f) => +(S && S.mastery && S.mastery[k] && S.mastery[k][f]) || 0;
+// How far a cue is with a tier's challenge (the higher of your account's and this browser's numbers)
+function mVal(i, k) {
+  const t = TIERS[i], a = acct.user && acct.stats ? mOf(acct.stats, k, t.f) : 0;
+  return Math.min(t.need, Math.max(a, mOf(chalLocal, k, t.f)));
+}
+// Is tier i open (every cue has the tier below)? Has cue k earned it?
+const mOpen = i => i === 0 || Object.keys(CUES).every(k => mHas(i - 1, k));
+const mHas = (i, k) => !!CUES[k] && mVal(i, k) >= TIERS[i].need && mOpen(i);
+// The finish picked for each cue (kept in this browser); one you haven't earned (another account) shows as none
+let cueFin = {};
+try { cueFin = JSON.parse(localStorage.getItem('pool-fin') || '{}') || {}; } catch (e) {}
+// ('owner' is the owner role's red Dark Matter, see OWNER_IDS by the admin panel: on any cue, only for the owner)
+const finOf = k => cueFin[k] === 'owner' ? (isOwner() ? 'owner' : '') : cueFin[k] in TIER_IX && mHas(TIER_IX[cueFin[k]], k) ? cueFin[k] : '';
 try { const o = JSON.parse(localStorage.getItem('pool-lobby') || 'null');
       if (o) { OPTS.call = o.call !== false; if (['toss', 0, 1].includes(o.brk)) OPTS.brk = o.brk; if (CLOTHS[o.cloth]) clothKey = o.cloth; } } catch (e) {}
 if (FESTIVE) clothKey = 'xmas';
@@ -2401,8 +2471,14 @@ const CUE_PARTS = { tip: 0.011, ferrule: 0.036, shaft: 0.72, collar: 0.736, fore
 const cueRadius = d => 0.0065 + 0.0075 * d / CUE_LEN;   // straight taper, ~13 mm tip to ~28 mm butt
 // Each finish in CUES paints its own butt (forearm, points, wrap, sleeve); the tip, ferrule and maple shaft are the
 // same for all. A finish is painted the first time it's needed, then kept.
+// A mastery finish (fin: 'gold', 'plat', 'diamond' or 'dark') repaints the shaft and the forearm and sleeve wood in
+// its own material (the shaft so you see it when you're down on a shot) and keeps the cue's points, veneers, rings
+// and wrap, so you can still tell which cue it is. Dark Matter takes over all of it.
 const cueTexs = {};
-const cueTexFor = k => cueTexs[k] || (cueTexs[k] = paintCue(CUE_LOOKS[k] || CUE_LOOKS.classic));
+const cueTexFor = (k, fin) => {
+  const id = fin ? k + ':' + fin : k, S = CUE_LOOKS[k] || CUE_LOOKS.classic;
+  return cueTexs[id] || (cueTexs[id] = paintCue(fin ? Object.assign({}, S, { fin: FINISHES[fin] }) : S));
+};
 // What each finish looks like. wood(k) = forearm/sleeve colour from the grain value k; point = the inlaid points;
 // veneer = [outer, middle] lines round each point; wrap = the linen; rings = the thin rings by the joint and wrap;
 // dots = the pearl dots on the sleeve; stripe = candy stripes spiralling round the forearm and sleeve.
@@ -2424,6 +2500,46 @@ const CUE_LOOKS = {
               point: k => [176 - 20 * k, 22 - 6 * k, 30 - 8 * k], veneer: [[24, 92, 46], [238, 232, 222]],
               wrap: [22, 70, 40], rings: [[176, 22, 30], [238, 232, 222]], dots: [214, 176, 72], stripe: [184, 24, 34] },
 };
+// The mastery finishes: our own designs. Each gives, at u (0..1 round the cue) and d (metres from the tip):
+//   base: the colour   rm: [roughness, metalness]   glow: what lights up (the shader below sweeps, scrolls and
+//   twinkles it). h holds the painter's noise: n2(x, y, per, seed) is 2D noise that repeats every `per` round the cue.
+const FINISHES = {
+  // Gold: polished gold, engine-turned with fine waves that catch the light
+  gold: { base: (u, d, h) => { const w = h.wave(u, d); return [232 + 22 * w, 168 + 30 * w, 52 + 30 * w]; },
+          rm: (u, d, h) => [0.16 + 0.2 * (1 - h.wave(u, d)), 1], glow: (u, d, h) => { const w = h.wave(u, d); return [120 * w + 30, 78 * w + 18, 18 * w]; } },
+  // Platinum: cool brushed metal with a fine knurled diamond pattern cut into it
+  plat: { base: (u, d, h) => { const kn = h.knurl(u, d), br = h.n2(u * 128, d * 6, 128, 21) * 18;
+                               return kn ? [130 + br, 138 + br, 150 + br] : [214 + br, 220 + br, 230 + br]; },
+          rm: (u, d, h) => [h.knurl(u, d) ? 0.45 : 0.22, 1], glow: (u, d, h) => h.knurl(u, d) ? [10, 14, 22] : [60, 72, 96] },
+  // Diamond: ice-clear faceted crystal, each facet a slightly different tint, with bright edges
+  diamond: { base: (u, d, h) => { const f = h.facet(u, d);
+                                  return f.edge ? [246, 252, 255] : [150 + 70 * f.r, 196 + 50 * f.r, 236 + 18 * f.r]; },
+             rm: (u, d, h) => [0.06, 0.55],
+             glow: (u, d, h) => { const f = h.facet(u, d), a = f.h * 6.283;   // a hint of colour split in each facet
+                                  return f.edge ? [140, 150, 170] : [40 + 40 * Math.sin(a), 50 + 40 * Math.sin(a + 2.1), 70 + 40 * Math.sin(a + 4.2)]; } },
+  // Dark Matter: takes over the whole cue (all: points, wrap, rings and joint too). Glossy black space with violet,
+  // magenta and teal nebula swirling round it, stars, black points outlined in glowing violet, and glowing rings.
+  dark: { all: true,
+          base: (u, d, h, part) => {
+            if (part === 'veneer' || part === 'ring') return [130, 70, 255];
+            const n = h.neb(u, d), k = part === 'point' ? 0.25 : part === 'wrap' ? 0.5 : 1;
+            return [6 + k * (40 * n[0] + 30 * n[2]), 3 + k * (14 * n[1] + 6 * n[2]), 12 + k * (60 * n[0] + 22 * n[1] + 30 * n[2])];
+          },
+          rm: (u, d, h, part) => part === 'veneer' || part === 'ring' ? [0.3, 0] : part === 'wrap' ? [0.5, 0.1] : [0.1, 0.4],
+          glow: (u, d, h, part) => {
+            if (part === 'veneer' || part === 'ring') return [190, 110, 255];
+            const n = h.neb(u, d), k = part === 'point' ? 0.2 : part === 'wrap' ? 0.55 : 1;
+            const st = h.n2(u * 96, d * 700, 96, 33), star = st > 0.9 ? Math.min(1, (st - 0.9) * 14) : 0;
+            return [k * (190 * n[0] + 40 * n[1] + 230 * n[2]) + 230 * star, k * (40 * n[0] + 170 * n[1] + 50 * n[2]) + 220 * star,
+                    k * (255 * n[0] + 190 * n[1] + 170 * n[2]) + 255 * star];
+          } },
+};
+// The owner's finish: Dark Matter recoloured to deep red, crimson and ember orange, with embers for stars
+{
+  const red = c => [Math.max(c[0], c[2]), 0.28 * c[1] + 0.12 * c[0], 0.16 * c[2] + 0.05 * c[1]];
+  const D = FINISHES.dark;
+  FINISHES.owner = { all: true, rm: D.rm, base: (u, d, h, p) => red(D.base(u, d, h, p)), glow: (u, d, h, p) => red(D.glow(u, d, h, p)) };
+}
 // Bird's-eye maple: little dark eyes scattered through pale wood
 function birdEye(u, d) {
   const cu = Math.round(u * 24) / 24, cd = Math.round(d * 140) / 140;
@@ -2451,6 +2567,41 @@ function paintCue(S) {
     return ring * (0.6 + 0.4 * noise(d * 40, 1e6, seed + 2)) + 0.25 * (noise(u * 64 + d * 3, 64, seed + 3) - 0.5);
   };
   const POINTS = 4, APEX = 0.05, VENEER = 0.018;
+  // 2D smooth noise, repeating every `per` steps in x (round the cue)
+  const n2 = (x, y, per, seed) => {
+    const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, tx = fx * fx * (3 - 2 * fx), ty = fy * fy * (3 - 2 * fy);
+    const at = (a, b) => hash((((a % per) + per) % per) * 131 + b * 977 + seed * 101);
+    const a0 = at(i, j) + (at(i + 1, j) - at(i, j)) * tx, a1 = at(i, j + 1) + (at(i + 1, j + 1) - at(i, j + 1)) * tx;
+    return a0 + (a1 - a0) * ty;
+  };
+  // helpers for the mastery finishes (FINISHES)
+  const fh = { n2,
+    wave: (u, d) => 0.5 + 0.5 * Math.sin(2 * Math.PI * (u * 10 + 0.35 * Math.sin(d * 90 + 2 * Math.PI * u * 2)) + d * 40),
+    knurl: (u, d) => { const a = ((u * 36 + d * 260) % 1 + 1) % 1, b = ((u * 36 - d * 260) % 1 + 1) % 1; return a < 0.1 || b < 0.1; },
+    facet: (u, d) => {   // nearest of a jittered grid of points (wrapping round the cue): which facet, and near an edge?
+      const X = u * 14, Y = d * 70, ci = Math.floor(X), cj = Math.floor(Y);
+      let b1 = 9, b2 = 9, id = 0;
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+        const i = ci + a, j = cj + b, w = ((i % 14) + 14) % 14, px = i + hash(w * 57 + j * 211), py = j + hash(w * 91 + j * 37 + 7);
+        const dd = Math.hypot(X - px, Y - py);
+        if (dd < b1) { b2 = b1; b1 = dd; id = w * 977 + j; } else if (dd < b2) b2 = dd;
+      }
+      return { r: hash(id * 3), h: hash(id * 7 + 1), edge: b2 - b1 < 0.06 };
+    },
+    neb: (u, d) => {   // three layers of soft wisps (violet, teal, magenta), the cloud bent into swirls
+      const w = 0.35 * (n2(u * 4, d * 14, 4, 61) - 0.5);
+      u = ((u + w) % 1 + 1) % 1;
+      const a = n2(u * 6, d * 30, 6, 41) * 0.6 + n2(u * 12, d * 60, 12, 42) * 0.3 + n2(u * 24, d * 120, 24, 43) * 0.1;
+      const b = n2(u * 5, d * 26, 5, 51) * 0.65 + n2(u * 15, d * 75, 15, 52) * 0.35;
+      const c = n2(u * 7, d * 40, 7, 71) * 0.7 + n2(u * 21, d * 110, 21, 72) * 0.3;
+      return [Math.pow(Math.max(0, a - 0.34) / 0.66, 1.4), Math.pow(Math.max(0, b - 0.5) / 0.5, 1.8), Math.pow(Math.max(0, c - 0.55) / 0.45, 1.6)];
+    } };
+  // finish pixels: the material map (r = finish here, g = roughness, b = metalness) and the glow
+  const F = S.fin, fin = { on: 0, u: 0, d: 0 };
+  // the finish covers the forearm and sleeve wood and the shaft (so you see it when you're down on a shot);
+  // one marked `all` covers the points, veneers, rings, joint and wrap too
+  const finCol = (u, d, part) => { fin.on = 1; fin.u = u; fin.d = d; fin.part = part; return F.base(u, d, fh, part); };
+  const FA = F && F.all;
   // colour of the cue at u (0..1 round it) and d (metres from the tip); x, y are the canvas pixel
   const col = (u, d, x, y) => {
     if (d < P.tip) {                             // leather tip, chalked blue
@@ -2462,11 +2613,13 @@ function paintCue(S) {
       return [236 - 30 * n, 230 - 30 * n, 212 - 40 * n];
     }
     if (d < P.shaft) {                           // maple shaft: pale honey with fine, faint grain
+      if (F) return finCol(u, d, 'shaft');
       const k = grain(u, d, 14, 1) * 0.45;
       return [228 - 30 * k, 194 - 34 * k, 140 - 32 * k];
     }
     if (d < P.collar) {                          // joint collar: ivory with two thin black rings
       const t = (d - P.shaft) / (P.collar - P.shaft), dark = (t > 0.15 && t < 0.25) || (t > 0.75 && t < 0.85);
+      if (FA) return finCol(u, d, dark ? 'point' : 'ring');
       return dark ? [18, 16, 14] : [230, 222, 200];
     }
     if (d < P.forearm) {                         // forearm: rosewood with four ebony points
@@ -2474,54 +2627,85 @@ function paintCue(S) {
       const half = t > APEX ? 0.118 * (t - APEX) / (1 - APEX) : -1;   // half-width of each point (veneer included)
       const off = Math.abs(((u * POINTS) % 1) - 0.5) / POINTS;      // distance round to the nearest point's centre
       if (off < half - VENEER) {                 // the points (ebony on the classic)
+        if (FA) return finCol(u, d, 'point');
         const k = grain(u, d, 30, 7);
         return S.point(k);
       }
       if (off < half) {                          // veneer lines round each point (white, red, white on the classic)
         const e = (half - off) / VENEER;
+        if (FA) return finCol(u, d, e > 0.33 && e < 0.66 ? 'point' : 'veneer');
         return e > 0.33 && e < 0.66 ? S.veneer[1] : S.veneer[0];
       }
+      if (F) return finCol(u, d, 'wood');
       if (S.stripe && ((u * 3 + d * 22) % 1 + 1) % 1 < 0.28) return S.stripe;
       const k = grain(u, d, 10, 3);
       return S.wood(k, u, d);
     }
     if (d < P.ring1 || (d >= P.wrap && d < P.ring2)) {   // black/white/black rings either side of the wrap
       const t = d < P.ring1 ? (d - P.forearm) / (P.ring1 - P.forearm) : (d - P.wrap) / (P.ring2 - P.wrap);
+      if (FA) return finCol(u, d, t > 0.35 && t < 0.65 ? 'ring' : 'point');
       return t > 0.35 && t < 0.65 ? S.rings[1] : S.rings[0];
     }
     if (d < P.wrap) {                            // Irish linen wrap: tight black weave
       const a = (x + y) & 3, bb = (x - y + 4096) & 3, k = ((a < 2) !== (bb < 2)) ? 1 : 0;
       const n = noise(u * 64 + y * 0.9, 64, 11) * 0.5;
+      if (FA) { const c = finCol(u, d, 'wrap'); return [c[0] + 10 * k, c[1] + 8 * k, c[2] + 14 * k]; }
       if (S.wrapFleck && noise(u * 128 + y * 1.7, 128, 13) > 0.93) return S.wrapFleck;
       return [S.wrap[0] + 16 * k + 10 * n, S.wrap[1] + 15 * k + 10 * n, S.wrap[2] + 14 * k + 10 * n];
     }
     if (d < P.sleeve) {                          // rosewood sleeve with four pearl dots
       const du = (((u * POINTS) % 1) - 0.5) * 2 * Math.PI * cueRadius(d) / POINTS, dd = d - (P.ring2 + P.sleeve) / 2;
-      if (du * du + dd * dd < 0.0032 * 0.0032) return S.dots;
+      if (du * du + dd * dd < 0.0032 * 0.0032) return FA ? finCol(u, d, 'ring') : S.dots;
+      if (F) return finCol(u, d, 'wood');
       if (S.stripe && ((u * 3 + d * 22) % 1 + 1) % 1 < 0.28) return S.stripe;
       const k = grain(u, d, 10, 5);
       return S.sleeve(k);
     }
     return [14, 14, 14];                         // rubber bumper
   };
+  let mc, mimg, gc, gimg;
+  if (F) {   // the finish's two extra maps, the same size and layout
+    mc = document.createElement('canvas'); mc.width = W; mc.height = H; mimg = mc.getContext('2d').createImageData(W, H);
+    gc = document.createElement('canvas'); gc.width = W; gc.height = H; gimg = gc.getContext('2d').createImageData(W, H);
+  }
   for (let y = 0; y < H; y++) {
     const d = (y + 0.5) / H * CUE_LEN;
     // the points and dots have slanted/curved edges, so smooth those rows with 4 samples per pixel
     const ss = (d >= P.collar && d < P.forearm) || (d >= P.ring2 && d < P.sleeve) ? 4 : 1;
     for (let x = 0; x < W; x++) {
-      let r = 0, gr = 0, b = 0;
+      let r = 0, gr = 0, b = 0, fm = 0, ro = 0, me = 0, gl0 = 0, gl1 = 0, gl2 = 0;
       for (let s = 0; s < ss; s++) {
+        fin.on = 0;
         const c = col((x + (s + 0.5) / ss) / W, d, x, y);
         r += c[0]; gr += c[1]; b += c[2];
+        if (!F) continue;
+        if (fin.on) {
+          const q = F.rm(fin.u, fin.d, fh, fin.part), e = F.glow(fin.u, fin.d, fh, fin.part);
+          fm += 1; ro += q[0]; me += q[1]; gl0 += e[0]; gl1 += e[1]; gl2 += e[2];
+        } else ro += d < P.shaft ? 0.38 : 0.34;   // wood, wrap and inlays as on a plain cue
       }
       const i = (y * W + x) * 4;
       px[i] = r / ss; px[i + 1] = gr / ss; px[i + 2] = b / ss; px[i + 3] = 255;
+      if (F) {
+        const m = mimg.data, gd = gimg.data;
+        m[i] = 255 * fm / ss; m[i + 1] = 255 * ro / ss; m[i + 2] = 255 * me / ss; m[i + 3] = 255;
+        gd[i] = gl0 / ss; gd[i + 1] = gl1 / ss; gd[i + 2] = gl2 / ss; gd[i + 3] = 255;
+      }
     }
   }
   g.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(c);
-  t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
-  t.wrapS = THREE.RepeatWrapping;
+  const tex = cv => {
+    const t = new THREE.CanvasTexture(cv);
+    t.anisotropy = 4; t.wrapS = THREE.RepeatWrapping;
+    return t;
+  };
+  const t = tex(c);
+  t.encoding = THREE.sRGBEncoding;
+  if (F) {
+    mc.getContext('2d').putImageData(mimg, 0, 0); gc.getContext('2d').putImageData(gimg, 0, 0);
+    t.finRm = tex(mc);
+    t.finGlow = tex(gc); t.finGlow.encoding = THREE.sRGBEncoding;
+  }
   return t;
 }
 // The cue's outline, turned round its long axis. y = 0 is the tip's face and y = -CUE_LEN the butt.
@@ -2542,7 +2726,8 @@ const stick = (() => {
   // spread the texture by distance along the cue (Three spaces it by outline point instead)
   const pos = geo.attributes.position, uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setY(i, 1 + pos.getY(i) / CUE_LEN);
-  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: cueTexFor(cueKey), roughness: 0.38 }));
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: cueTexFor('classic'), roughness: 0.38 }));
+  m.userData.plain = m.material;
   m.rotation.z = -Math.PI / 2;     // lay it flat, tip pointing along +x
   m.castShadow = true;
   return m;
@@ -2553,11 +2738,76 @@ const stick = (() => {
 // shot itself always plays as a ~4° cue (CUE_ELEVATION).
 // Whose cue is on the table: yours on your shots, your friend's on theirs online (their pick comes with their
 // ping), and the classic for the computer. Two people on one screen both use the one picked here.
+// A mastery finish is a material of its own (metal, gloss and a glow that moves, see finMat).
 function cueLook() {
-  const k = net.on && !net.spec ? (game.turn === net.me ? cueKey : net.friendCue || 'classic')
-          : net.spec ? 'classic' : game.cpu[game.turn] ? 'classic' : cueKey;
-  const t = cueTexFor(k);
-  if (stick.material.map !== t) { stick.material.map = t; stick.material.needsUpdate = true; }
+  const mine = net.on && !net.spec ? game.turn === net.me : !net.spec && !game.cpu[game.turn];
+  const k = mine ? cueKey : net.on && !net.spec ? net.friendCue || 'classic' : 'classic';
+  const fin = mine ? finOf(k) : net.on && !net.spec ? net.friendFin || '' : '';
+  const t = cueTexFor(k, fin);
+  if (fin) { const m = finMat(t, fin); if (stick.material !== m) stick.material = m; return; }
+  const p = stick.userData.plain;
+  if (stick.material !== p) stick.material = p;
+  if (p.map !== t) { p.map = t; p.needsUpdate = true; }
+}
+// The finishes' materials. They're metal (or crystal), so they need something to reflect: a little made-up room
+// (a warm lamp over the table, dark walls, the green of the cloth below), built once. The glow is drawn by a few
+// lines added to Three's shader: a band of light that sweeps slowly along the cue, waves of light flowing through
+// the nebula (Dark Matter), and tiny glints that twinkle (Diamond, Dark Matter). finTime ticks in frame().
+const finTime = { value: 0 };
+const finMats = {};
+let finEnv = null;
+// How each finish moves: base glow, sweep strength and speed, Dark Matter's flow on/off, glints
+const FIN_FX = { gold: [0.35, 1.6, 0.16, 0, 0.0], plat: [0.25, 1.4, 0.13, 0, 0.0],
+                 diamond: [0.3, 0.9, 0.11, 0, 3.0], dark: [1.1, 0.5, 0.07, 1, 2.6], owner: [1.1, 0.5, 0.07, 1, 2.6] };   // (w = 1: Dark Matter's flowing light)
+function finEnvMap() {
+  if (finEnv) return finEnv;
+  const sc = new THREE.Scene(), geo = new THREE.SphereGeometry(10, 32, 16), col = [];
+  for (let i = 0, p = geo.attributes.position; i < p.count; i++) {
+    const y = p.getY(i) / 10;
+    const c = y > 0.75 ? [5, 4.2, 3.2] : y > 0.1 ? [0.35 * y + 0.12, 0.26 * y + 0.09, 0.2 * y + 0.07] : y > -0.3 ? [0.06, 0.05, 0.045] : [0.03, 0.07, 0.045];
+    col.push(...c);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  sc.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true })));
+  for (const [x, z, w] of [[3, 0, 1.4], [-4, 2, 0.8], [0, -5, 1]]) {   // a few bright windows/lamps for highlights
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(w * 2, w), new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 5.4, 4.4), side: THREE.DoubleSide }));
+    q.position.set(x, 4, z); q.lookAt(0, 0, 0); sc.add(q);
+  }
+  const pm = new THREE.PMREMGenerator(renderer);
+  finEnv = pm.fromScene(sc, 0.03).texture;
+  pm.dispose();
+  return finEnv;
+}
+function finMat(t, fin) {
+  const id = t.uuid;
+  if (finMats[id]) return finMats[id];
+  const fx = FIN_FX[fin];
+  const m = new THREE.MeshStandardMaterial({ map: t, roughnessMap: t.finRm, metalnessMap: t.finRm, roughness: 1, metalness: 1,
+                                             emissive: 0xffffff, emissiveMap: t.finGlow, envMap: finEnvMap(), envMapIntensity: 1.1 });
+  m.userData.fin = finTime;   // viewChanged: it moves, so it's redrawn at the pulse rate while it's on screen
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uTime = finTime;
+    sh.uniforms.uFx = { value: new THREE.Vector4(fx[0], fx[1], fx[2], fx[3]) };
+    sh.uniforms.uGlint = { value: fx[4] };
+    sh.fragmentShader = 'uniform float uTime;\nuniform vec4 uFx;\nuniform float uGlint;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `
+      {
+        float fm = texture2D(roughnessMap, vUv).r;   // 1 where the finish is
+        vec3 gl = emissiveMapTexelToLinear(texture2D(emissiveMap, vUv)).rgb;
+        if (uFx.w > 0.0) {   // Dark Matter: waves of light flowing through the nebula, and the glowing outlines pulsing
+          float neb = step(0.05, texture2D(roughnessMap, vUv).b);   // the space parts (the outlines and rings aren't metal)
+          float f1 = 0.5 + 0.5 * sin(6.2832 * (vUv.x * 2.0 + vUv.y * 16.0) - uTime * 1.1);
+          float f2 = 0.5 + 0.5 * sin(6.2832 * (vUv.x * -3.0 + vUv.y * 9.0) - uTime * 0.7);
+          gl *= mix(0.75 + 0.45 * sin(uTime * 2.0), 0.45 + 1.5 * f1 * f2, neb);
+        }
+        float sw = exp(-pow((fract(vUv.y * 1.4 - uTime * uFx.z) - 0.5) * 10.0, 2.0));
+        vec2 g = vUv * vec2(36.0, 480.0), gi = floor(g), gf = fract(g) - 0.5;
+        float h = fract(sin(dot(gi, vec2(12.9898, 78.233))) * 43758.5453);
+        float tw = step(0.8, h) * pow(max(0.0, sin(uTime * (1.2 + 2.5 * h) + h * 60.0)), 30.0) * smoothstep(0.3, 0.0, length(gf));
+        totalEmissiveRadiance = fm * (gl * (uFx.x + uFx.y * sw) + vec3(uGlint * tw));
+      }`);
+  };
+  m.customProgramCacheKey = () => 'cuefin-' + fin;
+  return finMats[id] = m;
 }
 const cueTilt = new THREE.Group();
 cueTilt.add(stick);
@@ -3899,6 +4149,7 @@ function pushMat(m) {
   viewNums.push(m.id, m.version, m.visible ? 1 : 0, m.transparent ? 1 : 0, m.map ? m.map.version : -1);
   if (m.color) viewNums.push(m.color.r, m.color.g, m.color.b);
   if (m.emissive) viewNums.push(m.emissive.r, m.emissive.g, m.emissive.b);
+  if (m.userData.fin) fadeNums.push(m.userData.fin.value);   // a cue finish's moving glow
 }
 function viewChanged() {
   scene.updateMatrixWorld();
@@ -4003,6 +4254,7 @@ function frame(now) {
   updateFalling(dt);
   recTick(dt);
   updateRack(dt);
+  finTime.value = (now / 1000) % 1000;   // cue finishes' glow (finMat)
   cueLook();
   updateAimVisuals();
   updateCamera(dt);
@@ -4180,6 +4432,7 @@ function onData(m) {
         }
         if (net.friendSigned !== !!m.signed) { net.friendSigned = !!m.signed; lobbyBroadcast(); lobbyRender(true); }
         net.friendCue = CUES[m.cue] ? m.cue : 'classic';   // their cue (section 16), drawn on their shots
+        net.friendFin = m.fin in TIER_IX || m.fin === 'owner' ? m.fin : '';     // and its mastery finish
         break;   // online frames only count when both of you are signed in
       case 'hello': {   // the guest says who they are (host only)
         if (!net.host) break;
@@ -4308,7 +4561,7 @@ function netTick(now) {
   if (w && w.result && (w.done || now - w.at > 2500)) applyResult(w.result);
   if (net.host) specTick(now);   // section 9e
   if (!net.connected) return;
-  if (now - net.lastPing > 2000) { net.lastPing = now; netSend({ t: 'ping', signed: !!(acct.user && acct.name), cue: cueKey }); }   // signed: whether you're signed in (section 13)
+  if (now - net.lastPing > 2000) { net.lastPing = now; netSend({ t: 'ping', signed: !!(acct.user && acct.name), cue: cueKey, fin: finOf(cueKey) }); }   // signed: whether you're signed in (section 13)
   if (now - net.lastHeard > 9000) { try { net.conn.close(); } catch (e) {} dropped(false); return; }
   if (myTurn() && state === 'aim' && !game.over && now - net.lastAim > 66) {
     net.lastAim = now;
@@ -5512,12 +5765,16 @@ addEventListener('keydown', e => {
 // ================================================================
 const admin = { sim: false, open: false, timeScale: 1, powerScale: 1, moving: false, drag: null, snap: null, pos: 0, fps: 0 };
 const admEl = id => document.getElementById(id);
-// Who can open the panel. ADMIN_IDS = Supabase user ids (profiles.id): Oscar's account.
+// Who can open the panel: the owner (OWNER_IDS below), and the admins. ADMIN_IDS = Supabase user ids (profiles.id).
 // ADMIN_NAMES = usernames: each username's account has its own fixed sign-in email (userEmail, section 13),
 // and usernames can't be renamed, so matching that email is as safe as matching the id.
-const ADMIN_IDS = ['850bf96b-84c9-4575-885d-75349cffa52a'];
+// OWNER_IDS: the owner role, above admin and only Oscar's account. An owner is an admin too, and also gets the
+// owner finish (section 6: red Dark Matter, on any cue). Client-side only, like the admin check.
+const OWNER_IDS = ['850bf96b-84c9-4575-885d-75349cffa52a'];
+const ADMIN_IDS = [];
 const ADMIN_NAMES = ['stefacious'];
-const isAdmin = () => !!(acct.user && (ADMIN_IDS.includes(acct.user.id) ||
+const isOwner = () => !!(acct.user && OWNER_IDS.includes(acct.user.id));
+const isAdmin = () => isOwner() || !!(acct.user && (ADMIN_IDS.includes(acct.user.id) ||
   ADMIN_NAMES.some(n => String(acct.user.email || '').toLowerCase() === userEmail(n))));
 // Admin only: keep saving results after the panel's been opened (for debugging the stats; on unless switched off)
 let admSaveOn = true;
@@ -7310,9 +7567,14 @@ async function acctFrameEnd() {
   // The frame's numbers. A clearance is winning with 8 or more balls in the last visit (your group and the black).
   const f = acct.fs || { shots: 0, potshots: 0, pots: 0, fouls: 0, visit: 0, best: 0, t0: performance.now() };
   const full = { kind, won, shots: f.shots, potshots: f.potshots, pots: f.pots, fouls: f.fouls, best_visit: f.best,
-                 clears: won && f.visit >= 8 ? 1 : 0, secs: Math.round((performance.now() - f.t0) / 1000) };
+                 clears: won && f.visit >= 8 ? 1 : 0, secs: Math.round((performance.now() - f.t0) / 1000), cue: cueKey };
   const send = async () => {
     let r = await acct.sb.rpc('record_frame', full);
+    // The database hasn't had the mastery update yet: save it without the cue
+    if (r.error && /record_frame|function|schema cache/i.test(r.error.message) && r.error.code !== '42501') {
+      const { cue, ...noCue } = full;
+      r = await acct.sb.rpc('record_frame', noCue);
+    }
     // The database hasn't had the frame-stats update yet (supabase/migrations): save just the result
     if (r.error && /record_frame|function|schema cache/i.test(r.error.message) && r.error.code !== '42501') r = await acct.sb.rpc('record_frame', { kind, won });
     return r;
@@ -7749,6 +8011,12 @@ function chalFrame(kind, won) {
   add(kind + (won ? '_w' : '_l'), 1);
   add(kind + '_pots', Math.min(16, f.pots | 0));
   if (won && f.visit >= 8) add(kind + '_clears', 1);
+  // mastery (section 1, TIERS): the same frame counted for the cue you played it with
+  const M = L.mastery = L.mastery && typeof L.mastery === 'object' ? L.mastery : {};
+  const m = M[cueKey] = M[cueKey] || {}, mi = (c, n) => { m[c] = (+m[c] || 0) + n; };
+  mi('w', won ? 1 : 0); m.s = won ? (+m.s || 0) + 1 : 0; m.bs = Math.max(+m.bs || 0, m.s);
+  if (won && (kind === 'cpu_hard' || kind === 'online')) mi('big', 1);
+  if (won && f.visit >= 8) mi('clears', 1);
   chalSave(); chalChanged();
 }
 // A training shot
@@ -7762,14 +8030,27 @@ function chalTrain(potted) {
 // Every item a challenge gives, as [kind, key, name]
 const chalItems = c => [...(c.cloth || []).map(k => ['cloth', k, CLOTHS[k].theme ? CLOTHS[k].name + ' table' : CLOTHS[k].name + ' cloth']),
                         ...(c.cue || []).map(k => ['cue', k, CUES[k].name + ' cue'])];
+// Mastery (section 1, TIERS) as ids like the challenges': 'm:gold:ebony' = a finish earned, 'o:plat' = a tier opened
+function mDone() {
+  const ids = [];
+  TIERS.forEach((t, i) => {
+    if (i && mOpen(i)) ids.push('o:' + t.id);
+    for (const k in CUES) if (mHas(i, k)) ids.push('m:' + t.id + ':' + k);
+  });
+  return ids;
+}
+const mName = id => { const [w, t, k] = id.split(':'), T = TIERS[TIER_IX[t]];
+  return w === 'o' ? 'the ' + T.name + ' challenges' : T.name + ' finish for the ' + CUES[k].name + ' cue'; };
+const doneIds = () => [...CHALLENGES.filter(chalDone).map(c => c.id), ...mDone()];
 function chalSeen() { try { return JSON.parse(localStorage.getItem('pool-chal-seen') || '[]'); } catch (e) { return []; } }
 // Progress may have moved: tell you about anything new, and keep the pages up to date
 function chalChanged() {
-  const done = CHALLENGES.filter(chalDone).map(c => c.id);
+  const done = doneIds();
   if (chal.prev && chalKnown()) {
     const fresh = CHALLENGES.filter(c => done.includes(c.id) && !chal.prev.includes(c.id));
-    if (fresh.length && !custEl('over').hidden) {
-      const el = custEl('overUnlock'), items = fresh.flatMap(c => chalItems(c).map(i => i[2]));
+    const freshM = done.filter(id => /^[mo]:/.test(id) && !chal.prev.includes(id));
+    if ((fresh.length || freshM.length) && !custEl('over').hidden) {
+      const el = custEl('overUnlock'), items = [...fresh.flatMap(c => chalItems(c).map(i => i[2])), ...freshM.map(mName)];
       el.textContent = 'Unlocked: ' + items.join(', ') + (items.length > 1 ? '. Pick them in Customise.' : '. Pick it in Customise.');
       el.hidden = false;
     }
@@ -7824,15 +8105,16 @@ function custTableSVG(k) {
     + `<rect x="3" y="3" width="154" height="84" rx="6" fill="#4a250f"/><rect x="11" y="11" width="138" height="68" fill="${c.hex}"/>${flakes}${pk}${lights}</svg>`;
 }
 // The butt half of the cue, drawn from its painted texture
-function custCueCanvas(k) {
+function custCueCanvas(k, fin) {
   const cv = document.createElement('canvas'), W = 360, H = 34;
   cv.width = W * 2; cv.height = H * 2;
-  const g = cv.getContext('2d'), img = cueTexFor(k).image, y0 = Math.round(0.68 / CUE_LEN * img.height);
+  const tx = cueTexFor(k, fin), g = cv.getContext('2d'), img = tx.image, y0 = Math.round(0.68 / CUE_LEN * img.height);
   g.scale(2, 2);
   g.save();
   g.beginPath(); g.moveTo(0, H / 2 - 9); g.lineTo(W - 4, 1); g.quadraticCurveTo(W, 1, W, 5); g.lineTo(W, H - 5); g.quadraticCurveTo(W, H - 1, W - 4, H - 1); g.lineTo(0, H / 2 + 9); g.closePath(); g.clip();
   g.setTransform(0, 2, 2, 0, 0, 0);   // the texture runs tip to butt downwards: turn it to run left to right
   g.drawImage(img, 32, y0, 64, img.height - y0, 0, 0, H, W);
+  if (fin) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6; g.drawImage(tx.finGlow.image, 32, y0, 64, img.height - y0, 0, 0, H, W); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }   // a finish's glow
   g.setTransform(2, 0, 0, 2, 0, 0);
   const sh = g.createLinearGradient(0, 0, 0, H);   // round it off: light along the top, shadow underneath
   sh.addColorStop(0, 'rgba(255,255,255,.18)'); sh.addColorStop(0.35, 'rgba(255,255,255,0)'); sh.addColorStop(0.75, 'rgba(0,0,0,.2)'); sh.addColorStop(1, 'rgba(0,0,0,.5)');
@@ -7848,10 +8130,15 @@ function custItem(kind, k, name, on, owned, c) {
   b.setAttribute('aria-pressed', on);
   const pic = document.createElement('div'); pic.className = 'cpic';
   if (kind === 'cloth') pic.innerHTML = custTableSVG(k);
-  else pic.append(cueCanvases[k] || (cueCanvases[k] = custCueCanvas(k)));
+  else {
+    const fin = owned ? finOf(k) : '', id = fin ? k + ':' + fin : k;
+    pic.append(cueCanvases[id] || (cueCanvases[id] = custCueCanvas(k, fin)));
+    if (fin) pic.classList.add('fin', fin);
+  }
   const nm = document.createElement('b'); nm.textContent = name;
   const st = document.createElement('span');
-  if (owned) st.textContent = on ? 'In use' : 'Use this';
+  const fn = kind === 'cue' && owned && finOf(k) ? ' · ' + (finOf(k) === 'owner' ? 'Owner' : TIERS[TIER_IX[finOf(k)]].name) + ' finish' : '';
+  if (owned) st.textContent = (on ? 'In use' : 'Use this') + fn;
   else {
     st.innerHTML = LOCK_SVG + '<i></i>';
     st.querySelector('i').textContent = c.text;
@@ -7880,7 +8167,75 @@ function custRender() {
     row.querySelector('small').textContent = v >= c.need ? 'Done' : v + ' / ' + c.need;
     ch.append(row);
   }
+  mastRender();
   custEl('custSign').hidden = !acctOn() || !!acct.user;
+}
+// Mastery finishes: the four tiers, then each cue's row of finishes (earned: pick it; open: progress; shut: locked)
+function mastRender() {
+  const tl = custEl('custTiers'), ml = custEl('custMast'), n = Object.keys(CUES).length;
+  tl.textContent = ''; ml.textContent = '';
+  TIERS.forEach((t, i) => {
+    const open = mOpen(i), got = Object.keys(CUES).filter(k => mHas(i, k)).length, el = document.createElement('div');
+    el.className = 'ctier' + (open ? ' open' : '');
+    el.innerHTML = `<span class="fsw ${t.id}${open ? '' : ' off'}"></span><div class="tt"><b></b><i></i></div>`;
+    el.querySelector('b').textContent = t.name;
+    const sp = el.querySelector('.tt i');
+    if (open) sp.textContent = got + ' / ' + n + ' cues';
+    else { sp.innerHTML = LOCK_SVG; sp.append(TIERS[i - 1].name + ' on every cue first'); }
+    tl.append(el);
+  });
+  for (const k in CUES) {
+    const row = document.createElement('div'), owned = cueOwned(k);
+    row.className = 'mastrow';
+    row.innerHTML = '<b></b>';
+    row.firstChild.textContent = CUES[k].name;
+    if (!owned) row.firstChild.insertAdjacentHTML('beforeend', '<small>Unlock this cue first</small>');
+    TIERS.forEach((t, i) => {
+      const b = document.createElement('button'), has = mHas(i, k), open = mOpen(i), on = has && finOf(k) === t.id;
+      b.className = 'fchip ' + (has ? 'got' : open ? 'prog' : 'shut') + (on ? ' on' : '');
+      b.dataset.k = k; b.dataset.t = t.id;
+      b.setAttribute('aria-pressed', on);
+      b.innerHTML = `<span class="fsw ${t.id}${has ? '' : ' off'}"></span><div><b></b><small></small></div>`;
+      b.querySelector('b').textContent = t.name;
+      const sm = b.querySelector('small');
+      if (has) sm.textContent = on ? 'On this cue' : 'Use this';
+      else if (open) {
+        const v = mVal(i, k);
+        sm.textContent = v + ' / ' + t.need + ' ' + t.unit;
+        sm.insertAdjacentHTML('afterend', `<div class="trk"><div style="width:${100 * v / t.need}%"></div></div>`);
+        b.title = t.text;
+      } else { sm.innerHTML = LOCK_SVG + 'Locked'; b.title = t.text + ' (opens with ' + TIERS[i - 1].name + ' on every cue)'; }
+      row.append(b);
+    });
+    if (isOwner()) {   // the owner's own finish (only the owner ever sees this chip)
+      const b = document.createElement('button'), on = finOf(k) === 'owner';
+      b.className = 'fchip got' + (on ? ' on' : ''); b.dataset.k = k; b.dataset.t = 'owner';
+      b.setAttribute('aria-pressed', on);
+      b.innerHTML = `<span class="fsw owner"></span><div><b>Owner</b><small>${on ? 'On this cue' : 'Use this'}</small></div>`;
+      row.classList.add('own'); row.append(b);
+    }
+    ml.append(row);
+  }
+}
+// Put an earned finish on a cue (pick the one it's wearing again to take it off)
+function custPickFin(k, t) {
+  if (t === 'owner') {
+    if (!isOwner() || !CUES[k]) return;
+    custEl('custNote').textContent = '';
+    if (finOf(k) === 'owner') delete cueFin[k]; else cueFin[k] = 'owner';
+    try { localStorage.setItem('pool-fin', JSON.stringify(cueFin)); } catch (e) {}
+    custRender(); return;
+  }
+  const i = TIER_IX[t];
+  if (!mHas(i, k)) {
+    custEl('custNote').textContent = !mOpen(i) ? 'Locked. ' + TIERS[i].name + ' opens once every cue has ' + TIERS[i - 1].name + '.'
+      : TIERS[i].name + ' for the ' + CUES[k].name + ' cue: ' + TIERS[i].text.toLowerCase() + '.';
+    return;
+  }
+  custEl('custNote').textContent = '';
+  if (finOf(k) === t) delete cueFin[k]; else cueFin[k] = t;
+  try { localStorage.setItem('pool-fin', JSON.stringify(cueFin)); } catch (e) {}
+  custRender();
 }
 function custOpen(on) {
   custEl('custCard').hidden = !on;
@@ -7892,11 +8247,13 @@ function custOpen(on) {
     : 'Green and the classic cue are yours from the start. Everything else is unlocked by a challenge below.';
   custRender();
   // Everything unlocked so far has now been seen: the dot goes
-  try { localStorage.setItem('pool-chal-seen', JSON.stringify(CHALLENGES.filter(chalDone).map(c => c.id))); } catch (e) {}
+  try { localStorage.setItem('pool-chal-seen', JSON.stringify(doneIds())); } catch (e) {}
   chalChanged();
   custEl('custClose').focus({ preventScroll: true });
 }
 custEl('custCard').addEventListener('click', e => {
+  const f = e.target.closest('.fchip');
+  if (f) { custPickFin(f.dataset.k, f.dataset.t); return; }
   const b = e.target.closest('.citem');
   if (!b) return;
   if (b.classList.contains('locked')) { const c = chalFor(b.dataset.kind, b.dataset.k); custEl('custNote').textContent = 'Locked. ' + c.text + ' to unlock it.'; return; }
