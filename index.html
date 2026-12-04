@@ -143,7 +143,7 @@ body.notips #hint.tip{display:none}
 #home .hrow button{min-width:140px}
 @media(max-width:1000px){#home .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:820px){#home .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#home .tile{min-height:140px}}
-body.home #matchCard,body.home #setCard,body.home #netCard,body.home #notesCard{position:fixed;z-index:21}
+body.home #matchCard,body.home #setCard,body.home #netCard,body.home #notesCard,body.home #fbCard{position:fixed;z-index:21}
 body.home #matchCard{background:var(--bg)}
 #setCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.6);z-index:5}
 #setCard[hidden]{display:none}
@@ -169,6 +169,23 @@ body.home #matchCard{background:var(--bg)}
 #notesList li i.new{color:var(--brass);border-color:color-mix(in srgb,var(--brass) 60%,transparent)}
 #notesList li i.fix{color:#8fbf8a;border-color:#4b6a47}
 #notesList p{color:var(--dim);margin:0}
+/* Feedback (section 9c): a small form on the main menu and in the Menu; messages go to a Supabase table only Oscar can read */
+#fbCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.6);z-index:5}
+#fbCard[hidden],#fbCard [hidden]{display:none}
+#fbCard .card{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:left;width:480px;max-width:92%}
+#fbCard h2{margin:0;text-align:center}
+#fbCard .seg{display:flex;gap:6px}#fbCard .seg button{flex:1;padding:0 8px;min-height:38px;font-size:15px}
+#fbCard .seg button[aria-pressed=true]{background:#342b20;color:var(--ink);border-color:var(--brass)}
+#fbCard label{font-size:13px;color:var(--dim);margin-bottom:-4px}
+#fbCard textarea,#fbCard input{font:400 16px/1.35 Barlow,sans-serif;color:var(--ink);background:#0f0d0b;border:1px solid #3d352d;border-radius:8px;padding:10px 12px;width:100%;box-sizing:border-box}
+#fbCard textarea{min-height:130px;resize:vertical}
+#fbCard textarea:focus-visible,#fbCard input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+#fbCard .note{font:400 13px/1.3 Barlow,sans-serif;color:var(--dim);margin:0}
+#fbCard .err{font-size:14px;color:#ef8a6d;margin:0}#fbCard .ok{font-size:15px;color:#8fbf8a;margin:0}
+#fbCard .err:empty,#fbCard .ok:empty{display:none}
+#fbCard .btns{display:flex;gap:8px}#fbCard .btns button{flex:1}
+#fbCard .main{border-color:var(--brass);color:var(--brass)}
+#fbCard[data-busy] button,#fbCard[data-busy] textarea,#fbCard[data-busy] input{opacity:.6;pointer-events:none}
 /* Account and Leaderboards (section 13): full-screen pages, like the main menu, with a back arrow top left */
 .page{position:fixed;inset:0;z-index:21;display:flex;flex-direction:column;overflow:hidden;
   background:radial-gradient(ellipse 70% 55% at 50% 0%,#2b2219 0,rgba(43,34,25,0) 70%),var(--bg)}
@@ -487,7 +504,7 @@ body.home #netCard{z-index:22}
     <button class="tile" data-h="cpu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="2"/><path d="M12 3v4M9 12h.01M15 12h.01M9 15.5h6M2 12h3M19 12h3"/></svg><b>Vs CPU</b><span>Blackball against the computer: easy, medium or hard.</span></button>
     <button class="tile" data-h="online"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><b>Online</b><span>Invite a friend with a code, or join theirs.</span></button>
   </div>
-  <div class="hrow"><button id="homeSet">Settings</button><button id="homeAcct" hidden>Sign in</button><button id="homeBoard" hidden>Leaderboards</button><button id="homeCust" class="dotted">Customise<b id="custDot" class="dot" hidden></b></button><button id="homeNotes">Patch notes<b id="notesDot" hidden></b></button></div>
+  <div class="hrow"><button id="homeSet">Settings</button><button id="homeAcct" hidden>Sign in</button><button id="homeBoard" hidden>Leaderboards</button><button id="homeCust" class="dotted">Customise<b id="custDot" class="dot" hidden></b></button><button id="homeNotes">Patch notes<b id="notesDot" hidden></b></button><button id="homeFb" hidden>Feedback</button></div>
 </div>
 <div id="stage">
   <button id="menuBtn" class="corner" aria-expanded="false" aria-controls="menu" title="Menu (Esc or M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span><kbd>Esc</kbd></button>
@@ -508,6 +525,7 @@ body.home #netCard{z-index:22}
       <div class="mrow"><button id="homeBtn" title="Back to the main menu">Main menu</button><button id="matchBtn" title="Game mode, players, table and rules, and inviting a friend">Match lobby</button><button id="setBtn" title="Push-in, tips and frame rate cap">Settings</button></div>
       <button id="custBtn" class="dotted" title="Cloths and cues, and the challenges that unlock them">Customise<b id="custDot2" class="dot" hidden></b></button>
       <button id="watchLinkBtn" hidden title="A link for anyone who wants to watch this game">Copy watch link</button>
+      <button id="fbBtn" hidden title="Report a bug or suggest an idea">Send feedback</button>
     </section>
     <section id="acctSec" hidden><h3>Account</h3>
       <p class="mnote" id="acctLine">Sign in to keep your wins and training pots, and get on the leaderboards.</p>
@@ -548,6 +566,18 @@ body.home #netCard{z-index:22}
     <h2 id="notesTitle">Patch notes</h2>
     <div id="notesList" tabindex="0"></div>
     <button id="notesClose">Done</button>
+  </div></div>
+  <div id="fbCard" hidden><div class="card" role="dialog" aria-labelledby="fbTitle">
+    <h2 id="fbTitle">Feedback</h2>
+    <p class="note">Found a bug, or got an idea? Tell us here.</p>
+    <div class="seg" id="fbKind" role="group" aria-label="What kind of feedback"><button data-k="bug" aria-pressed="false">Bug</button><button data-k="idea" aria-pressed="false">Idea</button><button data-k="other" aria-pressed="true">Other</button></div>
+    <label for="fbMsg">Message</label>
+    <textarea id="fbMsg" maxlength="1000" placeholder="What happened, or what would you like?"></textarea>
+    <label for="fbName" id="fbNameLbl">Your name (optional)</label><input id="fbName" maxlength="32" autocomplete="nickname">
+    <p class="note" id="fbNote"></p>
+    <p class="err" id="fbErr" role="alert"></p>
+    <p class="ok" id="fbOk" role="status"></p>
+    <div class="btns"><button id="fbClose">Cancel</button><button id="fbSend" class="main">Send</button></div>
   </div></div>
   <div id="netCard" hidden><div class="card" role="dialog" aria-labelledby="netTitle">
     <h2 id="netTitle">Play online</h2>
@@ -874,7 +904,6 @@ const RULESETS = {
       if (s.cuePotted) foul = 'cue ball went in-off';
       else if (s.firstHit === null) foul = "cue ball didn't hit anything";
       else if (!on(s.firstHit)) foul = 'hit ' + nm(s.firstHit) + ' first';
-      else if (!s.potted.some(on) && !s.cushionAfterHit) foul = 'no ball hit a cushion after contact';
       else if (!open && !g.freeShot && colours.some(n => groupOf(n) !== me.group) && !colours.some(n => groupOf(n) === me.group))
         foul = "potted your opponent's ball without one of your own";
 
@@ -1975,7 +2004,6 @@ function hitCushion(into, b) {
   if (!shot || into > -0.02) return;
   shot.cushions++;
   if (b === cue && shot.firstHit === null) shot.cueFirst = (shot.cueFirst || 0) + 1;   // white off cushions before it hits a ball
-  if (shot.firstHit !== null) shot.cushionAfterHit = true;   // legal-shot rule: a cushion must be hit AFTER first contact
 }
 
 // Balls that are currently dropping into a pocket (just for the animation – physics already counts them as potted)
@@ -2040,7 +2068,7 @@ function strike(p) {
   // Everything the rules need to know about this shot gets recorded in here as it plays out
   seedAim(p);   // decides where the cue points for the next shot
   shot = { number: ++shotCount, power: Math.round(p.power * 100), firstHit: null, potted: [], cushions: 0,
-           cushionAfterHit: false, cuePotted: false, isBreak: game.isBreak, freeShot: game.freeShot, crossed: new Set(),
+           cuePotted: false, isBreak: game.isBreak, freeShot: game.freeShot, crossed: new Set(),
            call: cleanCall(p.call), blackPocket: -1 };
   state = 'moving'; power = 0; updatePower();
   physTime = 0;
@@ -4952,6 +4980,12 @@ lobEl('lbLeave').addEventListener('click', () => leaveOnline(true));
 lobEl('matchBtn').addEventListener('click', () => { audioInit(); lobbyShow(true); });
 // Keys: Esc closes it, and the game's own keys stay quiet while it's open (typing in its boxes still works)
 function lobbyKey(e) {
+  if (!document.getElementById('fbCard').hidden) {   // Feedback: Esc closes it, Ctrl+Enter sends, nothing reaches the game
+    e.stopImmediatePropagation();   // typing in its boxes still works (that's the browser's own default)
+    if (e.key === 'Escape') fbShow(false);
+    else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); fbSend(); }
+    return;
+  }
   if (!document.getElementById('notesCard').hidden) {   // Patch notes: Esc closes it, nothing reaches the game
     e.stopImmediatePropagation();   // the browser's own scrolling and button keys still work
     if (e.key === 'Escape') notesShow(false);
@@ -5214,6 +5248,56 @@ document.getElementById('notesClose').addEventListener('click', () => notesShow(
 document.getElementById('notesCard').addEventListener('click', e => { if (e.target.id === 'notesCard') notesShow(false); });
 notesDot();
 
+// Feedback: a bug report, idea or anything else, sent to the 'feedback' table in Supabase (section 13's project) through
+// send_feedback (supabase/migrations/20261204150000_feedback.sql). Players can only add messages, never read them, and
+// the database limits how often. Oscar reads them in the Supabase dashboard (Table Editor -> feedback).
+const fbEl = id => document.getElementById(id);
+let fbKind = 'other', fbBusy = false;
+function fbShow(on) {
+  fbEl('fbCard').hidden = !on;
+  if (!on) return;
+  setMenu(false);
+  const signed = !!(acct.user && acct.name);
+  fbEl('fbName').hidden = fbEl('fbNameLbl').hidden = signed;
+  if (!signed && !fbEl('fbName').value) { try { fbEl('fbName').value = localStorage.getItem('pool-name') || ''; } catch (e) {} }
+  fbEl('fbNote').textContent = signed ? 'Sent as ' + acct.name + '.' : '';
+  fbEl('fbErr').textContent = ''; fbEl('fbOk').textContent = '';
+  fbEl('fbMsg').focus({ preventScroll: true });
+}
+function fbSetKind(k) {
+  fbKind = k;
+  for (const b of fbEl('fbKind').children) b.setAttribute('aria-pressed', String(b.dataset.k === k));
+}
+// What the player was doing, so a bug report can be followed up without asking
+function fbContext() {
+  const where = homeOn() ? 'main menu' : (RULE.name || '?') + (net.spec ? ', watching online' : net.on ? ', online' : game.cpu[0] || game.cpu[1] ? ', vs CPU' : '');
+  return where + ' | ' + innerWidth + 'x' + innerHeight + ' | ' + navigator.userAgent;
+}
+async function fbSend() {
+  if (fbBusy) return;
+  const msg = fbEl('fbMsg').value.trim();
+  fbEl('fbErr').textContent = ''; fbEl('fbOk').textContent = '';
+  if (msg.length < 3) { fbEl('fbErr').textContent = 'Write a little more first.'; fbEl('fbMsg').focus(); return; }
+  fbBusy = true; fbEl('fbCard').dataset.busy = '';
+  try {
+    if (!acct.sb) throw new Error('The feedback box can\'t be reached right now. Try again later.');
+    const { error } = await acct.sb.rpc('send_feedback', { k: fbKind, msg, nick: fbEl('fbName').hidden ? null : fbEl('fbName').value.trim() || null,
+      ver: typeof BUILD === 'string' ? BUILD : null, ctx: fbContext() });
+    if (error) throw new Error(/send_feedback|schema cache|function/i.test(error.message) ? 'The feedback box isn\'t set up yet. Try again later.' : error.message);
+    fbEl('fbMsg').value = ''; fbSetKind('other');
+    fbEl('fbOk').textContent = 'Thanks! Your message has been sent.';
+  } catch (e) {
+    fbEl('fbErr').textContent = /fetch|network/i.test(e.message || '') ? 'Couldn\'t send it: check your connection and try again.' : e.message || String(e);
+  }
+  fbBusy = false; delete fbEl('fbCard').dataset.busy;
+}
+fbEl('fbKind').addEventListener('click', e => { const b = e.target.closest('button'); if (b) fbSetKind(b.dataset.k); });
+fbEl('fbSend').addEventListener('click', fbSend);
+fbEl('fbClose').addEventListener('click', () => fbShow(false));
+fbEl('fbCard').addEventListener('click', e => { if (e.target.id === 'fbCard') fbShow(false); });
+fbEl('homeFb').addEventListener('click', () => fbShow(true));
+fbEl('fbBtn').addEventListener('click', () => fbShow(true));
+
 // ================================================================
 // 10. ADMIN PANEL (testing tools) – type the Konami code during a game to open it:
 //     ↑ ↑ ↓ ↓ ← → ← → B A Enter. Type it again (or Esc) to close.
@@ -5438,7 +5522,7 @@ function simulate(p, target, needCush) {
   const saved = balls.map(b => [b.x, b.z, b.vx, b.vz, b.ux, b.uz, b.side, b.potted]);
   const savedShot = shot, savedFalling = falling;
   admin.sim = true; falling = [];
-  shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cushionAfterHit: false, cuePotted: false,
+  shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cuePotted: false,
            isBreak: game.isBreak, freeShot: game.freeShot, crossed: new Set(), cueFirst: 0 };
   let near = Infinity, pocketNear = Infinity, hit = false;
   try {
@@ -5468,7 +5552,7 @@ function tracePath(p) {
   const saved = balls.map(b => [b.x, b.z, b.vx, b.vz, b.ux, b.uz, b.side, b.potted]);
   const savedShot = shot, savedFalling = falling;
   admin.sim = true; falling = [];
-  shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cushionAfterHit: false, cuePotted: false,
+  shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cuePotted: false,
            isBreak: game.isBreak, freeShot: game.freeShot, crossed: new Set(), cueFirst: 0 };
   const path = {}, gone = new Set();
   for (const b of balls) if (b.potted) gone.add(b.n);   // already off the table: nothing to draw
@@ -5509,11 +5593,15 @@ function showPath(path, target) {
 }
 
 // Higher is better: a clean pot scores 3, potting but losing the white 2, hitting it right 1 to 2, a miss below 0
+const FIND_SOFT = 0.85;   // the finder would rather pot at this power or under
 const shotScore = r => r.potted ? (r.cueIn ? 2 : 3) : r.hit ? 2 - Math.min(1, r.pocketNear / 0.4) : -Math.min(1, r.near) - 1;
 
 function* findShot(target, needCush, useSpin) {
   const rnd = () => Math.random();
-  const mk = (ang, pw, sx, sy) => ({ ax: Math.cos(ang), az: Math.sin(ang), power: Math.min(1, Math.max(0.05, pw)), sx: useSpin ? sx : 0, sy: useSpin ? sy : 0, ps: admin.powerScale });
+  const mk = (ang, pw, sx, sy) => {
+    const d = Math.max(1, Math.hypot(sx, sy));   // spin has to be on the ball, as setSpin keeps it, or the shot played isn't the one tried
+    return { ax: Math.cos(ang), az: Math.sin(ang), power: Math.min(1, Math.max(0.05, pw)), sx: useSpin ? sx / d : 0, sy: useSpin ? sy / d : 0, ps: admin.powerScale };
+  };
   const tries = [];
   // Straight-in ideas first: aim at the "ghost ball" spot that sends the target at each pocket
   if (needCush === 0) for (const q of POCKETS) {
@@ -5528,10 +5616,20 @@ function* findShot(target, needCush, useSpin) {
   for (let i = 0; i < wide; i++) tries.push(mk(rnd() * Math.PI * 2, 0.35 + rnd() * 0.65, rnd() * 2 - 1, rnd() * 2 - 1));
   const scored = [];
   let n = 0;
+  // A pot near full power looks odd from a player who's been potting at normal pace, so a hard one is kept
+  // in reserve while it carries on for a while longer looking for a softer one
+  let hard = null;
+  const take = (p, r) => {
+    if (p.power <= FIND_SOFT) return { p, r, n, target: target.n };
+    if (!hard) hard = { p, r, n, target: target.n };
+    return null;
+  };
+  const enough = () => hard && n - hard.n > 500 ? Object.assign(hard, { n }) : null;
   for (const p of tries) {
     const r = simulate(p, target, needCush); n++;
     scored.push({ p, r, s: shotScore(r) });
-    if (r.potted && !r.cueIn) return { p, r, n, target: target.n };
+    if (r.potted && !r.cueIn) { const ok = take(p, r); if (ok) return ok; }
+    if (enough()) return hard;
     yield n;
   }
   // Fine-tune the best few: nudge the angle, power and spin, keep whatever does better, and nudge less over time
@@ -5543,12 +5641,13 @@ function* findShot(target, needCush, useSpin) {
       const p = mk(a, b.power + (rnd() - 0.5) * 0.25 * size, Math.max(-1, Math.min(1, b.sx + (rnd() - 0.5) * 0.6 * size)), Math.max(-1, Math.min(1, b.sy + (rnd() - 0.5) * 0.6 * size)));
       const r = simulate(p, target, needCush); n++;
       const sc = shotScore(r);
-      if (r.potted && !r.cueIn) return { p, r, n, target: target.n };
+      if (r.potted && !r.cueIn) { const ok = take(p, r); if (ok) return ok; }
+      if (enough()) return hard;
       if (sc > best.s) best = { p, r, s: sc }; else size = Math.max(0.05, size * 0.93);
       yield n;
     }
   }
-  return null;
+  return hard ? Object.assign(hard, { n }) : null;
 }
 function finderStop(msg) {
   finder.run = null;
@@ -5586,41 +5685,84 @@ admEl('admFind').addEventListener('click', () => {
   };
   requestAnimationFrame(work);
 });
-// Put the cue on the found shot: aim, spin and power, and get down behind it
-function adminLineUp() {
+// Everything here moves the cue the way a person's hand would, because the other player (and anyone
+// watching) sees our aim and pull-back live: nothing snaps onto the line, and no two shots run the same.
+const rr = (a, b) => a + Math.random() * (b - a);
+const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+const setAimA = a => { aim = { x: Math.cos(a), z: Math.sin(a) }; };
+// A move from wherever the aim is when the step starts to angle `to`
+function aimTo(to, dur) {
+  let from = null;
+  return { dur, fn: k => { if (from === null) from = Math.atan2(aim.z, aim.x); setAimA(from + wrapA(to - from) * k); } };
+}
+const hold = (lo, hi) => ({ dur: rr(lo, hi), fn: () => {} });
+// Aiming onto angle a1 like with the mouse: a sweep that stops a bit short of the line or just past it,
+// a look, a smaller correction that's still a hair out, then a fine nudge or two onto it.
+function humanAimSteps(a1) {
+  const da = Math.abs(wrapA(a1 - Math.atan2(aim.z, aim.x))), sgn = () => Math.random() < 0.5 ? -1 : 1;
+  const steps = [];
+  if (da > 0.02) {   // the big turn is unhurried (well under a quarter turn a second) so the camera behind the cue turns gently
+    const miss = Math.min(0.07, da * rr(0.04, 0.12) + rr(0.006, 0.02)) * sgn();
+    steps.push(hold(120, 380), aimTo(a1 + miss, 380 + da * 800 + rr(0, 180)), hold(220, 520));
+  }
+  steps.push(aimTo(a1 + rr(0.0018, 0.006) * sgn(), rr(260, 460)), hold(250, 650));
+  if (Math.random() < 0.55) steps.push(aimTo(a1 + rr(0.0006, 0.0016) * sgn(), rr(160, 280)), hold(180, 420));
+  steps.push(aimTo(a1, rr(160, 300)));
+  return steps;
+}
+// Get down on the found shot and aim onto it by hand (spin and power are set when you take it)
+function adminLineUp(then) {
   const f = finder.found; if (!f) return;
   if (admin.moving) adminMoveMode(false);
-  aim = { x: f.p.ax, z: f.p.az };
-  setSpin(f.p.sx, f.p.sy);
-  power = 0; updatePower();   // cue rests by the ball; Take the shot draws it back
   looking = false; gesture = null; pendingView = null; frozen = false;
   setView('cue');
+  const p0 = power;
+  runStroke([
+    { wait: () => camBlend >= 1 && glideT >= 1 && !pendingView },   // camera down on the shot
+    { dur: p0 ? 300 : 1, fn: k => { power = p0 * (1 - k); updatePower(); } },
+    ...humanAimSteps(Math.atan2(f.p.az, f.p.ax)),
+  ], () => { aim = { x: f.p.ax, z: f.p.az }; adminRefresh(); if (then) then(); },
+     () => state !== 'aim' || game.over || !finder.found || ballState().join('|') !== f.key);
+  adminRefresh();
 }
-// Take the shot like a person would: get down on it, settle the aim and spin, a couple of small practice
-// strokes, a slow draw back, a short pause, then through. The shot itself is exactly the one that was found.
-admEl('admTake').addEventListener('click', () => {
+// Take the shot like a person would: check the line, set the spin, a few practice strokes that are never quite
+// the same, an uneven draw back, a short pause, then through. The shot itself is exactly the one that was found.
+function adminTake(linedUp) {
   const f = finder.found;
   if (!f || stroke.on || !admCanEdit() || !myTurn() || game.over || ballState().join('|') !== f.key) return;
+  const a1 = Math.atan2(f.p.az, f.p.ax), off = Math.abs(wrapA(a1 - Math.atan2(aim.z, aim.x)));
+  if (!linedUp && (view !== 'cue' || looking || off > 0.0004)) { adminLineUp(() => adminTake(true)); return; }
   admin.powerScale = f.p.ps; admEl('admPower').value = Math.round(f.p.ps * 100); admEl('admPowerVal').textContent = Math.round(f.p.ps * 100) + '%';
-  if (view !== 'cue' || looking) adminLineUp();
-  const a0 = Math.atan2(aim.z, aim.x), a1 = Math.atan2(f.p.az, f.p.ax), da = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0));
-  const sx0 = spin.x, sy0 = spin.y, p0 = power, pw = f.p.power, feather = Math.min(0.07, pw * 0.4);
-  const setPow = v => { power = v; updatePower(); };
-  runStroke([
-    { wait: () => camBlend >= 1 && glideT >= 1 && !pendingView },                         // camera down on the shot
-    { dur: 700, fn: k => { const a = a0 + da * k; aim = { x: Math.cos(a), z: Math.sin(a) }; setSpin(sx0 + (f.p.sx - sx0) * k, sy0 + (f.p.sy - sy0) * k); setPow(p0 * (1 - k)); } },
-    { dur: 380, fn: k => setPow(feather * k) }, { dur: 380, fn: k => setPow(feather * (1 - k)) },   // practice strokes
-    { dur: 380, fn: k => setPow(feather * k) }, { dur: 380, fn: k => setPow(feather * (1 - k)) },
-    { dur: 250, fn: () => {} },
-    { dur: 900 + pw * 900, fn: k => setPow(pw * k) },                                     // slow draw back
-    { dur: 350, fn: () => {} },                                                          // pause
-  ], () => {
-    aim = { x: f.p.ax, z: f.p.az }; setSpin(f.p.sx, f.p.sy);
+  const sx0 = spin.x, sy0 = spin.y, pw = f.p.power, feather = Math.min(0.07, pw * 0.4);
+  const setPow = v => { power = Math.max(0, Math.min(1, v)); updatePower(); };
+  const steps = [hold(250, 700)];
+  if (Math.abs(f.p.sx - sx0) + Math.abs(f.p.sy - sy0) > 0.01)   // put the tip where it needs to be, then settle again
+    steps.push({ dur: rr(450, 750), fn: k => setSpin(sx0 + (f.p.sx - sx0) * k, sy0 + (f.p.sy - sy0) * k) }, hold(200, 500));
+  if (Math.random() < 0.4) steps.push(aimTo(a1 + rr(0.0006, 0.0014) * (Math.random() < 0.5 ? -1 : 1), rr(150, 260)), hold(150, 350), aimTo(a1, rr(150, 260)));
+  for (let i = 0, n = 1 + Math.floor(Math.random() * 3); i < n; i++) {   // practice strokes, 1 to 3
+    const amp = feather * rr(0.55, 1.35), out = rr(280, 460), back = rr(260, 420);
+    steps.push({ dur: out, fn: k => setPow(amp * k) }, { dur: back, fn: k => setPow(amp * (1 - k)) });
+    if (Math.random() < 0.35) steps.push(hold(80, 260));
+  }
+  steps.push(hold(200, 550));
+  const draw = 750 + pw * rr(700, 1000);
+  const style = Math.random();
+  if (style < 0.35 && pw > 0.15) {          // draws most of the way, a little hitch, then the rest
+    const mid = pw * rr(0.5, 0.75);
+    steps.push({ dur: draw * 0.6, fn: k => setPow(mid * k) }, hold(90, 240), { dur: draw * 0.45, fn: k => setPow(mid + (pw - mid) * k) });
+  } else if (style < 0.7 && pw < 0.93) {   // goes a touch too far and eases back to the power wanted
+    const over = Math.min(1, pw * rr(1.04, 1.1) + 0.01);
+    steps.push({ dur: draw, fn: k => setPow(over * k) }, hold(60, 180), { dur: rr(220, 380), fn: k => setPow(over + (pw - over) * k) });
+  } else steps.push({ dur: draw, fn: k => setPow(pw * k) });
+  steps.push(hold(220, 600));                                                    // pause
+  runStroke(steps, () => {
+    aim = { x: f.p.ax, z: f.p.az }; setSpin(f.p.sx, f.p.sy); setPow(pw);
     finder.found = null;
     strokeThrough(pw, () => { aim = { x: f.p.ax, z: f.p.az }; setSpin(f.p.sx, f.p.sy); power = pw; shoot(); adminRefresh(); });
   }, () => state !== 'aim' || game.over || ballState().join('|') !== f.key);
   adminRefresh();
-});
+}
+admEl('admTake').addEventListener('click', () => adminTake());
 
 // ---- Cue animation (also used for normal shots: when you let go, the cue comes through before it hits) ----
 // While it runs, the table ignores presses and the aim keys, so nothing can change the shot mid-stroke.
@@ -5874,7 +6016,7 @@ function cpuSim(p, spot, lv, tgt, quick) {
   admin.sim = true; falling = [];
   try {
     if (spot) { cue.x = spot.x; cue.z = spot.z; }
-    shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cushionAfterHit: false, cuePotted: false,
+    shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cuePotted: false,
              isBreak: game.isBreak, freeShot: game.freeShot, crossed: new Set(), cueFirst: 0, call: cleanCall(p.call), blackPocket: -1 };
     shotFx = makeFx(p);
     launchCue(p);
@@ -6291,7 +6433,7 @@ function trainSim(ang, pw, qi, keep) {
   const res = { ok: false, cuePts: keep ? [[cue.x, cue.z]] : null, objPts: keep ? [[b.x, b.z]] : null, cueCush: 0, objCush: 0 };
   admin.sim = true; falling = [];
   try {
-    shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cushionAfterHit: false, cuePotted: false,
+    shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cuePotted: false,
              isBreak: false, freeShot: false, crossed: new Set(), cueFirst: 0 };
     shotFx = NO_FX;
     launchCue(cpuShot(ang, pw, 0, 0));
@@ -6869,6 +7011,7 @@ function loadSupabase() {
 async function acctInit() {
   if (!acctOn()) return;
   acctEl('acctSec').hidden = false;
+  acctEl('homeFb').hidden = acctEl('fbBtn').hidden = false;   // the feedback box (section 9c) uses the same database
   acctShow();
   try {
     await loadSupabase();
@@ -7578,7 +7721,7 @@ requestAnimationFrame(frame);
 addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.escUsed || e.repeat || document.body.classList.contains('menu') || homeOn()) return;
   if (e.target.closest && e.target.closest('input, select, textarea')) return;
-  if (['setCard', 'notesCard', 'matchCard', 'bwCard', 'netCard', 'acctCard', 'boardCard', 'custCard'].some(id => !document.getElementById(id).hidden)) return;
+  if (['setCard', 'notesCard', 'fbCard', 'matchCard', 'bwCard', 'netCard', 'acctCard', 'boardCard', 'custCard'].some(id => !document.getElementById(id).hidden)) return;
   setMenu(true);
 });
 }
