@@ -386,12 +386,13 @@ body.home #netCard{z-index:22}
 #chatBadge{position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--brass);color:#1a1510;font:700 12px/19px Barlow,sans-serif;text-align:center}
 #chatBadge[hidden]{display:none}
 #chatBox,#chatPeek{position:absolute;right:12px;top:64px;z-index:4;width:300px;max-width:calc(100% - 24px);cursor:auto}
-#chatBox{display:flex;flex-direction:column;max-height:max(150px,calc(100% - 240px));background:rgba(18,16,14,.92);border:1px solid rgba(255,255,255,.16);border-radius:10px;overflow:hidden}
+#chatBox{display:flex;flex-direction:column;height:clamp(150px,calc(100% - 240px),320px);background:rgba(18,16,14,.92);border:1px solid rgba(255,255,255,.16);border-radius:10px;overflow:hidden}
 #chatBox[hidden],#chatPeek[hidden]{display:none}
 #chatBox .ch{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 4px 12px;border-bottom:1px solid rgba(255,255,255,.1);font:700 16px "Barlow Condensed",sans-serif}
 #chatBox .ch button{min-height:32px;width:32px;padding:0;background:none;border:0;display:grid;place-items:center}
 #chatBox .ch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-#chatLog{flex:1;overflow-y:auto;padding:6px 12px;font-size:15px;line-height:1.35;display:flex;flex-direction:column;gap:3px;min-height:60px}
+#chatLog{flex:1;overflow-y:auto;padding:6px 12px;font-size:15px;line-height:1.35;display:flex;flex-direction:column;gap:3px;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+#chatLog>*{flex-shrink:0}
 #chatLog:empty::before{content:"No messages yet. Say hi!";color:var(--dim)}
 .cl{overflow-wrap:anywhere}.cl b{color:var(--brass);margin-right:6px}.cl.me b{color:#8fc7a6}.cl.sys{color:var(--dim);font-style:italic}
 #chatForm{display:flex;gap:6px;padding:6px;border-top:1px solid rgba(255,255,255,.1)}
