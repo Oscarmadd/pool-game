@@ -752,7 +752,7 @@ function applyVerdict(v) {
   if (v.result === 'foul') {
     game.turn = 1 - game.turn;
     game.freeShot = true;
-    game.extraVisit = true;   // two visits: the free shot starts the first, and the second follows whatever happens on it
+    game.extraVisit = true;   // two visits: the free shot starts the first; the second follows only if nothing is potted on the first
     game.ballInHand = v.cue === 'baulk' || v.cue === 'baulk-optional' ? v.cue : null;
     if (v.cue === 'baulk' && cue.x > baulkX()) respawnCue();
     setReport('<strong>Foul – ' + v.foul + '.</strong> ' + them.name + ' gets a free shot + 1 visit.', true);
@@ -762,6 +762,8 @@ function applyVerdict(v) {
     setReport(v.msg + ' Now your second visit.');
   } else {
     if (v.result === 'switch') game.turn = 1 - game.turn;
+    // Potting a ball uses up the foul's extra visit: the run carries on, but when it ends the turn passes as normal
+    if (v.result === 'continue') game.extraVisit = false;
     setReport(v.msg);
   }
   if (v.result === 'continue') { game.fx = []; game.walls = []; }
