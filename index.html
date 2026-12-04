@@ -1675,6 +1675,7 @@ const POCKET_DEPTH = 0.13;   // how deep the pocket hole goes, so potted balls h
 const cupMat = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide });   // black inside wall of the hole
 // colours given as hex are in screen (sRGB) space, so convert them to the linear space the lighting maths uses
 const linerMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x0d0b0a).convertSRGBToLinear(), roughness: 0.85 });
+const linerWallMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x0d0b0a).convertSRGBToLinear(), roughness: 0.85, side: THREE.DoubleSide });
 
 // Build every piece of the table for the current size. Called again whenever you change table.
 function buildTable() {
@@ -1740,6 +1741,13 @@ function buildTable() {
     // laying the ring flat flips the angle direction, hence the minus signs
     const liner = layFlat(new THREE.RingGeometry(p.r - 0.006, p.r + 0.009, 64, 1, -(s0 + d), d), linerMat, RAIL_TOP + 0.0008);
     liner.position.set(p.x, RAIL_TOP + 0.0008, p.z);
+    // Line the inside of the cut-out too, from below the cloth up to the rail top. Without it the bare wood wall
+    // of the cut showed as a thin strip hanging beside each jaw, with an open gap under it (worst on the bar box,
+    // whose middle pocket jaws lean in). Kept just inside the rail's rounded lip so no wood peeks past it.
+    const w0 = start / N * Math.PI * 2 - 0.1, wd = len / N * Math.PI * 2 + 0.2, wallH = RAIL_TOP + 0.0006 + 0.012;
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(p.r - 0.0065, p.r - 0.0065, wallH, 48, 1, true, Math.PI / 2 - (w0 + wd), wd), linerWallMat);
+    wall.position.set(p.x, RAIL_TOP + 0.0006 - wallH / 2, p.z);
+    tableGroup.add(wall);
   }
 
   // --- Diamonds: little mother-of-pearl inlays on the rail top ---
