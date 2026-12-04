@@ -3687,11 +3687,16 @@ function applySync(s) {
   updateUI();
 }
 
+const CATCH_UP = new Set(['shot', 'pu', 'rematch']);
 function onData(m) {
   net.lastHeard = performance.now();
   if (!m || typeof m !== 'object') return;
   if (net.host && SPEC_RELAY.has(m.t)) specSend(m);   // your friend's shots, aim and chat go on to the spectators too
   try {
+    // Their last shot's result is already here but our copy of the shot is still rolling (we're a moment behind, or
+    // this tab was in the background and stopped drawing). Something that comes after that result (their next shot,
+    // a power-up for the next visit, a Rematch press) would be thrown away as out of date, so catch up first.
+    if (net.watch && net.watch.result && CATCH_UP.has(m.t)) applyResult(net.watch.result);
     switch (m.t) {
       case 'ping':
         if (net.spec) break;
@@ -3700,6 +3705,9 @@ function onData(m) {
       case 'hello': {   // the guest says who they are (host only)
         if (!net.host) break;
         net.friend = cleanName(m.name, 'Player 2');
+        // Same name as yours (two people who never typed one are both "Player"): tell them apart, or the scoreboard
+        // and messages like "Waiting for Player…" can't say who's who
+        if (net.friend.toLowerCase() === lobbyMyName().toLowerCase()) net.friend = net.friend.slice(0, 14) + ' 2';
         net.friendSigned = !!m.signed;
         if (!net.started) {
           // First time in: they join you in the match lobby (section 9b), and the match starts when you press Start
@@ -4532,6 +4540,7 @@ function lobbyStart() {
   lob = null; lobMsg = '';
   lobEl('matchCard').hidden = true;
   homeShow(false);
+  document.getElementById('lastShot').textContent = '';   // the last game's "Last shot" doesn't belong to this one
   newMatch();
   if (RULE.groupNames) setReport('<strong>New frame.</strong> '
     + game.players[game.breaker].name + (OPTS.brk === 'toss' ? ' wins the toss and breaks.' : ' breaks.'));
