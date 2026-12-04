@@ -3771,7 +3771,9 @@ function onData(m) {
       case 'bye': dropped(true); break;
       case 'full':   // someone else got in first (from Open games, section 9d)
         if (net.host) break;
-        if (net.spec) { watchFail('Too many people are watching that game already.'); break; }
+        // A host from before spectating existed sends a plain 'full' to anyone but the first friend
+        if (net.spec) { watchFail(m.watch ? 'Too many people are watching that game already.'
+          : "That game can't be watched yet: whoever made it needs to refresh their page to get the latest version, then start a new game."); break; }
         net.started = false; lob = null;
         netFail('That game has just filled up. Pick another one, or host your own.');
         if (lob) { lob.who = ['', 'online']; lob.names[1] = ''; lobbyRender(); }
@@ -4093,7 +4095,7 @@ function attachSpec(conn) {
   const s = { conn, name: 'Someone', heard: performance.now(), ready: false };
   conn.on('open', () => {
     if (!net.on || !net.host || net.specs.length >= SPEC_MAX) {
-      try { conn.send({ t: 'full' }); } catch (e) {}
+      try { conn.send({ t: 'full', watch: true }); } catch (e) {}
       setTimeout(() => { try { conn.close(); } catch (e) {} }, 300);
       return;
     }
