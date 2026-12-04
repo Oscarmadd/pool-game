@@ -152,6 +152,9 @@ body.home #matchCard{background:var(--bg)}
 #setCard[hidden]{display:none}
 #setCard .card{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:left;width:400px;max-width:92%}
 #setCard h2{margin:0 0 4px;text-align:center}
+#setCard .seg{display:flex;gap:6px}#setCard .seg button{flex:1;padding:0 8px;min-height:38px;font-size:15px;white-space:nowrap}
+#setCard .seg button[aria-pressed=true]{background:#342b20;color:var(--ink);border-color:var(--brass)}
+#setCard .note{font:400 13px/1.3 Barlow,sans-serif;color:var(--dim);margin:-4px 0 0}
 #setCard h3{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin:6px 0 0}
 /* Account and Leaderboards (section 13): full-screen pages, like the main menu, with a back arrow top left */
 .page{position:fixed;inset:0;z-index:21;display:flex;flex-direction:column;overflow:hidden;
@@ -440,7 +443,7 @@ body.home #netCard{z-index:22}
   <aside id="menu" role="dialog" aria-label="Menu">
     <div class="mh"><h1>Pool</h1><button id="menuClose" aria-label="Close menu" title="Close (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <section><h3>Game</h3>
-      <div class="mrow"><button id="homeBtn" title="Back to the main menu">Main menu</button><button id="matchBtn" title="Game mode, players, table and rules, and inviting a friend">Match lobby</button><button id="setBtn" title="Push-in and tips">Settings</button></div>
+      <div class="mrow"><button id="homeBtn" title="Back to the main menu">Main menu</button><button id="matchBtn" title="Game mode, players, table and rules, and inviting a friend">Match lobby</button><button id="setBtn" title="Push-in, tips and frame rate cap">Settings</button></div>
       <button id="watchLinkBtn" hidden title="A link for anyone who wants to watch this game">Copy watch link</button>
     </section>
     <section id="acctSec" hidden><h3>Account</h3>
@@ -473,6 +476,9 @@ body.home #netCard{z-index:22}
     <h3>View</h3>
     <button class="tog" id="pushBtn" aria-pressed="false"><i></i><span>Push-in<small>Camera eases forward a little as you pull the cue back. Straight in, never turns.</small></span></button>
     <button class="tog" id="tipsBtn" aria-pressed="true"><i></i><span>Tips<small>How-to-play hints under the score.</small></span></button>
+    <h3>Frame rate cap</h3>
+    <div class="seg" id="fpsSeg" role="group" aria-label="Frame rate cap"><button data-fps="30">30</button><button data-fps="60">60</button><button data-fps="120">120</button><button data-fps="0">No cap</button></div>
+    <p class="note">Most frames drawn per second. Lower uses less CPU and battery; shots play out the same either way.</p>
     <button id="setClose">Done</button>
   </div></div>
   <div id="netCard" hidden><div class="card" role="dialog" aria-labelledby="netTitle">
@@ -3040,6 +3046,19 @@ tipsBtn.addEventListener('click', () => {
   tipsOn = !tipsOn; showTips();
   try { localStorage.setItem('pool-tips', tipsOn ? 'on' : 'off'); } catch (e) {}
 });
+// Frame rate cap (remembered in this browser). A fast monitor (120-240 Hz) otherwise runs the whole game loop that
+// many times a second. 0 = no cap (as fast as the screen refreshes).
+const FPS_CAPS = [30, 60, 120, 0];
+let fpsCap = 60;
+try { const v = parseInt(localStorage.getItem('pool-fps'), 10); if (FPS_CAPS.includes(v)) fpsCap = v; } catch (e) {}
+const fpsSeg = document.getElementById('fpsSeg');
+function showFps() { for (const b of fpsSeg.children) b.setAttribute('aria-pressed', +b.dataset.fps === fpsCap); }
+showFps();
+fpsSeg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  fpsCap = +b.dataset.fps; showFps();
+  try { localStorage.setItem('pool-fps', fpsCap); } catch (e) {}
+});
 
 // ================================================================
 // 8. CAMERA FIT, DRAWING AND THE MAIN LOOP
@@ -3479,9 +3498,18 @@ function viewChanged() {
 // Remember what the picture just drawn looked like
 function viewDrawn() { viewKey = Float64Array.from(viewNums); fadeKey = Float64Array.from(fadeNums); }
 let physTime = 0;
-let last = performance.now();
+let last = performance.now(), frameDue = 0;
 function frame(now) {
-  const dt = Math.min(0.033, (now - last) / 1000);
+  // Frame rate cap: skip this screen refresh if the next frame isn't due yet. Due times step on by exactly one
+  // interval, so e.g. 60 on a 144 Hz screen still averages 60 (not 48). 1 ms of slack absorbs timer jitter.
+  if (fpsCap) {
+    const gap = 1000 / fpsCap;
+    if (now < frameDue - 1) { requestAnimationFrame(frame); return; }
+    frameDue = now - frameDue > gap ? now + gap : frameDue + gap;   // fell well behind (tab hidden, a stall): start afresh
+  }
+  // Physics catches up on the real time that passed, in its own fixed steps, so a shot plays out exactly the same
+  // at any frame rate. The limit (long enough for a 30 fps frame) only stops a stall turning into a big jump.
+  const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   if (state === 'moving' && !(net.watch && net.watch.done)) {
     physTime += dt * admin.timeScale;   // admin panel slow motion (just on your own screen)
