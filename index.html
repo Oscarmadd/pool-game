@@ -877,6 +877,9 @@ try { const o = JSON.parse(localStorage.getItem('pool-lobby') || 'null');
 // shot at the black, and the black going in any other pocket loses the frame.
 const needCall = () => OPTS.call && !!RULE.groupNames && !RULE.training && !game.isBreak && !game.over
   && !!game.players[game.turn].group && ballsLeft(game.players[game.turn].group) === 0;
+// On the black with no pocket called yet, on your own turn: no getting down on the shot, no cue, no aiming or power
+// until a pocket is picked (the computer calls its own; the admin panel's finder lines up shots on its own terms).
+const callLocked = () => needCall() && game.call < 0 && state === 'aim' && myTurn() && !admin.open;
 const cleanCall = c => Number.isInteger(c) && c >= 0 && c < POCKETS.length ? c : -1;   // (it can come from the other player's browser)
 // A pocket's name as you see it from overhead: top/bottom, then left/middle/right (the baulk end is on the left)
 const pocketName = i => {
@@ -2228,7 +2231,7 @@ function cueTiltNeeded() {
 }
 
 function updateAimVisuals() {
-  const aiming = state === 'aim' && !cue.potted && !game.over;
+  const aiming = state === 'aim' && !cue.potted && !game.over && !callLocked();
   cueGroup.visible = aiming;
   const now = performance.now(), dt = Math.min(0.1, (now - cueTiltT) / 1000);
   cueTiltT = now;
@@ -2418,10 +2421,13 @@ el.addEventListener('pointerdown', e => {
       placeCue(p);
       return;
     }
+    // On the black: nothing happens until a pocket is called (a click on a pocket is taken by section 12b first)
+    if (callLocked()) { callNag(); return; }
     // Pressing anywhere else gets you down on the shot
     autoAim();
     setView('cue');
   }
+  if (callLocked()) return;   // never draw back the cue before the call
   gesture = { x0: e.clientX, y0: e.clientY, lastX: e.clientX, mode: null };
   power = 0; updatePower();
   el.setPointerCapture(e.pointerId);
@@ -2434,7 +2440,7 @@ const release = () => {
   gesture = null;
   if (take && state === 'aim' && needCall() && game.call < 0) {   // on the black: no shot until a pocket is called
     power = 0; updatePower();
-    setReport('<strong>Call your pocket first.</strong> Click the pocket you\'re potting the black in.', true);
+    callNag();
     return;
   }
   if (take && state === 'aim') { const pw = power; strokeThrough(pw, () => { power = pw; shoot(); }); }   // the cue comes through, then hits
@@ -2719,7 +2725,8 @@ addEventListener('keydown', e => {
   if (looking) return;   // no aiming, spin or ball in hand while just looking
   // With ball in hand you can pop back up (V or Esc) to move the white again
   if ((e.key === 'v' || e.key === 'V' || e.key === 'Escape') && canPlace() && view === 'cue') { e.escUsed = true; setView('top'); return; }
-  if ((e.key === 'v' || e.key === 'V') && view === 'top') { autoAim(); setView('cue'); return; }
+  if ((e.key === 'v' || e.key === 'V') && view === 'top') { if (callLocked()) callNag(); else { autoAim(); setView('cue'); } return; }
+  if (callLocked()) return;   // no aiming or spin until the black's pocket is called
   const k = e.key.toLowerCase();
   if (view === 'cue' && 'wasdx'.includes(k) && k.length === 1) {
     if (k === 'x') setSpin(0, 0);
@@ -3311,7 +3318,11 @@ function updateCamera(dt) {
       view = pendingView; pendingView = null;
       updateUI();
     }
-  } else goal = view === 'cue' && !game.over && !cue.potted ? 1 : 0;
+  } else {
+    // On the black with no pocket called: stay (or go back) up overhead until one is picked
+    if (view === 'cue' && !looking && callLocked() && !gesture && !stroke.on) { view = 'top'; updateUI(); }
+    goal = view === 'cue' && !game.over && !cue.potted ? 1 : 0;
+  }
   camBlend += Math.sign(goal - camBlend) * Math.min(Math.abs(goal - camBlend), dt / SWOOP_TIME);
   updateTopPose(dt);
   updateViewLift(dt);
@@ -6191,6 +6202,9 @@ const callMats = {
 };
 let callRings = [], callRingsFor = null;
 const callCanPick = () => needCall() && state === 'aim' && !pendingView && !(replay && replay.on) && myTurn() && wallPick.i < 0;
+function callNag() {
+  setReport('<strong>Call your pocket first.</strong> Click the pocket you\'re potting the black in.', true);
+}
 function setCall(qi) {
   if (qi < 0 || qi === game.call) return;
   const first = game.call < 0;
@@ -6239,8 +6253,7 @@ function callUI(h, v, look) {
   if (game.call < 0) {
     h.hidden = false; h.dataset.call = '1';
     h.textContent = "You're on the black: click the pocket you're calling for it"
-      + (v === 'cue' && !look ? ', then aim and shoot as normal'
-        : game.ballInHand && game.ballInHand !== 'baulk-optional' ? '' : " and you'll go down on the shot");
+      + (game.ballInHand && game.ballInHand !== 'baulk-optional' ? ' (you can still move the white first)' : " and you'll go down on the shot");
   } else if (v === 'top' && !look && !game.ballInHand) {
     h.hidden = false;
     h.textContent = 'Black called: ' + pocketName(game.call) + ' pocket · click another pocket to change it · press anywhere else to get down on the shot';
