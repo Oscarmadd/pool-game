@@ -20,11 +20,13 @@ Pick these from the **Rules** menu:
 - **Blackball + power-ups**: the same rules, but every visit the player at the table gets an attack power-up and the other player gets a defence one. Each has to be used before the shot is struck (press **Use** on the card, or Q). It works online and on one screen, where E is for the player who isn't at the table. The power-ups are in `POWERUPS` in `index.html`.
 - **Free play**: no rules, just practice.
 
+Every game is a single frame. When it ends, press **Rematch** to play the same opponent again (the other player breaks; online, both of you have to press it) or **Main menu** to stop. The scoreboard keeps a running tally until you start a new game from the lobby.
+
 Online play (peer to peer, through PeerJS) is under the **Online** button.
 
 ## Playing the computer
 
-Open **Match** and set either player to **CPU easy**, **CPU medium** or **CPU hard**. It takes effect straight away and is remembered in this browser. The computer plays every rule set except Free play, including ball in hand, safeties, match play and the power-ups mode. It's for games on one screen only, not online. The code is in section 11 of `index.html`, and the levels are in `CPU_LEVELS`.
+Open **Match** and set either player to **CPU easy**, **CPU medium** or **CPU hard**. It takes effect straight away and is remembered in this browser. The computer plays every rule set except Free play, including ball in hand, safeties and the power-ups mode. It's for games on one screen only, not online. The code is in section 11 of `index.html`, and the levels are in `CPU_LEVELS`.
 
 ## Accounts and leaderboards
 
