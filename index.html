@@ -5254,11 +5254,15 @@ function showPath(path, target) {
 }
 
 // Higher is better: a clean pot scores 3, potting but losing the white 2, hitting it right 1 to 2, a miss below 0
+const FIND_SOFT = 0.85;   // the finder would rather pot at this power or under
 const shotScore = r => r.potted ? (r.cueIn ? 2 : 3) : r.hit ? 2 - Math.min(1, r.pocketNear / 0.4) : -Math.min(1, r.near) - 1;
 
 function* findShot(target, needCush, useSpin) {
   const rnd = () => Math.random();
-  const mk = (ang, pw, sx, sy) => ({ ax: Math.cos(ang), az: Math.sin(ang), power: Math.min(1, Math.max(0.05, pw)), sx: useSpin ? sx : 0, sy: useSpin ? sy : 0, ps: admin.powerScale });
+  const mk = (ang, pw, sx, sy) => {
+    const d = Math.max(1, Math.hypot(sx, sy));   // spin has to be on the ball, as setSpin keeps it, or the shot played isn't the one tried
+    return { ax: Math.cos(ang), az: Math.sin(ang), power: Math.min(1, Math.max(0.05, pw)), sx: useSpin ? sx / d : 0, sy: useSpin ? sy / d : 0, ps: admin.powerScale };
+  };
   const tries = [];
   // Straight-in ideas first: aim at the "ghost ball" spot that sends the target at each pocket
   if (needCush === 0) for (const q of POCKETS) {
@@ -5273,10 +5277,20 @@ function* findShot(target, needCush, useSpin) {
   for (let i = 0; i < wide; i++) tries.push(mk(rnd() * Math.PI * 2, 0.35 + rnd() * 0.65, rnd() * 2 - 1, rnd() * 2 - 1));
   const scored = [];
   let n = 0;
+  // A pot near full power looks odd from a player who's been potting at normal pace, so a hard one is kept
+  // in reserve while it carries on for a while longer looking for a softer one
+  let hard = null;
+  const take = (p, r) => {
+    if (p.power <= FIND_SOFT) return { p, r, n, target: target.n };
+    if (!hard) hard = { p, r, n, target: target.n };
+    return null;
+  };
+  const enough = () => hard && n - hard.n > 500 ? Object.assign(hard, { n }) : null;
   for (const p of tries) {
     const r = simulate(p, target, needCush); n++;
     scored.push({ p, r, s: shotScore(r) });
-    if (r.potted && !r.cueIn) return { p, r, n, target: target.n };
+    if (r.potted && !r.cueIn) { const ok = take(p, r); if (ok) return ok; }
+    if (enough()) return hard;
     yield n;
   }
   // Fine-tune the best few: nudge the angle, power and spin, keep whatever does better, and nudge less over time
@@ -5288,12 +5302,13 @@ function* findShot(target, needCush, useSpin) {
       const p = mk(a, b.power + (rnd() - 0.5) * 0.25 * size, Math.max(-1, Math.min(1, b.sx + (rnd() - 0.5) * 0.6 * size)), Math.max(-1, Math.min(1, b.sy + (rnd() - 0.5) * 0.6 * size)));
       const r = simulate(p, target, needCush); n++;
       const sc = shotScore(r);
-      if (r.potted && !r.cueIn) return { p, r, n, target: target.n };
+      if (r.potted && !r.cueIn) { const ok = take(p, r); if (ok) return ok; }
+      if (enough()) return hard;
       if (sc > best.s) best = { p, r, s: sc }; else size = Math.max(0.05, size * 0.93);
       yield n;
     }
   }
-  return null;
+  return hard ? Object.assign(hard, { n }) : null;
 }
 function finderStop(msg) {
   finder.run = null;
@@ -5331,41 +5346,84 @@ admEl('admFind').addEventListener('click', () => {
   };
   requestAnimationFrame(work);
 });
-// Put the cue on the found shot: aim, spin and power, and get down behind it
-function adminLineUp() {
+// Everything here moves the cue the way a person's hand would, because the other player (and anyone
+// watching) sees our aim and pull-back live: nothing snaps onto the line, and no two shots run the same.
+const rr = (a, b) => a + Math.random() * (b - a);
+const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+const setAimA = a => { aim = { x: Math.cos(a), z: Math.sin(a) }; };
+// A move from wherever the aim is when the step starts to angle `to`
+function aimTo(to, dur) {
+  let from = null;
+  return { dur, fn: k => { if (from === null) from = Math.atan2(aim.z, aim.x); setAimA(from + wrapA(to - from) * k); } };
+}
+const hold = (lo, hi) => ({ dur: rr(lo, hi), fn: () => {} });
+// Aiming onto angle a1 like with the mouse: a sweep that stops a bit short of the line or just past it,
+// a look, a smaller correction that's still a hair out, then a fine nudge or two onto it.
+function humanAimSteps(a1) {
+  const da = Math.abs(wrapA(a1 - Math.atan2(aim.z, aim.x))), sgn = () => Math.random() < 0.5 ? -1 : 1;
+  const steps = [];
+  if (da > 0.02) {   // the big turn is unhurried (well under a quarter turn a second) so the camera behind the cue turns gently
+    const miss = Math.min(0.07, da * rr(0.04, 0.12) + rr(0.006, 0.02)) * sgn();
+    steps.push(hold(120, 380), aimTo(a1 + miss, 380 + da * 800 + rr(0, 180)), hold(220, 520));
+  }
+  steps.push(aimTo(a1 + rr(0.0018, 0.006) * sgn(), rr(260, 460)), hold(250, 650));
+  if (Math.random() < 0.55) steps.push(aimTo(a1 + rr(0.0006, 0.0016) * sgn(), rr(160, 280)), hold(180, 420));
+  steps.push(aimTo(a1, rr(160, 300)));
+  return steps;
+}
+// Get down on the found shot and aim onto it by hand (spin and power are set when you take it)
+function adminLineUp(then) {
   const f = finder.found; if (!f) return;
   if (admin.moving) adminMoveMode(false);
-  aim = { x: f.p.ax, z: f.p.az };
-  setSpin(f.p.sx, f.p.sy);
-  power = 0; updatePower();   // cue rests by the ball; Take the shot draws it back
   looking = false; gesture = null; pendingView = null; frozen = false;
   setView('cue');
+  const p0 = power;
+  runStroke([
+    { wait: () => camBlend >= 1 && glideT >= 1 && !pendingView },   // camera down on the shot
+    { dur: p0 ? 300 : 1, fn: k => { power = p0 * (1 - k); updatePower(); } },
+    ...humanAimSteps(Math.atan2(f.p.az, f.p.ax)),
+  ], () => { aim = { x: f.p.ax, z: f.p.az }; adminRefresh(); if (then) then(); },
+     () => state !== 'aim' || game.over || !finder.found || ballState().join('|') !== f.key);
+  adminRefresh();
 }
-// Take the shot like a person would: get down on it, settle the aim and spin, a couple of small practice
-// strokes, a slow draw back, a short pause, then through. The shot itself is exactly the one that was found.
-admEl('admTake').addEventListener('click', () => {
+// Take the shot like a person would: check the line, set the spin, a few practice strokes that are never quite
+// the same, an uneven draw back, a short pause, then through. The shot itself is exactly the one that was found.
+function adminTake(linedUp) {
   const f = finder.found;
   if (!f || stroke.on || !admCanEdit() || !myTurn() || game.over || ballState().join('|') !== f.key) return;
+  const a1 = Math.atan2(f.p.az, f.p.ax), off = Math.abs(wrapA(a1 - Math.atan2(aim.z, aim.x)));
+  if (!linedUp && (view !== 'cue' || looking || off > 0.0004)) { adminLineUp(() => adminTake(true)); return; }
   admin.powerScale = f.p.ps; admEl('admPower').value = Math.round(f.p.ps * 100); admEl('admPowerVal').textContent = Math.round(f.p.ps * 100) + '%';
-  if (view !== 'cue' || looking) adminLineUp();
-  const a0 = Math.atan2(aim.z, aim.x), a1 = Math.atan2(f.p.az, f.p.ax), da = Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0));
-  const sx0 = spin.x, sy0 = spin.y, p0 = power, pw = f.p.power, feather = Math.min(0.07, pw * 0.4);
-  const setPow = v => { power = v; updatePower(); };
-  runStroke([
-    { wait: () => camBlend >= 1 && glideT >= 1 && !pendingView },                         // camera down on the shot
-    { dur: 700, fn: k => { const a = a0 + da * k; aim = { x: Math.cos(a), z: Math.sin(a) }; setSpin(sx0 + (f.p.sx - sx0) * k, sy0 + (f.p.sy - sy0) * k); setPow(p0 * (1 - k)); } },
-    { dur: 380, fn: k => setPow(feather * k) }, { dur: 380, fn: k => setPow(feather * (1 - k)) },   // practice strokes
-    { dur: 380, fn: k => setPow(feather * k) }, { dur: 380, fn: k => setPow(feather * (1 - k)) },
-    { dur: 250, fn: () => {} },
-    { dur: 900 + pw * 900, fn: k => setPow(pw * k) },                                     // slow draw back
-    { dur: 350, fn: () => {} },                                                          // pause
-  ], () => {
-    aim = { x: f.p.ax, z: f.p.az }; setSpin(f.p.sx, f.p.sy);
+  const sx0 = spin.x, sy0 = spin.y, pw = f.p.power, feather = Math.min(0.07, pw * 0.4);
+  const setPow = v => { power = Math.max(0, Math.min(1, v)); updatePower(); };
+  const steps = [hold(250, 700)];
+  if (Math.abs(f.p.sx - sx0) + Math.abs(f.p.sy - sy0) > 0.01)   // put the tip where it needs to be, then settle again
+    steps.push({ dur: rr(450, 750), fn: k => setSpin(sx0 + (f.p.sx - sx0) * k, sy0 + (f.p.sy - sy0) * k) }, hold(200, 500));
+  if (Math.random() < 0.4) steps.push(aimTo(a1 + rr(0.0006, 0.0014) * (Math.random() < 0.5 ? -1 : 1), rr(150, 260)), hold(150, 350), aimTo(a1, rr(150, 260)));
+  for (let i = 0, n = 1 + Math.floor(Math.random() * 3); i < n; i++) {   // practice strokes, 1 to 3
+    const amp = feather * rr(0.55, 1.35), out = rr(280, 460), back = rr(260, 420);
+    steps.push({ dur: out, fn: k => setPow(amp * k) }, { dur: back, fn: k => setPow(amp * (1 - k)) });
+    if (Math.random() < 0.35) steps.push(hold(80, 260));
+  }
+  steps.push(hold(200, 550));
+  const draw = 750 + pw * rr(700, 1000);
+  const style = Math.random();
+  if (style < 0.35 && pw > 0.15) {          // draws most of the way, a little hitch, then the rest
+    const mid = pw * rr(0.5, 0.75);
+    steps.push({ dur: draw * 0.6, fn: k => setPow(mid * k) }, hold(90, 240), { dur: draw * 0.45, fn: k => setPow(mid + (pw - mid) * k) });
+  } else if (style < 0.7 && pw < 0.93) {   // goes a touch too far and eases back to the power wanted
+    const over = Math.min(1, pw * rr(1.04, 1.1) + 0.01);
+    steps.push({ dur: draw, fn: k => setPow(over * k) }, hold(60, 180), { dur: rr(220, 380), fn: k => setPow(over + (pw - over) * k) });
+  } else steps.push({ dur: draw, fn: k => setPow(pw * k) });
+  steps.push(hold(220, 600));                                                    // pause
+  runStroke(steps, () => {
+    aim = { x: f.p.ax, z: f.p.az }; setSpin(f.p.sx, f.p.sy); setPow(pw);
     finder.found = null;
     strokeThrough(pw, () => { aim = { x: f.p.ax, z: f.p.az }; setSpin(f.p.sx, f.p.sy); power = pw; shoot(); adminRefresh(); });
   }, () => state !== 'aim' || game.over || ballState().join('|') !== f.key);
   adminRefresh();
-});
+}
+admEl('admTake').addEventListener('click', () => adminTake());
 
 // ---- Cue animation (also used for normal shots: when you let go, the cue comes through before it hits) ----
 // While it runs, the table ignores presses and the aim keys, so nothing can change the shot mid-stroke.
