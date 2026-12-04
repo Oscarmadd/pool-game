@@ -818,7 +818,6 @@ const RULESETS = {
       if (s.cuePotted) foul = 'cue ball went in-off';
       else if (s.firstHit === null) foul = "cue ball didn't hit anything";
       else if (!on(s.firstHit)) foul = 'hit ' + nm(s.firstHit) + ' first';
-      else if (!s.potted.some(on) && !s.cushionAfterHit) foul = 'no ball hit a cushion after contact';
       else if (!open && !g.freeShot && colours.some(n => groupOf(n) !== me.group) && !colours.some(n => groupOf(n) === me.group))
         foul = "potted your opponent's ball without one of your own";
 
@@ -1781,7 +1780,6 @@ function hitCushion(into, b) {
   if (!shot || into > -0.02) return;
   shot.cushions++;
   if (b === cue && shot.firstHit === null) shot.cueFirst = (shot.cueFirst || 0) + 1;   // white off cushions before it hits a ball
-  if (shot.firstHit !== null) shot.cushionAfterHit = true;   // legal-shot rule: a cushion must be hit AFTER first contact
 }
 
 // Balls that are currently dropping into a pocket (just for the animation – physics already counts them as potted)
@@ -1846,7 +1844,7 @@ function strike(p) {
   // Everything the rules need to know about this shot gets recorded in here as it plays out
   seedAim(p);   // decides where the cue points for the next shot
   shot = { number: ++shotCount, power: Math.round(p.power * 100), firstHit: null, potted: [], cushions: 0,
-           cushionAfterHit: false, cuePotted: false, isBreak: game.isBreak, freeShot: game.freeShot, crossed: new Set(),
+           cuePotted: false, isBreak: game.isBreak, freeShot: game.freeShot, crossed: new Set(),
            call: cleanCall(p.call), blackPocket: -1 };
   state = 'moving'; power = 0; updatePower();
   physTime = 0;
@@ -5183,7 +5181,7 @@ function simulate(p, target, needCush) {
   const saved = balls.map(b => [b.x, b.z, b.vx, b.vz, b.ux, b.uz, b.side, b.potted]);
   const savedShot = shot, savedFalling = falling;
   admin.sim = true; falling = [];
-  shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cushionAfterHit: false, cuePotted: false,
+  shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cuePotted: false,
            isBreak: game.isBreak, freeShot: game.freeShot, crossed: new Set(), cueFirst: 0 };
   let near = Infinity, pocketNear = Infinity, hit = false;
   try {
@@ -5213,7 +5211,7 @@ function tracePath(p) {
   const saved = balls.map(b => [b.x, b.z, b.vx, b.vz, b.ux, b.uz, b.side, b.potted]);
   const savedShot = shot, savedFalling = falling;
   admin.sim = true; falling = [];
-  shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cushionAfterHit: false, cuePotted: false,
+  shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cuePotted: false,
            isBreak: game.isBreak, freeShot: game.freeShot, crossed: new Set(), cueFirst: 0 };
   const path = {}, gone = new Set();
   for (const b of balls) if (b.potted) gone.add(b.n);   // already off the table: nothing to draw
@@ -5677,7 +5675,7 @@ function cpuSim(p, spot, lv, tgt, quick) {
   admin.sim = true; falling = [];
   try {
     if (spot) { cue.x = spot.x; cue.z = spot.z; }
-    shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cushionAfterHit: false, cuePotted: false,
+    shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cuePotted: false,
              isBreak: game.isBreak, freeShot: game.freeShot, crossed: new Set(), cueFirst: 0, call: cleanCall(p.call), blackPocket: -1 };
     shotFx = makeFx(p);
     launchCue(p);
@@ -6094,7 +6092,7 @@ function trainSim(ang, pw, qi, keep) {
   const res = { ok: false, cuePts: keep ? [[cue.x, cue.z]] : null, objPts: keep ? [[b.x, b.z]] : null, cueCush: 0, objCush: 0 };
   admin.sim = true; falling = [];
   try {
-    shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cushionAfterHit: false, cuePotted: false,
+    shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cuePotted: false,
              isBreak: false, freeShot: false, crossed: new Set(), cueFirst: 0 };
     shotFx = NO_FX;
     launchCue(cpuShot(ang, pw, 0, 0));
