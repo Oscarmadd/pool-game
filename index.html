@@ -2943,7 +2943,7 @@ function placeSound(x, z) {
 // key = what made it (a pair of balls, a ball and a cushion…), so the same contact can't machine-gun.
 function play(name, hard, vol, x, z, key) {
   if (recSounds && replayRec && replayRec.live) replayRec.sounds.push([replayRec.clock, name, hard, vol, x, z, key]);   // for the replay
-  if (!audioReady() || vol < 0.004) return;
+  if (bgQuiet || !audioReady() || vol < 0.004) return;
   const ctx = sound.ctx, t = Math.max(ctx.currentTime, sound.at);
   if (key !== undefined) {
     const prev = sound.last.get(key);
@@ -3512,7 +3512,51 @@ function viewChanged() {
 // Remember what the picture just drawn looked like
 function viewDrawn() { viewKey = Float64Array.from(viewNums); fadeKey = Float64Array.from(fadeNums); }
 let physTime = 0;
-let last = performance.now(), frameDue = 0;
+let last = performance.now(), frameDue = 0, lastFrame = 0;
+// Play the shot on for dt seconds of real time (at most maxSteps physics steps)
+function runPhysics(dt, maxSteps) {
+  if (state !== 'moving' || (net.watch && net.watch.done)) return;
+  physTime += dt * admin.timeScale;   // admin panel slow motion (just on your own screen)
+  let stopped = false;
+  const audioT = sound.ctx ? sound.ctx.currentTime + 0.025 : 0;
+  for (let i = 0; physTime >= PHYS_H && i < maxSteps; i++) {
+    physTime -= PHYS_H;
+    sound.at = audioT + i * PHYS_H / admin.timeScale;   // each hit sounds at its own moment, not all at once per frame
+    if (replayRec && replayRec.live) replayRec.clock += PHYS_H;
+    recSounds = true; step(PHYS_H); recSounds = false;
+    if (!anyMoving()) { stopped = true; break; }
+  }
+  sound.at = 0;
+  syncMeshes(dt);
+  if (stopped) {
+    if (net.watch) net.watch.done = true;   // watching a friend's shot: wait for their result
+    else { finishShot(); syncMeshes(); }
+  }
+}
+// In the background. A hidden tab (another tab in front, the window minimised) gets no animation frames at all,
+// and its timers are slowed right down, so the main loop stops. Online, that meant no pings: after 9 seconds the
+// other player's page decided you'd gone, and a shot in progress never finished, so they waited for its result.
+// A tiny worker's timer isn't slowed, so it wakes the page every half second, and while no frames are coming it
+// keeps the game going without drawing: pings, the shot playing out in real time (silently), its result sent.
+let bgQuiet = false;   // silences the shot's sounds while nobody can see the table (they'd only come in bursts)
+function bgTick() {
+  const now = performance.now();
+  if (now - lastFrame < 400) return;   // frames are coming: the main loop is doing all this
+  if (!net.on) { last = now; return; }
+  bgQuiet = true;
+  try {
+    runPhysics(Math.min(2, (now - last) / 1000), 4000);
+    last = now;
+    netTick(now);
+  } catch (e) { console.error('background tick', e); }
+  bgQuiet = false;
+}
+(function bgTimer() {
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 500)'], { type: 'text/javascript' })));
+    w.onmessage = bgTick;
+  } catch (e) { setInterval(bgTick, 500); }   // no workers: a plain timer (slowed down, but still better than nothing)
+})();
 function frame(now) {
   // Frame rate cap: skip this screen refresh if the next frame isn't due yet. Due times step on by exactly one
   // interval, so e.g. 60 on a 144 Hz screen still averages 60 (not 48). 1 ms of slack absorbs timer jitter.
@@ -3524,25 +3568,8 @@ function frame(now) {
   // Physics catches up on the real time that passed, in its own fixed steps, so a shot plays out exactly the same
   // at any frame rate. The limit (long enough for a 30 fps frame) only stops a stall turning into a big jump.
   const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
-  if (state === 'moving' && !(net.watch && net.watch.done)) {
-    physTime += dt * admin.timeScale;   // admin panel slow motion (just on your own screen)
-    let stopped = false;
-    const audioT = sound.ctx ? sound.ctx.currentTime + 0.025 : 0;
-    for (let i = 0; physTime >= PHYS_H && i < 40; i++) {
-      physTime -= PHYS_H;
-      sound.at = audioT + i * PHYS_H / admin.timeScale;   // each hit sounds at its own moment, not all at once per frame
-      if (replayRec && replayRec.live) replayRec.clock += PHYS_H;
-      recSounds = true; step(PHYS_H); recSounds = false;
-      if (!anyMoving()) { stopped = true; break; }
-    }
-    sound.at = 0;
-    syncMeshes(dt);
-    if (stopped) {
-      if (net.watch) net.watch.done = true;   // watching a friend's shot: wait for their result
-      else { finishShot(); syncMeshes(); }
-    }
-  }
+  last = now; lastFrame = now;
+  runPhysics(dt, 40);
   netTick(now);
   updateFalling(dt);
   recTick(dt);
