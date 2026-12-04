@@ -186,6 +186,20 @@ body.home #matchCard{background:var(--bg)}
 #fbCard .btns{display:flex;gap:8px}#fbCard .btns button{flex:1}
 #fbCard .main{border-color:var(--brass);color:var(--brass)}
 #fbCard[data-busy] button,#fbCard[data-busy] textarea,#fbCard[data-busy] input{opacity:.6;pointer-events:none}
+#fbCard .link{background:none;border:none;min-height:28px;padding:0;color:var(--brass);font:500 14px Barlow,sans-serif;text-decoration:underline;text-underline-offset:3px;align-self:center}
+#fbCard .link:hover{background:none;color:var(--ink)}
+/* Feedback inbox: admins only (the database refuses everyone else too) */
+#fbInbox .seg{display:flex;gap:6px;flex-wrap:wrap;width:min(520px,100%)}#fbInbox .seg button{flex:1;min-height:36px;font-size:15px}
+#fbInbox .seg button[aria-pressed=true]{background:#342b20;color:var(--ink);border-color:var(--brass)}
+#fbList{display:flex;flex-direction:column;gap:12px}
+#fbList article{border:1px solid #3d352d;border-radius:12px;background:linear-gradient(180deg,#221e19,#191613);padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+#fbList .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--dim)}
+#fbList .top b{color:var(--ink);font-weight:600}
+#fbList .top i{font:600 11px/1.6 "Barlow Condensed",sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;border:1px solid #4a4037;border-radius:4px;padding:0 8px;color:var(--dim)}
+#fbList .top i.bug{color:#ef8a6d;border-color:#7a4536}#fbList .top i.idea{color:var(--brass);border-color:color-mix(in srgb,var(--brass) 60%,transparent)}
+#fbList .top .grow{flex:1}#fbList .top button{min-height:30px;padding:0 12px;font-size:14px}
+#fbList .msg{font:400 16px/1.4 Barlow,sans-serif;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+#fbList .ctx{font-size:12px;color:var(--dim);overflow-wrap:anywhere}
 /* Account and Leaderboards (section 13): full-screen pages, like the main menu, with a back arrow top left */
 .page{position:fixed;inset:0;z-index:21;display:flex;flex-direction:column;overflow:hidden;
   background:radial-gradient(ellipse 70% 55% at 50% 0%,#2b2219 0,rgba(43,34,25,0) 70%),var(--bg)}
@@ -578,7 +592,16 @@ body.home #netCard{z-index:22}
     <p class="err" id="fbErr" role="alert"></p>
     <p class="ok" id="fbOk" role="status"></p>
     <div class="btns"><button id="fbClose">Cancel</button><button id="fbSend" class="main">Send</button></div>
+    <button class="link" id="fbRead" hidden type="button">Read everyone's feedback</button>
   </div></div>
+  <div id="fbInbox" class="page" hidden role="dialog" aria-labelledby="fbInTitle">
+    <div class="ph"><button class="back" id="fbInClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="fbInTitle">Feedback</h2><span class="grow"></span><button id="fbInRefresh">Refresh</button></div>
+    <div class="pbody"><div class="pin">
+      <div class="seg" id="fbInKind" role="group" aria-label="Show"><button data-k="" aria-pressed="true">All</button><button data-k="bug" aria-pressed="false">Bugs</button><button data-k="idea" aria-pressed="false">Ideas</button><button data-k="other" aria-pressed="false">Other</button></div>
+      <p class="small" id="fbInNote"></p>
+      <div id="fbList"></div>
+    </div></div>
+  </div>
   <div id="netCard" hidden><div class="card" role="dialog" aria-labelledby="netTitle">
     <h2 id="netTitle">Play online</h2>
     <p id="netText"></p>
@@ -5262,6 +5285,7 @@ function fbShow(on) {
   if (!signed && !fbEl('fbName').value) { try { fbEl('fbName').value = localStorage.getItem('pool-name') || ''; } catch (e) {} }
   fbEl('fbNote').textContent = signed ? 'Sent as ' + acct.name + '.' : '';
   fbEl('fbErr').textContent = ''; fbEl('fbOk').textContent = '';
+  fbEl('fbRead').hidden = !isAdmin();
   fbEl('fbMsg').focus({ preventScroll: true });
 }
 function fbSetKind(k) {
@@ -5297,6 +5321,69 @@ fbEl('fbClose').addEventListener('click', () => fbShow(false));
 fbEl('fbCard').addEventListener('click', e => { if (e.target.id === 'fbCard') fbShow(false); });
 fbEl('homeFb').addEventListener('click', () => fbShow(true));
 fbEl('fbBtn').addEventListener('click', () => fbShow(true));
+
+// Feedback inbox, for admins only: the link to it only shows for isAdmin() accounts, and the database's read_feedback /
+// delete_feedback (supabase/migrations/20261204160000_feedback_admin.sql) check the account again, so nobody else gets
+// a single message even by calling them directly. Newest first; Delete asks once more on the same button.
+const fbIn = { rows: [], kind: '', busy: false };
+function fbInOpen(on) {
+  if (on && !isAdmin()) return;
+  fbEl('fbInbox').hidden = !on;
+  if (on) { fbShow(false); setMenu(false); fbInLoad(); }
+}
+async function fbInLoad() {
+  if (fbIn.busy) return;
+  fbIn.busy = true; fbEl('fbInNote').textContent = 'Loading…';
+  try {
+    if (!acct.sb) throw new Error('Not connected to the database.');
+    const { data, error } = await acct.sb.rpc('read_feedback', { lim: 500 });
+    if (error) throw new Error(/read_feedback|schema cache|function/i.test(error.message) ? 'The database hasn\'t had the feedback-reading update yet (supabase/migrations/20261204160000_feedback_admin.sql).' : error.message);
+    fbIn.rows = data || [];
+    fbEl('fbInNote').textContent = '';
+  } catch (e) { fbIn.rows = []; fbEl('fbInNote').textContent = e.message || String(e); }
+  fbIn.busy = false;
+  fbInDraw();
+}
+function fbInDraw() {
+  for (const b of fbEl('fbInKind').children) b.setAttribute('aria-pressed', String(b.dataset.k === fbIn.kind));
+  const list = fbEl('fbList'), rows = fbIn.rows.filter(r => !fbIn.kind || r.kind === fbIn.kind);
+  list.textContent = '';
+  if (!fbEl('fbInNote').textContent) fbEl('fbInNote').textContent = fbIn.rows.length ? rows.length + ' message' + (rows.length === 1 ? '' : 's') + (fbIn.kind ? ' of ' + fbIn.rows.length : '') + ', newest first.' : 'No feedback yet.';
+  for (const r of rows) {
+    const a = document.createElement('article'), top = document.createElement('div'), tag = document.createElement('i'), who = document.createElement('b'),
+      when = document.createElement('span'), grow = document.createElement('span'), del = document.createElement('button'),
+      msg = document.createElement('div'), ctx = document.createElement('div');
+    top.className = 'top'; grow.className = 'grow'; msg.className = 'msg'; ctx.className = 'ctx';
+    tag.className = r.kind; tag.textContent = r.kind;
+    who.textContent = r.name || 'No name';
+    when.textContent = new Date(r.created_at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    del.textContent = 'Delete'; del.dataset.id = r.id;
+    msg.textContent = r.message;
+    ctx.textContent = [r.context, r.version && 'build ' + r.version].filter(Boolean).join(' | ');
+    top.append(tag, who, when, grow, del); a.append(top, msg, ctx); list.append(a);
+  }
+}
+fbEl('fbList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-id]');
+  if (!b) return;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Sure?'; return; }
+  b.disabled = true;
+  const { error } = await acct.sb.rpc('delete_feedback', { fid: Number(b.dataset.id) });
+  if (error) { b.disabled = false; b.textContent = 'Couldn\'t delete'; return; }
+  fbIn.rows = fbIn.rows.filter(r => String(r.id) !== b.dataset.id);
+  fbEl('fbInNote').textContent = '';
+  fbInDraw();
+});
+fbEl('fbInKind').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { fbIn.kind = b.dataset.k; fbEl('fbInNote').textContent = ''; fbInDraw(); } });
+fbEl('fbRead').addEventListener('click', () => fbInOpen(true));
+fbEl('fbInClose').addEventListener('click', () => fbInOpen(false));
+fbEl('fbInRefresh').addEventListener('click', fbInLoad);
+// While it's open the game's keys do nothing; Esc goes back
+addEventListener('keydown', e => {
+  if (fbEl('fbInbox').hidden) return;
+  e.stopImmediatePropagation();
+  if (e.key === 'Escape') fbInOpen(false);
+}, true);
 
 // ================================================================
 // 10. ADMIN PANEL (testing tools) – type the Konami code during a game to open it:
@@ -7053,6 +7140,7 @@ async function acctLoadMe() {
 // The menu's Account section
 function acctShow() {
   if (admin.open && !isAdmin()) adminOpen(false);
+  if (!isAdmin()) fbEl('fbInbox').hidden = true;   // signed out of an admin account: the feedback inbox shuts too
   setTimeout(chalChanged);   // section 16: who is signed in decides your challenge progress
   setTimeout(homeAcct);   // the main menu's account button follows this one (section 9c)   // signed out (or someone else signed in): the admin panel closes
   if (!acctOn()) return;
@@ -7721,7 +7809,7 @@ requestAnimationFrame(frame);
 addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.escUsed || e.repeat || document.body.classList.contains('menu') || homeOn()) return;
   if (e.target.closest && e.target.closest('input, select, textarea')) return;
-  if (['setCard', 'notesCard', 'fbCard', 'matchCard', 'bwCard', 'netCard', 'acctCard', 'boardCard', 'custCard'].some(id => !document.getElementById(id).hidden)) return;
+  if (['setCard', 'notesCard', 'fbCard', 'fbInbox', 'matchCard', 'bwCard', 'netCard', 'acctCard', 'boardCard', 'custCard'].some(id => !document.getElementById(id).hidden)) return;
   setMenu(true);
 });
 }
