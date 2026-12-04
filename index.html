@@ -1419,6 +1419,10 @@ const MAX_TIP = 0.5;       // furthest you can hit from the centre, as a fractio
 const SIDE_DECAY = 1.5;    // how quickly side spin wears off on the cloth
 const SQUIRT = 0.05;       // how far side spin pushes the white off line (radians at full side)
 const BREAK_BOOST = 1.3;   // the break is struck harder than any other shot: full power on the break goes 30% faster (about 6.8 m/s on the UK table)
+// The break's first hit through the pack (see packImpact): the balls squash very slightly, so the hit takes
+// about 0.3 ms to pass between two touching balls, and the pack gives back nearly all of it.
+// The white is in there too, but it soaks up the front ball's kick back (so it doesn't fly back up the table).
+const PACK_CONTACT_T = 0.0003, PACK_BOUNCE = 0.995, PACK_CUE_BOUNCE = 0.2;
 const CUE_ELEVATION = 0.07;// the cue's butt is raised ~4°, so side spin is tilted a little and the white swerves back
 const SUBSTEPS = 10;       // split each frame into small steps so fast balls don't pass through each other
 
@@ -1811,7 +1815,7 @@ function rack() {
   // The rules decide the order, row by row from the front. The black (8) sits in the middle of row 3,
   // right on the black spot, where the diagonals from the middle pockets to the far corners cross.
   const order = RULE.rack;
-  const gap = 2 * R + 0.0004, rowStep = gap * Math.sqrt(3) / 2;
+  const gap = 2 * R + 0.0002, rowStep = gap * Math.sqrt(3) / 2;   // a tight rack: 0.2 mm between balls
   const apex = L / 4 - 2 * rowStep;
   let i = 0;
   if (RULE.training) trainRack();   // training: just the white and one ball, set up for a pot
@@ -1820,7 +1824,7 @@ function rack() {
       for (let k = 0; k <= row; k++) {
         const x = apex + row * rowStep;
         const z = (k - row / 2) * gap;
-        balls.push(makeBall(order[i++], x, z + (Math.random() - 0.5) * 0.0004));
+        balls.push(makeBall(order[i++], x, z + (Math.random() - 0.5) * 0.0002));
       }
     }
     const start = RULE.baulk ? baulkX() - 0.12 : -L / 4;
@@ -1859,6 +1863,9 @@ function step(h) {
     // Side spin (spinning like a top) slowly wears off on the cloth
     if (b.side) b.side = Math.sign(b.side) * Math.max(0, Math.abs(b.side) - SIDE_DECAY * h);
   }
+
+  // The break: once the white has hit the pack, the hit spreads through the whole pack at once (see packImpact)
+  if (shot && shot.isBreak && !shot.packed && shot.firstHit !== null) { shot.packed = true; packImpact(live); }
 
   // Ball-on-ball collisions: check every pair once
   for (let i = 0; i < live.length; i++) {
@@ -1944,6 +1951,43 @@ function step(h) {
         || shotFx.bucket && Math.hypot(b.x - p.mx, b.z - p.mz) < p.half + PU_BUCKET * b.r)   // Bucket Pockets
       || Math.abs(b.x) > CA + 0.05 || Math.abs(b.z) > CB + 0.05;   // safety net: anything that escapes counts as potted
     if (dropped) potBall(b);
+  }
+}
+
+// THE BREAK. Hard balls bouncing off each other one pair at a time pass the white's hit down a single line
+// of the pack: one corner ball flies off and the rest barely move. Real balls squash a tiny bit, so in a
+// tight rack the hit spreads through every touching ball at the same moment and the whole pack opens up.
+// So straight after the white hits the front ball, the pack is played as slightly springy balls in tiny
+// time steps (a few microseconds) until the hit has passed right through it; then normal play carries on.
+// Only the break does this; every other ball-on-ball hit is unchanged.
+function packImpact(pack) {
+  // The front ball has already been carried a few millimetres into the next row this step: wind it back to just touching
+  for (const b of pack) {
+    const v = Math.hypot(b.vx, b.vz);
+    if (v < 0.5 || b === cue) continue;
+    for (let k = 0; k < 200 && pack.some(o => o !== b && o !== cue && Math.hypot(o.x - b.x, o.z - b.z) < o.r + b.r); k++) { b.x -= b.vx / v * 0.0001; b.z -= b.vz / v * 0.0001; }
+  }
+  const damp = e => { const l = Math.log(e); return -l / Math.sqrt(Math.PI * Math.PI + l * l); };   // damping that gives a bounce of e
+  const zPack = damp(PACK_BOUNCE), zCue = damp(PACK_CUE_BOUNCE);
+  const tc = PACK_CONTACT_T, dt = tc / 40;
+  // Run until nothing has been squashed for a while (at most 6 ms)
+  for (let s = 0, last = 0; s < 0.006 / dt && s - last < 80; s++) {
+    for (let i = 0; i < pack.length; i++) for (let j = i + 1; j < pack.length; j++) {
+      const a = pack[i], b = pack[j];
+      const dx = b.x - a.x, dz = b.z - a.z, touch = a.r + b.r;
+      if (Math.abs(dx) >= touch || Math.abs(dz) >= touch) continue;
+      const d = Math.hypot(dx, dz);
+      if (d >= touch) continue;
+      last = s;
+      const nx = dx / d, nz = dz / d, me = a.m * b.m / (a.m + b.m);
+      const k = me * Math.PI * Math.PI / (tc * tc), c = 2 * (a === cue || b === cue ? zCue : zPack) * Math.sqrt(k * me);   // spring and damper for that contact time
+      const closing = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz;
+      const f = Math.max(0, k * (touch - d) + c * closing) * dt;   // the push in this tiny step
+      if (f <= 0) continue;
+      if (touch - d < closing * dt * 1.5) sfxClick(closing, (a.x + b.x) / 2, (a.z + b.z) / 2, a, b);   // just touched
+      a.vx -= f / a.m * nx; a.vz -= f / a.m * nz; b.vx += f / b.m * nx; b.vz += f / b.m * nz;
+    }
+    for (const b of pack) { b.x += b.vx * dt; b.z += b.vz * dt; }
   }
 }
 
