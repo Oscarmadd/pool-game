@@ -4542,16 +4542,20 @@ document.getElementById('setClose').addEventListener('click', () => setShow(fals
 // ================================================================
 // 10. ADMIN PANEL (testing tools) – type the Konami code during a game to open it:
 //     ↑ ↑ ↓ ↓ ← → ← → B A Enter. Type it again (or Esc) to close.
-// Only the accounts in ADMIN_IDS can open it (signed in, section 13); for everyone else the code does nothing.
+// Only the accounts in ADMIN_IDS / ADMIN_NAMES can open it (signed in, section 13); for everyone else the code does nothing.
 // Online, an admin can use it between shots. Every change is sent straight to the other table (see
 // adminSend), and the other player is told it happened. Max power travels with each shot so both tables
 // play it the same; slow motion only slows your own screen.
 // ================================================================
 const admin = { sim: false, open: false, timeScale: 1, powerScale: 1, moving: false, drag: null, snap: null, pos: 0, fps: 0 };
 const admEl = id => document.getElementById(id);
-// Supabase user ids (profiles.id) allowed to open the panel: Oscar's account
+// Who can open the panel. ADMIN_IDS = Supabase user ids (profiles.id): Oscar's account.
+// ADMIN_NAMES = usernames: each username's account has its own fixed sign-in email (userEmail, section 13),
+// and usernames can't be renamed, so matching that email is as safe as matching the id.
 const ADMIN_IDS = ['850bf96b-84c9-4575-885d-75349cffa52a'];
-const isAdmin = () => !!(acct.user && ADMIN_IDS.includes(acct.user.id));
+const ADMIN_NAMES = ['stefacious'];
+const isAdmin = () => !!(acct.user && (ADMIN_IDS.includes(acct.user.id) ||
+  ADMIN_NAMES.some(n => String(acct.user.email || '').toLowerCase() === userEmail(n))));
 // Admin only: keep saving results after the panel's been opened (for debugging the stats; on unless switched off)
 let admSaveOn = true;
 try { admSaveOn = localStorage.getItem('pool-admin-save') !== 'off'; } catch (e) {}
