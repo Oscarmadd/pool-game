@@ -28,6 +28,12 @@ Online play (peer to peer, through PeerJS) is under the **Online** button.
 
 Open **Match** and set either player to **CPU easy**, **CPU medium** or **CPU hard**. It takes effect straight away and is remembered in this browser. The computer plays every rule set except Free play, including ball in hand, safeties and the power-ups mode. It's for games on one screen only, not online. The code is in section 11 of `index.html`, and the levels are in `CPU_LEVELS`.
 
+## Customisation and challenges
+
+Main menu (or Menu) → **Customise** picks your table cloth and your cue. Green and the classic cue are free; every other cloth and cue is unlocked by a challenge, like winning 3 frames against the computer or potting 10 in a row in training. For Christmas, the **Christmas table** (fairy lights, holly, snowflakes on the cloth) is free for everyone and every match starts on it; set `FESTIVE` to `false` in section 1 afterwards to go back to green. The challenges are `CHALLENGES` in section 1 of `index.html`, and the page is section 16.
+
+Progress comes from your saved stats when you're signed in (so it follows your account, and the same rules decide what counts), and from a count kept in the browser (`pool-chal`), so you still make progress signed out. The higher of the two counts. No database changes are needed. Online, the host's cloth is used for both players, and each player's own cue is shown on their shots.
+
 ## Accounts and leaderboards
 
 Optional sign-in (Menu → **Account**) keeps your results and puts you on the **Leaderboards** (full-screen pages from the main menu or Menu): won/lost, win %, pot %, balls and fouls per frame, best visit, clearances and best win streak for online frames and each computer level (kept separate, so easy wins can't pad your online numbers); and training pots by level (best run in a row, pot %). Click a column heading to sort by it. The Account page shows the same numbers for you, plus your last 20 results and whether each was saved. It runs on [Supabase](https://supabase.com), a free hosted database with sign-in, so the game itself stays on GitHub Pages. Until the two settings at the top of section 13 in `index.html` (`SUPABASE_URL`, `SUPABASE_KEY`) are filled in, the Account section is hidden and nothing extra loads.

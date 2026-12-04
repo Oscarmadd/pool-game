@@ -3,6 +3,8 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-04', notes: [
+    ['new', 'Customise: unlock cloths and cues by completing challenges. Green and the classic cue are free; the other colours are now challenge unlocks.'],
+    ['new', 'A Christmas table, with fairy lights, holly and snowflakes on the cloth. It\'s free for everyone, and every match starts on it for Christmas.'],
     ['change', 'No more foul for not hitting a cushion: a shot is legal as long as you hit one of your own balls first.'],
     ['new', 'Feedback button on the main menu and in the Menu: report a bug or send an idea.'],
     ['change', 'Potting a ball after a foul now uses up the extra visit.'],
