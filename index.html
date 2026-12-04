@@ -224,6 +224,46 @@ body.home #matchCard{background:var(--bg)}
 #boardTable td:first-child{color:var(--dim)}
 #boardTable tr.me td{color:var(--brass)}
 #overSaved{font-size:13px;margin:-8px 0 14px}
+#overUnlock{font:600 14px Barlow,sans-serif;color:var(--brass);margin:-8px 0 14px}
+/* Customise (section 16): cloths, cues and the challenges that unlock them */
+.dotted{position:relative}.dotted .dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--brass)}
+#custCard section{display:flex;flex-direction:column;gap:10px}
+#custCard h3{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin:0}
+#custNote:empty{display:none}
+#custCard .link{background:none;border:none;min-height:0;padding:0;color:var(--brass);font:inherit;text-decoration:underline;text-underline-offset:3px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.cgrid.cues{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.citem{display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:left;padding:12px;min-height:0;border-radius:12px;border:1px solid #3d352d;background:linear-gradient(180deg,#221e19,#191613)}
+.citem:hover{border-color:#6b5a44}
+.citem.on{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.citem .cpic{display:grid;place-items:center;height:96px;border-radius:8px;background:#0f0d0b}
+.citem .cpic svg{width:100%;height:100%;padding:8px}
+#stage .citem .cpic canvas,.citem .cpic canvas{position:static;width:92%;height:auto}
+.cgrid.cues .citem .cpic{height:64px;padding:0 6px}
+.citem.locked .cpic{filter:grayscale(.35) brightness(.8)}
+.citem b{font:700 20px/1 "Barlow Condensed",sans-serif}
+.citem > span{font:400 13px/1.3 Barlow,sans-serif;color:var(--dim)}
+.citem.on > span{color:var(--brass)}
+.citem.locked > span{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.citem.locked > span svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.citem.locked > span i{font-style:normal;flex:1 1 0}
+.cprog{display:flex;align-items:center;gap:10px}
+.cprog .trk{flex:1;height:6px;border-radius:3px;background:#2c2722;overflow:hidden}
+.cprog .trk div{height:100%;border-radius:3px;background:var(--brass)}
+.cprog small{flex:0 0 auto;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.citem .cprog{flex-basis:100%}
+#custChal{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.15)}
+.crow{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.crow:last-child{border-bottom:none}
+.crow .ctick{flex:0 0 22px;height:22px;border-radius:50%;border:2px solid #4a4037}
+.crow.done .ctick{border-color:var(--brass);background:var(--brass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%2312100e' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.crow .ctxt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.crow .ctxt b{font:600 16px Barlow,sans-serif}
+.crow .ctxt span{font-size:13px;color:var(--dim)}
+.crow .cprog{flex:0 0 170px}
+.crow .cprog small{flex:0 0 64px;text-align:right;font-size:13px;white-space:nowrap}
+.crow.done .cprog small{color:var(--brass)}
+@media(max-width:600px){.crow .cprog{flex-basis:100px}}
 #matchCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.72);z-index:5;overflow:auto;touch-action:auto}
 #matchCard[hidden],#matchCard [hidden]{display:none}
 #matchCard .card{display:flex;flex-direction:column;gap:16px;align-items:stretch;text-align:left;width:760px;max-width:94%;max-height:94%;overflow:auto;padding:22px 26px}
@@ -265,6 +305,9 @@ body.home #matchCard{background:var(--bg)}
 #matchCard .swatches button{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}
 #matchCard .swatches button[aria-pressed=true]{border-color:var(--brass)}
 #matchCard .swatches button[disabled]{opacity:.45;cursor:default}
+#matchCard .swatches button svg{display:none;width:18px;height:18px;fill:none;stroke:#efe9e1;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin:auto}
+#matchCard .swatches button.locked{opacity:.55;display:grid;place-items:center}#matchCard .swatches button.locked svg{display:block}
+#matchCard #lbClothNote:empty{display:none}
 #matchCard .tog{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:10px 12px;min-height:0;font-size:16px;line-height:1.2}
 #matchCard .tog small{display:block;font:400 13px/1.3 Barlow,sans-serif;color:var(--dim);margin-top:3px}
 #matchCard .tog i{flex:0 0 auto;position:relative;width:34px;height:20px;margin-top:1px;border-radius:10px;background:#0c0a09;border:1px solid #4a4037;transition:background .15s}
@@ -444,7 +487,7 @@ body.home #netCard{z-index:22}
     <button class="tile" data-h="cpu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="2"/><path d="M12 3v4M9 12h.01M15 12h.01M9 15.5h6M2 12h3M19 12h3"/></svg><b>Vs CPU</b><span>Blackball against the computer: easy, medium or hard.</span></button>
     <button class="tile" data-h="online"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><b>Online</b><span>Invite a friend with a code, or join theirs.</span></button>
   </div>
-  <div class="hrow"><button id="homeSet">Settings</button><button id="homeAcct" hidden>Sign in</button><button id="homeBoard" hidden>Leaderboards</button><button id="homeNotes">Patch notes<b id="notesDot" hidden></b></button></div>
+  <div class="hrow"><button id="homeSet">Settings</button><button id="homeAcct" hidden>Sign in</button><button id="homeBoard" hidden>Leaderboards</button><button id="homeCust" class="dotted">Customise<b id="custDot" class="dot" hidden></b></button><button id="homeNotes">Patch notes<b id="notesDot" hidden></b></button></div>
 </div>
 <div id="stage">
   <button id="menuBtn" class="corner" aria-expanded="false" aria-controls="menu" title="Menu (Esc or M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span><kbd>Esc</kbd></button>
@@ -463,6 +506,7 @@ body.home #netCard{z-index:22}
     <div class="mh"><h1>Pool</h1><button id="menuClose" aria-label="Close menu" title="Close (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <section><h3>Game</h3>
       <div class="mrow"><button id="homeBtn" title="Back to the main menu">Main menu</button><button id="matchBtn" title="Game mode, players, table and rules, and inviting a friend">Match lobby</button><button id="setBtn" title="Push-in, tips and frame rate cap">Settings</button></div>
+      <button id="custBtn" class="dotted" title="Cloths and cues, and the challenges that unlock them">Customise<b id="custDot2" class="dot" hidden></b></button>
       <button id="watchLinkBtn" hidden title="A link for anyone who wants to watch this game">Copy watch link</button>
     </section>
     <section id="acctSec" hidden><h3>Account</h3>
@@ -547,7 +591,7 @@ body.home #netCard{z-index:22}
     </section>
     <section><h3>Readout</h3><pre id="admRead"></pre></section>
   </div>
-  <div id="over" hidden><div class="card"><h2 id="overTitle">Player 1 wins</h2><p id="overWhy"></p><p id="overScore" class="score"></p><p id="overSaved" hidden></p><p id="overAsk" hidden></p><button id="overReplay" hidden>Watch the last shot</button><button id="nextBtn">Rematch</button><button id="overHome">Main menu</button></div></div>
+  <div id="over" hidden><div class="card"><h2 id="overTitle">Player 1 wins</h2><p id="overWhy"></p><p id="overScore" class="score"></p><p id="overSaved" hidden></p><p id="overUnlock" hidden></p><p id="overAsk" hidden></p><button id="overReplay" hidden>Watch the last shot</button><button id="nextBtn">Rematch</button><button id="overHome">Main menu</button></div></div>
   <div id="acctCard" class="page" hidden role="dialog" aria-labelledby="acctTitle">
     <div class="ph"><button class="back" id="acctClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="acctTitle">Sign in</h2><span class="grow"></span><button id="acctOut" data-m="me">Sign out</button></div>
     <div class="pbody"><div class="pin">
@@ -574,6 +618,17 @@ body.home #netCard{z-index:22}
       <div class="seg sub" id="boardLv" role="group" aria-label="Training level" hidden><button data-l="easy">Easy pots</button><button data-l="medium">Medium pots</button><button data-l="hard">Hard pots</button></div>
       <p class="small" id="boardNote"></p>
       <div id="boardWrap"><table id="boardTable"><thead></thead><tbody></tbody></table></div>
+    </div></div>
+  </div>
+  <div id="custCard" class="page" hidden role="dialog" aria-labelledby="custTitle">
+    <div class="ph"><button class="back" id="custClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="custTitle">Customise</h2></div>
+    <div class="pbody"><div class="pin">
+      <p class="small" id="custIntro">Green and the classic cue are yours from the start. Everything else is unlocked by a challenge below.</p>
+      <p class="small" id="custSign" hidden>You're not signed in, so progress is only kept in this browser. <button class="link" id="custSignBtn">Sign in</button> to keep it with your account.</p>
+      <p class="small" id="custNote" role="status"></p>
+      <section><h3>Table</h3><div class="cgrid" id="custCloths"></div></section>
+      <section><h3>Cue</h3><div class="cgrid cues" id="custCues"></div></section>
+      <section><h3>Challenges</h3><div id="custChal"></div></section>
     </div></div>
   </div>
   <div id="bwCard" hidden><div class="card" role="dialog" aria-labelledby="bwTitle">
@@ -621,6 +676,7 @@ body.home #netCard{z-index:22}
         <section><h3>Table</h3>
           <div class="seg col" id="lbTable" role="group" aria-label="Table size"></div>
           <div class="swatches" id="lbCloth" role="group" aria-label="Cloth colour"></div>
+          <p class="small" id="lbClothNote"></p>
         </section>
         <section id="lbRules"><h3>Rules</h3>
           <span class="lbl">First break</span>
@@ -889,12 +945,64 @@ let RULE = RULESETS.blackball;
 // Rule options picked in the match lobby (section 9b). They hold for the whole match, and online the host's travel with every sync.
 //   call: on the black you have to call the pocket (section 12b)      brk: who breaks the first frame: 'toss', 0 or 1
 const OPTS = { call: true, brk: 'toss' };
-// Cloth colours for the table (the lobby picks one; online the host's goes to both of you)
+// Cloth colours for the table (the lobby picks one; online the host's goes to both of you). Green is everyone's;
+// the rest are unlocked by challenges (section 16). theme: a table with its own decorations (buildTable).
 const CLOTHS = { green: { name: 'Green', hex: '#12583a' }, blue: { name: 'Blue', hex: '#17476e' }, red: { name: 'Red', hex: '#6a1c22' },
-                 grey: { name: 'Grey', hex: '#3a4046' }, purple: { name: 'Purple', hex: '#46295f' } };
+                 grey: { name: 'Grey', hex: '#3a4046' }, purple: { name: 'Purple', hex: '#46295f' }, teal: { name: 'Teal', hex: '#0f5658' },
+                 xmas: { name: 'Christmas', hex: '#14583a', theme: 'xmas',
+                         swatch: 'radial-gradient(circle at 30% 30%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 70% 62%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 42% 78%,#fff 0 1px,transparent 1.5px),#14583a' } };
 let clothKey = 'green';
+// Christmas: the festive table is free for everyone and every match starts on it (Oscar, 2026-12-04). You can still
+// pick another cloth in the lobby for that match. Set to false after Christmas: Green goes back to being the default.
+const FESTIVE = true;
+const defaultCloth = () => FESTIVE ? 'xmas' : 'green';
+// Cue finishes (section 6 paints them). Classic is everyone's; the rest are unlocked by challenges.
+const CUES = { classic: { name: 'Classic' }, ebony: { name: 'Ebony & maple' }, birdseye: { name: "Bird's-eye" },
+               champion: { name: 'Champion' }, candy: { name: 'Candy cane' } };
+let cueKey = 'classic';
+try { const c = localStorage.getItem('pool-cue'); if (CUES[c]) cueKey = c; } catch (e) {}
+// Challenges (section 16): each unlocks cloths and cues. Progress comes from your saved stats when you're signed in
+// (the same numbers as the leaderboards, so the same rules: no admin-panel frames, no two-people-on-one-screen
+// frames) and from this browser's own count, so you get credit signed out too. The higher of the two counts.
+//   val(S): the progress from a stats row S (missing columns count as 0)
+const sumOf = (S, cols) => cols.reduce((a, c) => a + (+S[c] || 0), 0);
+const CPU_KINDS = ['cpu_easy', 'cpu_medium', 'cpu_hard'], ALL_KINDS = ['online', ...CPU_KINDS];
+const CHALLENGES = [
+  { id: 'cpu3',     name: 'Computer beater', text: 'Win 3 frames against the computer (any level)', need: 3,
+    val: S => sumOf(S, CPU_KINDS.map(k => k + '_w')), cloth: ['blue'] },
+  { id: 'century',  name: 'Century',         text: 'Pot 100 balls in frames against the computer or online', need: 100,
+    val: S => sumOf(S, ALL_KINDS.map(k => k + '_pots')), cloth: ['red'] },
+  { id: 'run10',    name: 'In the zone',     text: 'Pot 10 in a row in training (any level)', need: 10,
+    val: S => Math.max(...['easy', 'medium', 'hard'].map(l => +S['train_' + l + '_best'] || 0)), cloth: ['grey'] },
+  { id: 'hard1',    name: 'Hard nut',        text: 'Beat the computer on hard', need: 1,
+    val: S => +S.cpu_hard_w || 0, cloth: ['purple'] },
+  { id: 'online3',  name: 'Online winner',   text: 'Win 3 online frames', need: 3,
+    val: S => +S.online_w || 0, cloth: ['teal'] },
+  { id: 'festive',  name: 'Festive five',    text: 'Win 5 frames against the computer or online', need: 5,
+    val: S => sumOf(S, ALL_KINDS.map(k => k + '_w')), cue: ['candy'] },
+  { id: 'clear',    name: 'Clearance',       text: 'Win a frame by clearing the table in one visit', need: 1,
+    val: S => sumOf(S, ALL_KINDS.map(k => k + '_clears')), cue: ['ebony'] },
+  { id: 'regular',  name: 'Regular',         text: 'Play 25 frames against the computer or online', need: 25,
+    val: S => sumOf(S, ALL_KINDS.flatMap(k => [k + '_w', k + '_l'])), cue: ['birdseye'] },
+  { id: 'champ',    name: 'Champion',        text: 'Beat the computer on hard 5 times', need: 5,
+    val: S => +S.cpu_hard_w || 0, cue: ['champion'] },
+];
+// This browser's own count: the same columns as the stats table, added to whether you're signed in or not
+let chalLocal = {};
+try { chalLocal = JSON.parse(localStorage.getItem('pool-chal') || '{}') || {}; } catch (e) {}
+// How far along a challenge is: the higher of your account's numbers and this browser's
+function chalVal(c) {
+  const a = acct.user && acct.stats ? c.val(acct.stats) : 0;
+  return Math.min(c.need, Math.max(a, c.val(chalLocal)));
+}
+const chalDone = c => chalVal(c) >= c.need;
+const chalFor = (kind, k) => CHALLENGES.find(c => (c[kind] || []).includes(k));
+// Can you use this cloth / cue? (the first of each is everyone's)
+const clothOwned = k => k === 'green' || (FESTIVE && k === 'xmas') || (!!CLOTHS[k] && !!chalFor('cloth', k) && chalDone(chalFor('cloth', k)));
+const cueOwned = k => k === 'classic' || (!!CUES[k] && !!chalFor('cue', k) && chalDone(chalFor('cue', k)));
 try { const o = JSON.parse(localStorage.getItem('pool-lobby') || 'null');
       if (o) { OPTS.call = o.call !== false; if (['toss', 0, 1].includes(o.brk)) OPTS.brk = o.brk; if (CLOTHS[o.cloth]) clothKey = o.cloth; } } catch (e) {}
+if (FESTIVE) clothKey = 'xmas';
 // Calling the black (section 12b): once a player has cleared their group, they have to call a pocket before each
 // shot at the black, and the black going in any other pocket loses the frame.
 const needCall = () => OPTS.call && !!RULE.groupNames && !RULE.training && !game.isBreak && !game.over
@@ -1067,7 +1175,7 @@ function newFrame(breaker) {
   game.ballInHand = RULE.training ? null : RULE.baulk ? 'baulk' : 'anywhere';
   game.puSeed = Math.floor(Math.random() * 1e9); game.visit = 0; game.pu = [null, null];
   dealPowerups();
-  document.getElementById('over').hidden = true;
+  document.getElementById('over').hidden = true; document.getElementById('overUnlock').hidden = true;
   pendingView = 'top';   // start each frame overhead so you can place the white for the break
   rack();
   setReport(RULE.training ? 'Pot the <strong>' + train.n + '</strong> in any pocket.' : RULE.baulk ? game.players[breaker].name + ' to break from baulk.' : 'Break when ready.');
@@ -1329,13 +1437,33 @@ function drawFelt(g, w, h) {
     g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.06)';
     g.fillRect(Math.random() * w, Math.random() * h, 1, 1);
   }
+  // The Christmas cloth: a few faint snowflakes printed in the nap (drawn so they repeat without a seam)
+  if (CLOTHS[clothKey].theme === 'xmas') {
+    g.strokeStyle = 'rgba(255,255,255,0.13)'; g.lineWidth = 1.2; g.lineCap = 'round';
+    const flakes = [[40, 52, 9], [170, 30, 7], [110, 140, 10], [218, 176, 8], [60, 214, 7], [150, 236, 6]];
+    for (const [fx, fy, r] of flakes) for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) {
+      const x = fx + ox, y = fy + oy;
+      if (x < -r || x > w + r || y < -r || y > h + r) continue;
+      g.beginPath();
+      for (let a = 0; a < 6; a++) {
+        const c = Math.cos(a * Math.PI / 3), sn = Math.sin(a * Math.PI / 3);
+        g.moveTo(x, y); g.lineTo(x + c * r, y + sn * r);
+        // two little twigs on each arm
+        const bx = x + c * r * 0.55, by = y + sn * r * 0.55;
+        for (const t of [-0.6, 0.6]) { g.moveTo(bx, by); g.lineTo(bx + Math.cos(a * Math.PI / 3 + t) * r * 0.35, by + Math.sin(a * Math.PI / 3 + t) * r * 0.35); }
+      }
+      g.stroke();
+    }
+  }
 }
 const feltTex = canvasTexture(256, 256, drawFelt, 6);
 function useCloth(k) {
   if (!CLOTHS[k] || k === clothKey) return;
+  const themed = CLOTHS[k].theme !== CLOTHS[clothKey].theme;
   clothKey = k;
   drawFelt(feltTex.image.getContext('2d'), feltTex.image.width, feltTex.image.height);
   feltTex.needsUpdate = true;
+  if (themed && typeof tableReady !== 'undefined') { buildTable(); renderer.shadowMap.needsUpdate = true; }   // a table with its own decorations
 }
 // Wood: dark walnut with long grain streaks running along the rail
 const woodTex = canvasTexture(1024, 256, (g, w, h) => {
@@ -1506,6 +1634,72 @@ function buildTable() {
     const line = layFlat(new THREE.PlaneGeometry(0.003, W), lineMat, 0.0005);
     line.position.set(baulkX(), 0.0005, 0);
   }
+  apronMat.color.copy(CLOTHS[clothKey].theme === 'xmas' ? XMAS_APRON : APRON);
+  if (CLOTHS[clothKey].theme === 'xmas') xmasDecor(OA, OB, OR, railMid);
+}
+var tableReady = true;   // useCloth may rebuild the table from here on
+
+// ---- The Christmas table (cloth 'xmas', unlocked by a challenge): a string of fairy lights hung round the outer
+// side of the rail on a fir garland (low down on the side, so from the cue view it never sits in your line of sight), little gold stars in place of the diamonds, holly at the corners and a red apron.
+// It's all on the rail and the table's sides, never on the cloth, so it can't get in the way of a shot.
+const APRON = apronMat.color.clone(), XMAS_APRON = new THREE.Color(0x6e1a1f).convertSRGBToLinear();
+const xmasMats = {
+  bulbs: [0xff3b30, 0xffc940, 0x3fdc6a, 0x4aa3ff, 0xfff4dc].map(c => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).convertSRGBToLinear() })),
+  fir: new THREE.MeshStandardMaterial({ color: new THREE.Color(0x173d22).convertSRGBToLinear(), roughness: 0.9 }),
+  gold: new THREE.MeshStandardMaterial({ color: new THREE.Color(0xe0b04a).convertSRGBToLinear(), roughness: 0.35, metalness: 0.6, emissive: 0x2a1a00 }),
+  holly: new THREE.MeshStandardMaterial({ color: new THREE.Color(0x1f6a2c).convertSRGBToLinear(), roughness: 0.45, side: THREE.DoubleSide }),
+  berry: new THREE.MeshStandardMaterial({ color: new THREE.Color(0xc81e28).convertSRGBToLinear(), roughness: 0.3 }),
+};
+const xmasGeo = { bulb: new THREE.SphereGeometry(0.005, 12, 10), berry: new THREE.SphereGeometry(0.0065, 12, 10) };
+function xmasDecor(OA, OB, OR, railMid) {
+  const hang = RAIL_H * 0.55, inset = -(BEVEL + 0.0035);   // the garland hugs the rail's outer side, a little below its top
+  // The path round the rail: a rounded rectangle, as a list of points 1 cm apart
+  const a = OA - inset, b = OB - inset, r = Math.max(0.01, OR - inset), path = [];
+  const seg = (x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.01); for (let i = 0; i < n; i++) path.push([x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n]); };
+  const arc = (cx, cz, a0) => { for (let i = 0; i < 8; i++) { const t = a0 + i / 8 * Math.PI / 2; path.push([cx + Math.cos(t) * r, cz + Math.sin(t) * r]); } };
+  seg(-a + r, -b, a - r, -b); arc(a - r, -b + r, -Math.PI / 2);
+  seg(a, -b + r, a, b - r);   arc(a - r, b - r, 0);
+  seg(a - r, b, -a + r, b);   arc(-a + r, b - r, Math.PI / 2);
+  seg(-a, b - r, -a, -b + r); arc(-a + r, -b + r, Math.PI);
+  // The garland: a thin fir rope that sags a touch between pins, so it looks hung rather than drawn on
+  const curve = new THREE.CatmullRomCurve3(path.map(([x, z], i) => new THREE.Vector3(x, hang + 0.003 * Math.cos(i / 9 * Math.PI * 2), z)), true);
+  const rope = new THREE.Mesh(new THREE.TubeGeometry(curve, path.length * 2, 0.0045, 6, true), xmasMats.fir);
+  rope.castShadow = true; tableGroup.add(rope);
+  // Bulbs every 6 cm, in turn red, gold, green, blue and warm white, sitting just outside the garland
+  for (let i = 0, n = 0; i < path.length; i += 6, n++) {
+    const [x, z] = path[i], [px, pz] = path[(i + 1) % path.length], len = Math.hypot(px - x, pz - z) || 1;
+    const nx = (pz - z) / len, nz = -(px - x) / len;   // outwards (the path runs round anticlockwise seen from above)
+    const m = new THREE.Mesh(xmasGeo.bulb, xmasMats.bulbs[n % xmasMats.bulbs.length]);
+    m.position.set(x + nx * 0.004, hang + 0.003 * Math.cos(i / 9 * Math.PI * 2) - 0.004, z + nz * 0.004); m.scale.set(1, 1.3, 1);
+    tableGroup.add(m);
+  }
+  // Gold stars over the diamonds
+  const star = new THREE.Shape();
+  for (let i = 0; i < 10; i++) { const t = i / 10 * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? 0.0042 : 0.0095; star[i ? 'lineTo' : 'moveTo'](Math.cos(t) * rr, Math.sin(t) * rr); }
+  const starGeo = new THREE.ShapeGeometry(star);
+  const putStar = (x, z) => { const m = layFlat(starGeo, xmasMats.gold, RAIL_TOP + 0.0009); m.position.set(x, RAIL_TOP + 0.0009, z); };
+  for (const k of [-3, -2, -1, 1, 2, 3]) for (const s of [-1, 1]) putStar(k * L / 8, s * (HZ + railMid));
+  for (const k of [-1, 0, 1]) for (const s of [-1, 1]) putStar(s * (HX + railMid), k * W / 4);
+  // Holly on each side of the middle pockets (two leaves and three berries), on the rail between garland and cushion
+  const leaf = new THREE.Shape();
+  leaf.moveTo(0, 0);
+  for (let i = 1; i <= 6; i++) { const t = i / 6, w = Math.sin(t * Math.PI) * 0.011; leaf.lineTo(t * 0.042, (i % 2 ? 1.25 : 0.8) * w); }
+  for (let i = 5; i >= 0; i--) { const t = i / 6, w = Math.sin(t * Math.PI) * 0.011; leaf.lineTo(t * 0.042, -(i % 2 ? 1.25 : 0.8) * w); }
+  const leafGeo = new THREE.ShapeGeometry(leaf);
+  const sprig = (x, z, turn) => {
+    for (const [ang, lift] of [[0.45, 0.0016], [-0.45, 0.0022]]) {
+      const m = new THREE.Mesh(leafGeo, xmasMats.holly);
+      m.rotation.set(-Math.PI / 2, 0, turn + ang); m.position.set(x, RAIL_TOP + lift, z);
+      m.castShadow = true; tableGroup.add(m);
+    }
+    for (const [dx, dz] of [[0, 0], [0.007, 0.004], [-0.002, 0.008]]) {
+      const c = Math.cos(turn), sn = Math.sin(turn);
+      const m = new THREE.Mesh(xmasGeo.berry, xmasMats.berry);
+      m.position.set(x + dx * c - dz * sn, RAIL_TOP + 0.005, z - dx * sn - dz * c);
+      m.castShadow = true; tableGroup.add(m);
+    }
+  };
+  for (const s of [-1, 1]) for (const side of [-1, 1]) sprig(side * 0.11, s * (HZ + railMid), side > 0 ? 0 : Math.PI);
 }
 
 // --- Ball textures: drawn on a little 2D canvas, then wrapped around a sphere ---
@@ -2103,7 +2297,39 @@ const CUE_LEN = 1.45;
 const CUE_PARTS = { tip: 0.011, ferrule: 0.036, shaft: 0.72, collar: 0.736, forearm: 1.0, ring1: 1.008,
                     wrap: 1.27, ring2: 1.278, sleeve: 1.426 };
 const cueRadius = d => 0.0065 + 0.0075 * d / CUE_LEN;   // straight taper, ~13 mm tip to ~28 mm butt
-const cueTex = (() => {
+// Each finish in CUES paints its own butt (forearm, points, wrap, sleeve); the tip, ferrule and maple shaft are the
+// same for all. A finish is painted the first time it's needed, then kept.
+const cueTexs = {};
+const cueTexFor = k => cueTexs[k] || (cueTexs[k] = paintCue(CUE_LOOKS[k] || CUE_LOOKS.classic));
+// What each finish looks like. wood(k) = forearm/sleeve colour from the grain value k; point = the inlaid points;
+// veneer = [outer, middle] lines round each point; wrap = the linen; rings = the thin rings by the joint and wrap;
+// dots = the pearl dots on the sleeve; stripe = candy stripes spiralling round the forearm and sleeve.
+const CUE_LOOKS = {
+  classic:  { wood: k => [112 - 48 * k, 52 - 26 * k, 30 - 16 * k], sleeve: k => [104 - 46 * k, 48 - 24 * k, 28 - 14 * k],
+              point: k => [26 - 10 * k, 20 - 8 * k, 18 - 6 * k], veneer: [[236, 226, 206], [150, 28, 24]],
+              wrap: [26, 25, 24], rings: [[16, 14, 12], [230, 222, 200]], dots: [226, 232, 236] },
+  ebony:    { wood: k => [34 - 14 * k, 28 - 12 * k, 26 - 10 * k], sleeve: k => [34 - 14 * k, 28 - 12 * k, 26 - 10 * k],
+              point: k => [222 - 30 * k, 186 - 32 * k, 128 - 30 * k], veneer: [[16, 14, 12], [236, 226, 206]],
+              wrap: [70, 18, 20], rings: [[230, 222, 200], [16, 14, 12]], dots: [236, 226, 206] },
+  birdseye: { wood: (k, u, d) => { const e = birdEye(u, d); return [226 - 34 * k - 40 * e, 190 - 34 * k - 46 * e, 132 - 30 * k - 40 * e]; },
+              sleeve: k => [30 - 10 * k, 48 - 14 * k, 92 - 20 * k],
+              point: k => [28 - 8 * k, 56 - 14 * k, 118 - 24 * k], veneer: [[236, 226, 206], [24, 30, 40]],
+              wrap: [22, 32, 60], rings: [[22, 30, 56], [236, 226, 206]], dots: [236, 226, 206] },
+  champion: { wood: k => [22 - 8 * k, 20 - 8 * k, 20 - 8 * k], sleeve: k => [22 - 8 * k, 20 - 8 * k, 20 - 8 * k],
+              point: k => [214 - 34 * k, 164 - 34 * k, 62 - 20 * k], veneer: [[120, 20, 24], [236, 210, 140]],
+              wrap: [24, 22, 20], wrapFleck: [190, 150, 60], rings: [[200, 156, 62], [24, 22, 20]], dots: [232, 190, 90] },
+  candy:    { wood: k => [238 - 10 * k, 232 - 10 * k, 222 - 10 * k], sleeve: k => [238 - 10 * k, 232 - 10 * k, 222 - 10 * k],
+              point: k => [176 - 20 * k, 22 - 6 * k, 30 - 8 * k], veneer: [[24, 92, 46], [238, 232, 222]],
+              wrap: [22, 70, 40], rings: [[176, 22, 30], [238, 232, 222]], dots: [214, 176, 72], stripe: [184, 24, 34] },
+};
+// Bird's-eye maple: little dark eyes scattered through pale wood
+function birdEye(u, d) {
+  const cu = Math.round(u * 24) / 24, cd = Math.round(d * 140) / 140;
+  const h = Math.sin(cu * 917.3 + cd * 311.1) * 43758.5; if (h - Math.floor(h) < 0.55) return 0;
+  const du = (u - cu) * 24, dd = (d - cd) * 140, r = Math.hypot(du, dd);
+  return r < 0.28 ? 1 - r / 0.28 : 0;
+}
+function paintCue(S) {
   const W = 128, H = 2048, P = CUE_PARTS;   // across = round the cue, down = tip to butt
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d'), img = g.createImageData(W, H), px = img.data;
@@ -2145,31 +2371,34 @@ const cueTex = (() => {
       const t = (d - P.collar) / (P.forearm - P.collar);      // 0 at the joint, 1 by the wrap
       const half = t > APEX ? 0.118 * (t - APEX) / (1 - APEX) : -1;   // half-width of each point (veneer included)
       const off = Math.abs(((u * POINTS) % 1) - 0.5) / POINTS;      // distance round to the nearest point's centre
-      if (off < half - VENEER) {                 // ebony
+      if (off < half - VENEER) {                 // the points (ebony on the classic)
         const k = grain(u, d, 30, 7);
-        return [26 - 10 * k, 20 - 8 * k, 18 - 6 * k];
+        return S.point(k);
       }
-      if (off < half) {                          // veneer lines round each point: white, red, white
+      if (off < half) {                          // veneer lines round each point (white, red, white on the classic)
         const e = (half - off) / VENEER;
-        return e > 0.33 && e < 0.66 ? [150, 28, 24] : [236, 226, 206];
+        return e > 0.33 && e < 0.66 ? S.veneer[1] : S.veneer[0];
       }
+      if (S.stripe && ((u * 3 + d * 22) % 1 + 1) % 1 < 0.28) return S.stripe;
       const k = grain(u, d, 10, 3);
-      return [112 - 48 * k, 52 - 26 * k, 30 - 16 * k];
+      return S.wood(k, u, d);
     }
     if (d < P.ring1 || (d >= P.wrap && d < P.ring2)) {   // black/white/black rings either side of the wrap
       const t = d < P.ring1 ? (d - P.forearm) / (P.ring1 - P.forearm) : (d - P.wrap) / (P.ring2 - P.wrap);
-      return t > 0.35 && t < 0.65 ? [230, 222, 200] : [16, 14, 12];
+      return t > 0.35 && t < 0.65 ? S.rings[1] : S.rings[0];
     }
     if (d < P.wrap) {                            // Irish linen wrap: tight black weave
       const a = (x + y) & 3, bb = (x - y + 4096) & 3, k = ((a < 2) !== (bb < 2)) ? 1 : 0;
       const n = noise(u * 64 + y * 0.9, 64, 11) * 0.5;
-      return [26 + 16 * k + 10 * n, 25 + 15 * k + 10 * n, 24 + 14 * k + 10 * n];
+      if (S.wrapFleck && noise(u * 128 + y * 1.7, 128, 13) > 0.93) return S.wrapFleck;
+      return [S.wrap[0] + 16 * k + 10 * n, S.wrap[1] + 15 * k + 10 * n, S.wrap[2] + 14 * k + 10 * n];
     }
     if (d < P.sleeve) {                          // rosewood sleeve with four pearl dots
       const du = (((u * POINTS) % 1) - 0.5) * 2 * Math.PI * cueRadius(d) / POINTS, dd = d - (P.ring2 + P.sleeve) / 2;
-      if (du * du + dd * dd < 0.0032 * 0.0032) return [226, 232, 236];
+      if (du * du + dd * dd < 0.0032 * 0.0032) return S.dots;
+      if (S.stripe && ((u * 3 + d * 22) % 1 + 1) % 1 < 0.28) return S.stripe;
       const k = grain(u, d, 10, 5);
-      return [104 - 46 * k, 48 - 24 * k, 28 - 14 * k];
+      return S.sleeve(k);
     }
     return [14, 14, 14];                         // rubber bumper
   };
@@ -2192,7 +2421,7 @@ const cueTex = (() => {
   t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
   t.wrapS = THREE.RepeatWrapping;
   return t;
-})();
+}
 // The cue's outline, turned round its long axis. y = 0 is the tip's face and y = -CUE_LEN the butt.
 const stick = (() => {
   const P = CUE_PARTS, pts = [], at = (d, r) => pts.push(new THREE.Vector2(r, -d));
@@ -2211,7 +2440,7 @@ const stick = (() => {
   // spread the texture by distance along the cue (Three spaces it by outline point instead)
   const pos = geo.attributes.position, uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setY(i, 1 + pos.getY(i) / CUE_LEN);
-  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: cueTex, roughness: 0.38 }));
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: cueTexFor(cueKey), roughness: 0.38 }));
   m.rotation.z = -Math.PI / 2;     // lay it flat, tip pointing along +x
   m.castShadow = true;
   return m;
@@ -2220,6 +2449,14 @@ const stick = (() => {
 // Normally it's about 4°, but like a real player the cue is jacked up more when it has to clear the
 // rail, a cushion or another ball behind the white (see cueTiltNeeded). This is only how it looks: the
 // shot itself always plays as a ~4° cue (CUE_ELEVATION).
+// Whose cue is on the table: yours on your shots, your friend's on theirs online (their pick comes with their
+// ping), and the classic for the computer. Two people on one screen both use the one picked here.
+function cueLook() {
+  const k = net.on && !net.spec ? (game.turn === net.me ? cueKey : net.friendCue || 'classic')
+          : net.spec ? 'classic' : game.cpu[game.turn] ? 'classic' : cueKey;
+  const t = cueTexFor(k);
+  if (stick.material.map !== t) { stick.material.map = t; stick.material.needsUpdate = true; }
+}
 const cueTilt = new THREE.Group();
 cueTilt.add(stick);
 cueGroup.add(cueTilt); scene.add(cueGroup);
@@ -3598,6 +3835,7 @@ function frame(now) {
   updateFalling(dt);
   recTick(dt);
   updateRack(dt);
+  cueLook();
   updateAimVisuals();
   updateCamera(dt);
   updateHand(dt);
@@ -3773,6 +4011,7 @@ function onData(m) {
           break;
         }
         if (net.friendSigned !== !!m.signed) { net.friendSigned = !!m.signed; lobbyBroadcast(); lobbyRender(true); }
+        net.friendCue = CUES[m.cue] ? m.cue : 'classic';   // their cue (section 16), drawn on their shots
         break;   // online frames only count when both of you are signed in
       case 'hello': {   // the guest says who they are (host only)
         if (!net.host) break;
@@ -3901,7 +4140,7 @@ function netTick(now) {
   if (w && w.result && (w.done || now - w.at > 2500)) applyResult(w.result);
   if (net.host) specTick(now);   // section 9e
   if (!net.connected) return;
-  if (now - net.lastPing > 2000) { net.lastPing = now; netSend({ t: 'ping', signed: !!(acct.user && acct.name) }); }   // signed: whether you're signed in (section 13)
+  if (now - net.lastPing > 2000) { net.lastPing = now; netSend({ t: 'ping', signed: !!(acct.user && acct.name), cue: cueKey }); }   // signed: whether you're signed in (section 13)
   if (now - net.lastHeard > 9000) { try { net.conn.close(); } catch (e) {} dropped(false); return; }
   if (myTurn() && state === 'aim' && !game.over && now - net.lastAim > 66) {
     net.lastAim = now;
@@ -4373,7 +4612,7 @@ const lobbyGuest = () => net.on && !net.host;
 const lobbyPending = () => net.on && (net.host ? !!net.pending : !!(lobView && lobView.pending));
 
 function lobbyDraft() {
-  return { mode: rulesSel.value, table: tableKey, cloth: clothKey, brk: OPTS.brk, call: OPTS.call, train: train.level,
+  return { mode: rulesSel.value, table: tableKey, cloth: FESTIVE ? 'xmas' : clothKey, brk: OPTS.brk, call: OPTS.call, train: train.level,
            who: net.on ? ['', 'online'] : [game.cpu[0] || '', game.cpu[1] || ''],
            names: game.players.map(p => p.name) };
 }
@@ -4442,8 +4681,10 @@ lbTableEl.addEventListener('pointerover', e => { if (e.pointerType !== 'touch') 
 lbTableEl.addEventListener('pointerleave', () => previewAt(null));
 lbTableEl.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) previewAt(e.target.closest('button')); });
 lbTableEl.addEventListener('focusout', () => previewAt(null));
+// Cloths still locked behind a challenge (section 16) show a padlock and can't be picked
+const LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 lobEl('lbCloth').innerHTML = Object.entries(CLOTHS).map(([k, c]) =>
-  `<button data-c="${k}" style="background:${c.hex}" title="${c.name} cloth" aria-label="${c.name} cloth"></button>`).join('');
+  `<button data-c="${k}" style="background:${c.swatch || c.hex}" title="${c.name} cloth" aria-label="${c.name} cloth">${LOCK_SVG}</button>`).join('');
 
 function lobbyRender() {
   browseAdvert();   // section 9d: list (or unlist) your hosted game
@@ -4512,7 +4753,16 @@ function lobbyRender() {
 
   // Table: size and cloth
   for (const b of lobEl('lbTable').children) { press(b, b.dataset.k === L.table); b.disabled = ro; }
-  for (const b of lobEl('lbCloth').children) { press(b, b.dataset.c === L.cloth); b.disabled = ro; }
+  // A cloth you haven't unlocked can't be kept (a saved pick from before it was locked goes back to green),
+  // once your account's progress is in. A guest just sees the host's pick.
+  if (!ro && !clothOwned(L.cloth) && chalKnown()) L.cloth = defaultCloth();
+  for (const b of lobEl('lbCloth').children) {
+    const k = b.dataset.c, locked = !ro && !clothOwned(k), c = chalFor('cloth', k);
+    press(b, k === L.cloth); b.disabled = ro;
+    b.classList.toggle('locked', locked);
+    b.title = CLOTHS[k].name + ' cloth' + (locked && c ? ' · locked: ' + c.text + ' (' + chalVal(c) + '/' + c.need + ')' : '');
+  }
+  lobEl('lbClothNote').textContent = lobClothNote || '';
 
   // Rules (blackball modes)
   lobEl('lbRules').hidden = !turns;
@@ -4545,7 +4795,7 @@ function lobbyShow(on) {
   if (on && !lobbyIsOpen()) {
     lobKind = lobbyKindNow();   // homePick sets it from the main menu tile right after
     if (!(lobbyGuest() && lob)) lob = lobbyDraft();
-    netError('');
+    netError(''); lobClothNote = '';
     lobEl('matchCard').hidden = false;
     setMenu(false);
   } else if (!on) {
@@ -4670,7 +4920,12 @@ function lobbyPick(id, fn) {
 }
 lobbyPick('lbMode', b => { lob.mode = b.dataset.m; });
 lobbyPick('lbTable', b => { lob.table = b.dataset.k; });
-lobbyPick('lbCloth', b => { lob.cloth = b.dataset.c; });
+var lobClothNote = '';   // var: lobbyRender can run before this line has
+lobbyPick('lbCloth', b => {
+  const k = b.dataset.c, c = chalFor('cloth', k);
+  if (!clothOwned(k)) { lobClothNote = c ? CLOTHS[k].name + ' is locked. ' + c.text + ' to unlock it (' + chalVal(c) + '/' + c.need + ').' : ''; return; }
+  lobClothNote = ''; lob.cloth = k;
+});
 lobbyPick('lbBreak', b => { lob.brk = b.dataset.b === 'toss' ? 'toss' : +b.dataset.b; });
 lobbyPick('lbTrainLv', b => { lob.train = b.dataset.l; });
 lobEl('lbCall').addEventListener('click', () => { if (lob && !lobbyGuest()) { lob.call = !lob.call; lobbyChanged(); } });
@@ -6590,7 +6845,7 @@ const SUPABASE_KEY = 'sb_publishable_ioYkIRJSmENLWfjHOIVDgA_gk6B4Ti6';   // the 
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/dist/umd/supabase.js';
 const acctEl = id => document.getElementById(id);
 const acctOn = () => !!(SUPABASE_URL && SUPABASE_KEY);
-const acctCardsShut = () => acctEl('acctCard').hidden && acctEl('boardCard').hidden;
+const acctCardsShut = () => acctEl('acctCard').hidden && acctEl('boardCard').hidden && acctEl('custCard').hidden;
 const KIND_NAMES = { cpu_easy: 'against CPU easy', cpu_medium: 'against CPU medium', cpu_hard: 'against CPU hard', online: 'online' };
 
 // What kind of frame this is for your stats (null = not saved), and which player is you
@@ -6646,6 +6901,7 @@ async function acctLoadMe() {
   const { data: st } = await acct.sb.from('stats').select('*').eq('user_id', id).maybeSingle();
   if (!acct.user || acct.user.id !== id) return;
   acct.stats = st || null;
+  chalChanged();   // section 16: your account's progress may unlock something
   // Signed in: use the account name online too, unless a name has already been typed there
   lobbySignedIn();   // section 9b: your account name becomes your player name if you haven't typed one
   acctShow();
@@ -6654,6 +6910,7 @@ async function acctLoadMe() {
 // The menu's Account section
 function acctShow() {
   if (admin.open && !isAdmin()) adminOpen(false);
+  setTimeout(chalChanged);   // section 16: who is signed in decides your challenge progress
   setTimeout(homeAcct);   // the main menu's account button follows this one (section 9c)   // signed out (or someone else signed in): the admin panel closes
   if (!acctOn()) return;
   const line = acctEl('acctLine'), btn = acctEl('acctBtn');
@@ -6689,8 +6946,10 @@ async function acctFrameEnd() {
   const note = acctEl('overSaved'), kind = acctKind();
   if (acct.defer) return;   // online, a friend's result: wait until their exact table and score have been taken (applyResult)
   note.hidden = true;
-  if (!acctOn() || !kind) return;
+  if (!kind) return;
   const won = game.history[game.history.length - 1] === acctSide();
+  try { chalFrame(kind, won); } catch (e) { console.warn(e); }   // section 16: challenges, signed in or not
+  if (!acctOn()) return;
   const say = (t, why) => { note.textContent = t; note.hidden = false; acctLog(kind, won, why || t); };
   if (!acct.user) { say('Sign in from the menu to keep your results.', 'not signed in'); return; }
   if (kind === 'online' && !net.friendSigned) { say("Not saved: online frames only count when both players are signed in, and your opponent isn't.", 'opponent not signed in'); return; }
@@ -6742,6 +7001,7 @@ function acctLogHTML() {
 // Every shot goes in Recent results with what happened to it. Signed out, the shot report says once that
 // training isn't being saved, so it never looks saved when it isn't.
 async function acctTrain(potted) {
+  try { chalTrain(potted); } catch (e) { console.warn(e); }   // section 16: challenges, signed in or not
   if (!acctOn()) return;
   const kind = 'train_' + train.level, log = what => acctLog(kind, !!potted, what);
   if (!acct.user || !acct.name) {
@@ -7118,6 +7378,191 @@ addEventListener('focus', () => updCheck(false));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) updCheck(false); });
 setTimeout(() => updCheck(true), 10000);   // a page the browser had cached finds out soon after opening
 
+// ================================================================
+// 16. CUSTOMISATION AND CHALLENGES (Main menu → Customise)
+// ================================================================
+// Cloths and cues are unlocked by challenges (the list and the numbers behind them are in section 1, CHALLENGES).
+// Progress is the higher of your account's saved stats and this browser's own count ('pool-chal'), so it's kept
+// with your account when you're signed in, and still counts when you're not. This browser's count follows the
+// same rules as the stats: frames against the computer or online (never two people on one screen, never free play
+// or a frame the admin panel spoiled), and training shots. What you've picked is kept in this browser.
+const chal = { lastKey: '', prev: null };
+const custEl = id => document.getElementById(id);
+// Has your account's progress come in yet? (until then a saved pick isn't taken away)
+const chalKnown = () => !acctOn() || (acct.ready && (!acct.user || !!acct.stats));
+function chalSave() { try { localStorage.setItem('pool-chal', JSON.stringify(chalLocal)); } catch (e) {} }
+// A frame of yours ended (acctFrameEnd: kind is 'online' or 'cpu_<level>')
+function chalFrame(kind, won) {
+  if (acctBlocked()) return;
+  const key = kind + ':' + game.puSeed;   // the same result can arrive twice online
+  if (key === chal.lastKey) return;
+  chal.lastKey = key;
+  const f = acct.fs || { pots: 0, visit: 0 }, L = chalLocal, add = (c, n) => { L[c] = (+L[c] || 0) + n; };
+  add(kind + (won ? '_w' : '_l'), 1);
+  add(kind + '_pots', Math.min(16, f.pots | 0));
+  if (won && f.visit >= 8) add(kind + '_clears', 1);
+  chalSave(); chalChanged();
+}
+// A training shot
+function chalTrain(potted) {
+  if (acctBlocked()) return;
+  const p = 'train_' + train.level, L = chalLocal;
+  L[p + '_run'] = potted ? (+L[p + '_run'] || 0) + 1 : 0;
+  L[p + '_best'] = Math.max(+L[p + '_best'] || 0, L[p + '_run']);
+  chalSave(); chalChanged();
+}
+// Every item a challenge gives, as [kind, key, name]
+const chalItems = c => [...(c.cloth || []).map(k => ['cloth', k, CLOTHS[k].theme ? CLOTHS[k].name + ' table' : CLOTHS[k].name + ' cloth']),
+                        ...(c.cue || []).map(k => ['cue', k, CUES[k].name + ' cue'])];
+function chalSeen() { try { return JSON.parse(localStorage.getItem('pool-chal-seen') || '[]'); } catch (e) { return []; } }
+// Progress may have moved: tell you about anything new, and keep the pages up to date
+function chalChanged() {
+  const done = CHALLENGES.filter(chalDone).map(c => c.id);
+  if (chal.prev && chalKnown()) {
+    const fresh = CHALLENGES.filter(c => done.includes(c.id) && !chal.prev.includes(c.id));
+    if (fresh.length && !custEl('over').hidden) {
+      const el = custEl('overUnlock'), items = fresh.flatMap(c => chalItems(c).map(i => i[2]));
+      el.textContent = 'Unlocked: ' + items.join(', ') + (items.length > 1 ? '. Pick them in Customise.' : '. Pick it in Customise.');
+      el.hidden = false;
+    }
+  }
+  if (chalKnown()) chal.prev = done;
+  // A dot on the Customise buttons while something's unlocked that you haven't looked at yet
+  const seen = chalSeen(), news = done.some(id => !seen.includes(id));
+  for (const id of ['custDot', 'custDot2']) custEl(id).hidden = !news;
+  // Your pick isn't yours any more (another account signed in): back to the defaults
+  if (chalKnown()) {
+    if (!clothOwned(clothKey) && !net.on && state !== 'moving') { useCloth(defaultCloth()); custSaveCloth(); }
+    if (!cueOwned(cueKey)) custPickCue('classic');
+  }
+  if (!custEl('custCard').hidden) custRender();
+  if (lobbyIsOpen()) lobbyRender();
+}
+function custSaveCloth() {
+  try { const o = JSON.parse(localStorage.getItem('pool-lobby') || '{}') || {}; o.cloth = clothKey; localStorage.setItem('pool-lobby', JSON.stringify(o)); } catch (e) {}
+}
+function custPickCloth(k) {
+  if (!clothOwned(k)) return;
+  if (net.on) {   // online the table is the host's: your pick is saved for the next game you set up
+    try { const o = JSON.parse(localStorage.getItem('pool-lobby') || '{}') || {}; o.cloth = k; localStorage.setItem('pool-lobby', JSON.stringify(o)); } catch (e) {}
+    custEl('custNote').textContent = CLOTHS[k].name + ' will be your table from your next game (this online game keeps the host\'s).';
+    custPending = k; custRender(); return;
+  }
+  custPending = null;
+  useCloth(k); custSaveCloth();
+  if (lob && !lobbyGuest()) lob.cloth = k;
+  custRender();
+}
+var custPending = null;   // online: the cloth you picked for your next game
+function custPickCue(k) {
+  if (!cueOwned(k)) return;
+  cueKey = k;
+  try { localStorage.setItem('pool-cue', k); } catch (e) {}
+  if (!custEl('custCard').hidden) custRender();
+}
+// A small drawing of a table from above in that cloth (the Christmas one with its lights and red sides)
+function custTableSVG(k) {
+  const c = CLOTHS[k], xmas = c.theme === 'xmas';
+  let lights = '';
+  if (xmas) {
+    const cols = ['#ff3b30', '#ffc940', '#3fdc6a', '#4aa3ff', '#fff4dc'];
+    let n = 0;
+    for (let x = 12; x <= 148; x += 8) for (const y of [5, 85]) lights += `<circle cx="${x}" cy="${y}" r="1.6" fill="${cols[n++ % 5]}"/>`;
+    for (let y = 13; y <= 77; y += 8) for (const x of [5, 155]) lights += `<circle cx="${x}" cy="${y}" r="1.6" fill="${cols[n++ % 5]}"/>`;
+  }
+  const flakes = xmas ? [[40, 30], [110, 55], [75, 68], [128, 26]].map(([x, y]) => `<path d="M${x - 3} ${y}h6M${x - 1.5} ${y - 2.6}l3 5.2M${x + 1.5} ${y - 2.6}l-3 5.2" stroke="rgba(255,255,255,.28)" stroke-width=".8"/>`).join('') : '';
+  const pk = [[12, 12], [80, 10], [148, 12], [12, 78], [80, 80], [148, 78]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.2" fill="#070605"/>`).join('');
+  return `<svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0.5" y="0.5" width="159" height="89" rx="7" fill="${xmas ? '#6e1a1f' : '#5a2e14'}"/>`
+    + `<rect x="3" y="3" width="154" height="84" rx="6" fill="#4a250f"/><rect x="11" y="11" width="138" height="68" fill="${c.hex}"/>${flakes}${pk}${lights}</svg>`;
+}
+// The butt half of the cue, drawn from its painted texture
+function custCueCanvas(k) {
+  const cv = document.createElement('canvas'), W = 360, H = 34;
+  cv.width = W * 2; cv.height = H * 2;
+  const g = cv.getContext('2d'), img = cueTexFor(k).image, y0 = Math.round(0.68 / CUE_LEN * img.height);
+  g.scale(2, 2);
+  g.save();
+  g.beginPath(); g.moveTo(0, H / 2 - 9); g.lineTo(W - 4, 1); g.quadraticCurveTo(W, 1, W, 5); g.lineTo(W, H - 5); g.quadraticCurveTo(W, H - 1, W - 4, H - 1); g.lineTo(0, H / 2 + 9); g.closePath(); g.clip();
+  g.setTransform(0, 2, 2, 0, 0, 0);   // the texture runs tip to butt downwards: turn it to run left to right
+  g.drawImage(img, 32, y0, 64, img.height - y0, 0, 0, H, W);
+  g.setTransform(2, 0, 0, 2, 0, 0);
+  const sh = g.createLinearGradient(0, 0, 0, H);   // round it off: light along the top, shadow underneath
+  sh.addColorStop(0, 'rgba(255,255,255,.18)'); sh.addColorStop(0.35, 'rgba(255,255,255,0)'); sh.addColorStop(0.75, 'rgba(0,0,0,.2)'); sh.addColorStop(1, 'rgba(0,0,0,.5)');
+  g.fillStyle = sh; g.fillRect(0, 0, W, H);
+  g.restore();
+  return cv;
+}
+const cueCanvases = {};
+function custItem(kind, k, name, on, owned, c) {
+  const b = document.createElement('button');
+  b.className = 'citem' + (on ? ' on' : '') + (owned ? '' : ' locked');
+  b.dataset.kind = kind; b.dataset.k = k;
+  b.setAttribute('aria-pressed', on);
+  const pic = document.createElement('div'); pic.className = 'cpic';
+  if (kind === 'cloth') pic.innerHTML = custTableSVG(k);
+  else pic.append(cueCanvases[k] || (cueCanvases[k] = custCueCanvas(k)));
+  const nm = document.createElement('b'); nm.textContent = name;
+  const st = document.createElement('span');
+  if (owned) st.textContent = on ? 'In use' : 'Use this';
+  else {
+    st.innerHTML = LOCK_SVG + '<i></i>';
+    st.querySelector('i').textContent = c.text;
+    const bar = document.createElement('div'); bar.className = 'cprog';
+    bar.innerHTML = '<div class="trk"><div></div></div><small></small>';
+    bar.querySelector('.trk div').style.width = (100 * chalVal(c) / c.need) + '%';
+    bar.lastChild.textContent = chalVal(c) + ' / ' + c.need;
+    st.append(bar);
+  }
+  b.append(pic, nm, st);
+  return b;
+}
+function custRender() {
+  const cl = custEl('custCloths'), cu = custEl('custCues'), ch = custEl('custChal');
+  const clothNow = custPending || clothKey;
+  cl.textContent = ''; cu.textContent = ''; ch.textContent = '';
+  for (const k in CLOTHS) cl.append(custItem('cloth', k, CLOTHS[k].theme ? CLOTHS[k].name + ' table' : CLOTHS[k].name, k === clothNow, clothOwned(k), chalFor('cloth', k)));
+  for (const k in CUES) cu.append(custItem('cue', k, CUES[k].name, k === cueKey, cueOwned(k), chalFor('cue', k)));
+  for (const c of CHALLENGES) {
+    const v = chalVal(c), row = document.createElement('div');
+    row.className = 'crow' + (v >= c.need ? ' done' : '');
+    row.innerHTML = '<div class="ctick"></div><div class="ctxt"><b></b><span></span></div><div class="cprog"><div class="trk"><div></div></div><small></small></div>';
+    row.querySelector('b').textContent = c.name;
+    row.querySelector('.ctxt span').textContent = c.text + ' · unlocks ' + chalItems(c).map(i => i[2]).join(' and ');
+    row.querySelector('.trk div').style.width = (100 * v / c.need) + '%';
+    row.querySelector('small').textContent = v >= c.need ? 'Done' : v + ' / ' + c.need;
+    ch.append(row);
+  }
+  custEl('custSign').hidden = !acctOn() || !!acct.user;
+}
+function custOpen(on) {
+  custEl('custCard').hidden = !on;
+  if (!on) return;
+  setMenu(false);
+  custEl('custNote').textContent = '';
+  custEl('custIntro').textContent = FESTIVE
+    ? 'For Christmas, the festive table is free for everyone and every match starts on it (you can switch cloth in the match lobby). Green and the classic cue are yours too; everything else is unlocked by a challenge below.'
+    : 'Green and the classic cue are yours from the start. Everything else is unlocked by a challenge below.';
+  custRender();
+  // Everything unlocked so far has now been seen: the dot goes
+  try { localStorage.setItem('pool-chal-seen', JSON.stringify(CHALLENGES.filter(chalDone).map(c => c.id))); } catch (e) {}
+  chalChanged();
+  custEl('custClose').focus({ preventScroll: true });
+}
+custEl('custCard').addEventListener('click', e => {
+  const b = e.target.closest('.citem');
+  if (!b) return;
+  if (b.classList.contains('locked')) { const c = chalFor(b.dataset.kind, b.dataset.k); custEl('custNote').textContent = 'Locked. ' + c.text + ' to unlock it.'; return; }
+  custEl('custNote').textContent = '';
+  if (b.dataset.kind === 'cloth') custPickCloth(b.dataset.k); else custPickCue(b.dataset.k);
+});
+custEl('custClose').addEventListener('click', () => custOpen(false));
+custEl('custSignBtn').addEventListener('click', () => { custOpen(false); acctOpen('in'); });
+for (const id of ['homeCust', 'custBtn']) custEl(id).addEventListener('click', () => custOpen(true));
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !custEl('custCard').hidden) { e.stopImmediatePropagation(); custOpen(false); }
+}, true);
+chalChanged();
+
 game.breaker = tossBreaker();   // the first match on opening the page gets a coin toss too
 useTable(startKey);
 // The page opens on the main menu (section 9c). Opened from an invite link: straight to the online lobby, code filled in.
@@ -7133,7 +7578,7 @@ requestAnimationFrame(frame);
 addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.escUsed || e.repeat || document.body.classList.contains('menu') || homeOn()) return;
   if (e.target.closest && e.target.closest('input, select, textarea')) return;
-  if (['setCard', 'notesCard', 'matchCard', 'bwCard', 'netCard', 'acctCard', 'boardCard'].some(id => !document.getElementById(id).hidden)) return;
+  if (['setCard', 'notesCard', 'matchCard', 'bwCard', 'netCard', 'acctCard', 'boardCard', 'custCard'].some(id => !document.getElementById(id).hidden)) return;
   setMenu(true);
 });
 }
