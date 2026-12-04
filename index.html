@@ -3705,6 +3705,9 @@ function onData(m) {
       case 'hello': {   // the guest says who they are (host only)
         if (!net.host) break;
         net.friend = cleanName(m.name, 'Player 2');
+        // Same name as yours (two people who never typed one are both "Player"): tell them apart, or the scoreboard
+        // and messages like "Waiting for Player…" can't say who's who
+        if (net.friend.toLowerCase() === lobbyMyName().toLowerCase()) net.friend = net.friend.slice(0, 14) + ' 2';
         net.friendSigned = !!m.signed;
         if (!net.started) {
           // First time in: they join you in the match lobby (section 9b), and the match starts when you press Start
