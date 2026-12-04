@@ -3717,7 +3717,10 @@ function onData(m) {
     if (net.watch && net.watch.result && CATCH_UP.has(m.t)) applyResult(net.watch.result);
     switch (m.t) {
       case 'ping':
-        if (net.spec) break;
+        if (net.spec) {   // the host's ping says whether the other player is there right now (section 9e)
+          if (typeof m.away === 'boolean' && m.away !== net.watchers.away) { net.watchers.away = m.away; updateUI(); }
+          break;
+        }
         if (net.friendSigned !== !!m.signed) { net.friendSigned = !!m.signed; lobbyBroadcast(); lobbyRender(true); }
         break;   // online frames only count when both of you are signed in
       case 'hello': {   // the guest says who they are (host only)
@@ -3749,6 +3752,7 @@ function onData(m) {
           netSend(fullState());
         }
         showConnected();
+        watchersChanged();   // spectators: they're back (section 9e)
         lobbyBroadcast();   // back in the lobby (or the host has it open): send them what's picked so far
         break;
       }
@@ -4189,14 +4193,16 @@ function specTick(now) {
   net.lastSpecPing = now;
   for (const s of [...net.specs]) {
     if (now - s.heard > 12000) { specDrop(s); continue; }
-    if (s.ready && s.conn.open) { try { s.conn.send({ t: 'ping' }); } catch (e) {} }
+    if (s.ready && s.conn.open) { try { s.conn.send({ t: 'ping', away: specAway() }); } catch (e) {} }
   }
 }
+// Host: is the other player gone right now? (sent with every ping too, so spectators never keep a stale answer)
+const specAway = () => !!(net.started && !net.pending && !net.connected);
 // Host: tell everyone who's watching (and the spectators whether the other player is still there)
 function watchersChanged() {
   if (!net.on || !net.host) return;
   const ready = net.specs.filter(s => s.ready);
-  net.watchers = { n: ready.length, names: ready.slice(0, 8).map(s => s.name), away: !!(net.started && !net.pending && !net.connected) };
+  net.watchers = { n: ready.length, names: ready.slice(0, 8).map(s => s.name), away: specAway() };
   netSend({ t: 'watchers', ...net.watchers });
   browseAdvert();
   updateUI();
