@@ -4,6 +4,8 @@
 window.PATCH_NOTES = [
   { date: '2026-12-04', notes: [
     ['new', 'Mastery finishes for cues: Gold, Platinum, Diamond and Dark Matter. Every cue has its own Gold challenge; get Gold on every cue to open Platinum, then Diamond, then Dark Matter. Find them in Customise. Online, your opponent sees your finish.'],
+    ['fix', 'Pockets no longer show a gap of bare wood beside the jaws (most noticeable on the middle pockets of the US bar box table). The inside of every pocket is now lined.'],
+    ['fix', 'No more dark gap between the cushions and the wooden rail all round the table: the rail now sits level with the top of the cushions.'],
     ['fix', 'Smoother rolling on soft shots: balls glide evenly instead of stuttering slightly, and the camera eases to a stop instead of halting suddenly.'],
     ['change', 'Breaks spread the balls much more: the hit now travels through the whole pack, so balls go further and fewer stay bunched up.'],
     ['new', 'Background music: a mellow jazz-bar tune that loops while you play. Turn it on or off and set its volume under Music in the Menu.'],
