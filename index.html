@@ -4526,6 +4526,7 @@ function lobbyStart() {
   applySpec(L.table); buildTable(); fitCamera();
   try { localStorage.setItem('pool-table', L.table); } catch (e) {}
   net.pending = false;
+  browseAdvert();   // online: the game goes (back) on the Open games list, under Playing now for people to watch (section 9e)
   lob = null; lobMsg = '';
   lobEl('matchCard').hidden = true;
   homeShow(false);
