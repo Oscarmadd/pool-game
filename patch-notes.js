@@ -1,7 +1,6 @@
 // PATCH NOTES – shown on the main menu (Patch notes button).
 // To add notes: put a new day at the TOP of the list (newest first), or add lines to today's day.
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
-// Leave out anything about the admin panel.
 window.PATCH_NOTES = [
   { date: '2026-12-04', notes: [
     ['change', 'Potting a ball after a foul now uses up the extra visit.'],
