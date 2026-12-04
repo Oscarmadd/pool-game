@@ -3757,7 +3757,14 @@ function onData(m) {
         clearTimeout(net.verTimer);
         if (m.v !== BUILD) updMismatch(cleanName(m.name, 'the host'));
         break;
-      case 'lobby': lobbyGot(m); break;   // the host's match lobby (section 9b): what they've picked so far
+      case 'lobby':
+        // A host page from before spectating takes a spectator for the second player and sends its lobby: back out
+        if (net.spec) {
+          if (!net.backingOut) { net.backingOut = true; netSend({ t: 'bye' });   // so their lobby says you left (a moment for it to get there)
+            setTimeout(() => { net.backingOut = false; if (net.spec) watchFail("That game can't be watched yet: whoever made it needs to refresh their page to get the latest version."); }, 300); }
+          break;
+        }
+        lobbyGot(m); break;   // the host's match lobby (section 9b): what they've picked so far
       case 'wantsync':   // if our shot is still running, its result will carry the table
         if (state === 'moving' && !net.watch) net.syncAfterShot = true;
         else netSend(fullState());
@@ -3986,6 +3993,7 @@ function leaveOnline(tell) {
   if (typeof chatClear !== 'undefined') chatClear();
   hideCard();
   if (wasSpec) {   // someone else's table: nothing to carry on with, so back to the main menu
+    specRestore();
     netEl('over').hidden = true;
     game.breaker = tossBreaker(); useTable(tableKey);
     homeShow(true);
@@ -4222,7 +4230,11 @@ async function watchGame(code) {
   const peer = net.peer = new Peer(peerOptions());
   peer.on('open', () => {
     if (net.connected) return;
-    if (!net.on) Object.assign(net, { on: true, host: false, spec: true, me: -1, connected: false, started: false, seq: 0 });
+    if (!net.on) {
+      // The table and names become the players' while watching: keep yours to put back afterwards (specRestore)
+      net.specKeep = { names: game.players.map(p => p.name), cpu: [...game.cpu] };
+      Object.assign(net, { on: true, host: false, spec: true, me: -1, connected: false, started: false, seq: 0 });
+    }
     attach(peerConnect());
   });
   peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1500); });
@@ -4232,12 +4244,20 @@ async function watchGame(code) {
   });
   setTimeout(() => { if (net.peer === peer && !net.started) watchFail("Couldn't connect to that game. One of your networks may be blocking direct connections."); }, 20000);
 }
+// Done watching: your own player names (and computer opponents) come back, so the players' names never stick to you
+function specRestore() {
+  const k = net.specKeep; net.specKeep = null;
+  if (!k) return;
+  game.players.forEach((p, i) => { p.name = k.names[i]; p.frames = 0; p.group = null; });
+  game.cpu = k.cpu;
+}
 function watchFail(msg) {
   const peer = net.peer; net.peer = null;
   if (peer) { try { peer.destroy(); } catch (e) {} }
   const was = net.started;
   Object.assign(net, { on: false, host: false, spec: false, me: 0, connected: false, started: false, pending: false });
   hideCard();
+  specRestore();
   if (was) { game.breaker = tossBreaker(); useTable(tableKey); homeShow(true); }
   if (homeOn()) bwShow(true);
   netEl('bwErr').textContent = msg;
