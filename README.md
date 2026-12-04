@@ -57,10 +57,15 @@ update auth.users set encrypted_password = crypt('new password here', gen_salt('
 where id = (select id from public.profiles where lower(name) = lower('Their name'));
 ```
 
+### Feedback
+
+The **Feedback** button (main menu, and Menu → Game) lets anyone, signed in or not, send a bug report, idea or other message. It shows only when Supabase is set up. Messages go into the `feedback` table, with the sender's username if they're signed in (or the name they typed), the game's build id, and what they were doing (mode, screen size, browser). Players can only send, never read: open **Table Editor → feedback** in the Supabase dashboard to read them. The database allows one message a minute and 10 a day from each person, 1000 characters each, and 300 a day in all.
+
 ### Database updates
 
 Later changes to the database are in `supabase/migrations/`, oldest first. If Supabase's GitHub integration isn't set to deploy them, paste each new file into the SQL Editor and run it (they're safe to run twice). The game keeps working on an older database: it just saves less.
 
+- `20261204150000_feedback.sql`: the feedback box's table and the `send_feedback` function.
 - `20261203170000_usernames.sql`: username accounts. Moves existing accounts to sign in with their leaderboard name, and stops names being changed.
 - `20261203160000_frame_stats.sql`: per-frame stats for every board (shots, pot %, balls potted, fouls, best visit, clearances, win streaks, time played).
 

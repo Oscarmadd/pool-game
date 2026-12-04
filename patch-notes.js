@@ -4,6 +4,7 @@
 window.PATCH_NOTES = [
   { date: '2026-12-04', notes: [
     ['change', 'No more foul for not hitting a cushion: a shot is legal as long as you hit one of your own balls first.'],
+    ['new', 'Feedback button on the main menu and in the Menu: report a bug or send an idea.'],
     ['change', 'Potting a ball after a foul now uses up the extra visit.'],
     ['change', 'On the black, you pick a pocket before you can get down on the shot.'],
     ['new', 'You\'re told when your game is out of date, with a button to refresh. Online, both players are told if one of you is on an old version.'],
