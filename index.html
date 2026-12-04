@@ -113,6 +113,9 @@ body.notips #hint.tip{display:none}
 /* Match scoreboard (top of the banner) and the match set-up card */
 #score{display:flex;align-items:center;justify-content:center;gap:10px;font:700 17px/1.2 "Barlow Condensed",sans-serif;color:var(--dim);padding-bottom:4px;margin-bottom:3px;border-bottom:1px solid var(--line)}
 #score[hidden]{display:none}
+#watchLine{display:block;font:500 12px/1.3 Barlow,sans-serif;color:var(--dim);margin-top:2px}
+#watchLine[hidden]{display:none}
+#watchLine::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#d9534f;margin-right:6px;vertical-align:1px}
 #score .sc{display:flex;flex-direction:column;align-items:center}
 #score .nm{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #score .nm.on{color:var(--ink)}
@@ -294,6 +297,7 @@ body.home #netCard{z-index:22}
 #lbGames .g i{font:600 10px Barlow,sans-serif;font-style:normal;letter-spacing:.03em;text-transform:uppercase;color:#9fd3a9;background:#1d2b20;border-radius:8px;padding:1px 6px;margin-left:6px;vertical-align:2px}
 #lbGames .g small{display:block;font:400 13px Barlow,sans-serif;color:var(--dim)}
 #lbGames .g button{min-height:36px;border-color:var(--brass);color:var(--brass)}
+#lbGames h3.live{margin:10px 2px 0;font:600 12px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 #lbGames .none{font-size:13px;color:var(--dim);padding:10px 12px;border:1px dashed var(--line);border-radius:10px;margin:0}
 /* Table preview: shown while you hover (or tab onto) a table size in the lobby. All drawn to the same scale. */
 #lbPreview{position:fixed;z-index:30;pointer-events:none;background:var(--panel);border:1px solid #4a4037;border-radius:12px;padding:12px 14px 10px;box-shadow:0 16px 40px rgba(0,0,0,.55);width:304px}
@@ -430,13 +434,14 @@ body.home #netCard{z-index:22}
     <button id="skipBtn" class="corner" hidden title="Missed it? Stop the balls and set the same shot up again (Space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7z"/><path d="M14 5l0 14M18 5v14"/></svg><span>Skip</span></button>
     <button id="pathBtn" class="corner" hidden aria-pressed="false" title="Show how to pot it: pick a pocket and see the path (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><circle cx="13" cy="10" r="2.5" stroke-dasharray="2 1.6"/><path d="M7 16l4-4M15 8l4-4"/><path d="M15.5 4H19v3.5"/></svg><span>Show path</span></button>
     <button id="viewBtn" class="corner" aria-pressed="false" title="Look down on the whole table without shooting (T)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Overview</span><kbd>T</kbd></button>
-    <button id="chatBtn" class="corner" hidden aria-expanded="false" aria-controls="chatBox" title="Chat with the other player (Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Chat</span><b id="chatBadge" hidden>0</b></button>
+    <button id="chatBtn" class="corner" hidden aria-expanded="false" aria-controls="chatBox" title="Chat with the other player, and anyone watching (Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Chat</span><b id="chatBadge" hidden>0</b></button>
   </div>
   <div id="menuScrim"></div>
   <aside id="menu" role="dialog" aria-label="Menu">
     <div class="mh"><h1>Pool</h1><button id="menuClose" aria-label="Close menu" title="Close (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <section><h3>Game</h3>
       <div class="mrow"><button id="homeBtn" title="Back to the main menu">Main menu</button><button id="matchBtn" title="Game mode, players, table and rules, and inviting a friend">Match lobby</button><button id="setBtn" title="Push-in and tips">Settings</button></div>
+      <button id="watchLinkBtn" hidden title="A link for anyone who wants to watch this game">Copy watch link</button>
     </section>
     <section id="acctSec" hidden><h3>Account</h3>
       <p class="mnote" id="acctLine">Sign in to keep your wins and training pots, and get on the leaderboards.</p>
@@ -446,7 +451,7 @@ body.home #netCard{z-index:22}
     <section id="trainSec" hidden><h3><label for="trainSel">Training</label></h3><select id="trainSel"><option value="easy">Easy pots</option><option value="medium">Medium pots</option><option value="hard">Hard pots</option></select><button id="trainNew" title="Set up a different shot">New shot</button></section>
     <section><h3>Sound</h3><div class="mrow"><button id="soundBtn" aria-pressed="true" title="Sound on/off">Sound</button><input id="volSlider" type="range" min="0" max="100" step="1" aria-label="Volume" title="Volume"></div></section>
   </aside>
-  <div id="banner"><div id="score" hidden></div><b id="turnText">Player 1 to break</b><span id="fxLine" hidden></span><span id="hint">Move to aim · press and drag back to pull the cue · let go to shoot · ← → fine aim</span></div>
+  <div id="banner"><div id="score" hidden></div><b id="turnText">Player 1 to break</b><span id="fxLine" hidden></span><span id="hint">Move to aim · press and drag back to pull the cue · let go to shoot · ← → fine aim</span><span id="watchLine" hidden></span></div>
   <div id="puBox" hidden aria-label="Power-ups"></div>
   <div id="chatBox" hidden role="dialog" aria-label="Chat">
     <div class="ch"><span>Chat</span><button id="chatClose" aria-label="Close chat" title="Close (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -547,7 +552,7 @@ body.home #netCard{z-index:22}
     <div id="lbGames"></div>
     <div class="bwfoot">
       <div class="f"><label for="bwName">Your name</label><input id="bwName" maxlength="16" autocomplete="nickname" placeholder="Player"></div>
-      <div class="f"><label for="bwCode">Got a code?</label><div class="row"><input id="bwCode" class="code" maxlength="5" autocomplete="off" spellcheck="false" placeholder="CODE"><button id="bwJoin">Join</button></div></div>
+      <div class="f"><label for="bwCode">Got a code?</label><div class="row"><input id="bwCode" class="code" maxlength="5" autocomplete="off" spellcheck="false" placeholder="CODE"><button id="bwJoin">Join</button><button id="bwWatch" title="Watch the game without playing">Watch</button></div></div>
       <span class="grow"></span>
       <button id="bwBack">Back</button>
       <button id="bwCreate" class="main">Create new game</button>
@@ -573,7 +578,7 @@ body.home #netCard{z-index:22}
           </div>
           <div id="lbInvite" hidden>
             <button id="hostBtn" class="main">Host a game</button>
-            <button class="tog" id="lbPublic" aria-pressed="true"><i></i><span>Show it in Open games<small>Anyone looking for a game can see it and join with one click. Off: only people you give the code to.</small></span></button>
+            <button class="tog" id="lbPublic" aria-pressed="true"><i></i><span>Show it in Open games<small>Anyone looking for a game can see it and join with one click, and watch once it's under way. Off: only people you give the code to.</small></span></button>
             <div id="lbCodeRow" hidden><span class="big" id="lbCode"></span><button id="lbCopy">Copy invite link</button></div>
             <p class="small" id="lbInviteText"></p>
           </div>
@@ -1015,7 +1020,7 @@ const CPU_LEVELS = {
 };
 // The computer's level if it's playing player i right now (never online, and not in free play, which has no turns)
 const cpuAt = i => !net.on && RULE.groupNames && game.cpu[i] ? CPU_LEVELS[game.cpu[i]] : null;
-const myTurn = () => net.on ? net.connected && game.turn === net.me : !cpuAt(game.turn);
+const myTurn = () => net.on ? !net.spec && net.connected && game.turn === net.me : !cpuAt(game.turn);
 // Where the camera should be for the next shot: overhead if the white has to be placed, or if it's
 // your friend's turn online or the computer's (you watch from above while they play); otherwise down on the shot.
 // On the black with no pocket called yet it's overhead too, so the pocket can be picked (it goes down once one is called).
@@ -1142,6 +1147,14 @@ function updateUI() {
   document.getElementById('matchBtn').disabled = state === 'moving';
   const hb = document.getElementById('homeBtn');   // the main menu: not mid-shot, and not while playing online
   hb.disabled = state === 'moving' || net.on; hb.title = net.on ? 'Leave the online game first' : 'Back to the main menu';
+  // Spectating (section 9e): Main menu stops watching, no lobby, no Next frame, and a watch link for the players to share
+  document.getElementById('matchBtn').hidden = net.spec;
+  if (net.spec) { hb.disabled = false; hb.title = 'Stop watching and go back to the main menu'; }
+  hb.textContent = net.spec ? 'Stop watching' : 'Main menu';
+  document.getElementById('watchLinkBtn').hidden = !(net.on && !net.spec && net.code);
+  document.getElementById('nextBtn').hidden = net.spec;
+  if (net.spec) document.getElementById('overLobby').hidden = true;
+  if (typeof watchUI !== 'undefined') watchUI();
   if (!net.on && cpuAt(game.turn)) {
     const them = game.players[game.turn].name, mine = game.pu[1 - game.turn];
     h.hidden = game.over;
@@ -1151,6 +1164,7 @@ function updateUI() {
     const them = game.players[game.turn].name;
     h.hidden = game.over || !net.connected;
     h.textContent = state === 'aim' ? 'Waiting for ' + them + ' to play' : 'Watching ' + them + "'s shot";
+    if (net.spec && net.watchers.away && state === 'aim') h.textContent = game.players[1].name + ' lost connection · waiting for them to come back';
   } else if (look) h.textContent = 'Just looking, no shooting · press T or Overview to get back down on your shot';
   else if (v === 'cue') h.textContent = 'Drag sideways to aim · drag down and let go to shoot · spin: tap the ball (W A S D) · ↑ ↓ or scroll: view height' + (game.ballInHand ? ' · V moves the white' : '');
   else if (game.ballInHand) h.textContent = game.ballInHand === 'baulk-optional'
@@ -1929,7 +1943,7 @@ function drawPU() {
   const ids = state === 'moving' ? shotFx.ids : game.fx;
   const fxTxt = on && ids.length ? 'On this shot: ' + ids.map(id => `<span class="${POWERUPS[id].kind === 'att' ? 'a' : 'd'}">${POWERUPS[id].name}</span>`).join(' · ') : '';
   // the shooter's card first locally; your own card first online
-  const order = net.on ? [net.me, 1 - net.me] : [game.turn, 1 - game.turn];
+  const order = net.on && !net.spec ? [net.me, 1 - net.me] : net.spec ? [0, 1] : [game.turn, 1 - game.turn];
   const key = [on, fxTxt, state, game.turn, net.on, net.me, net.connected, !!net.watch, wallPick.i, JSON.stringify(game.pu), game.cpu].join('|');
   if (key === puKey) return;
   puKey = key;
@@ -3528,7 +3542,12 @@ const PEERJS_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js
 const netEl = id => document.getElementById(id);
 const cleanName = (s, fallback) => String(s || '').replace(/[<>&"'`]/g, '').trim().slice(0, 16) || fallback;
 Object.assign(net, { peer: null, conn: null, code: '', started: false, lastHeard: 0, lastPing: 0,
-                     lastAim: 0, aimKey: '', retry: null, friend: '', friendSigned: false });
+                     lastAim: 0, aimKey: '', retry: null, friend: '', friendSigned: false,
+                     spec: false, specs: [], lastSpecPing: 0, watchers: { n: 0, names: [], away: false } });
+// Spectating (section 9e): net.spec = this browser is only watching someone else's game (net.me is -1 then);
+// net.specs = the host's list of people watching; net.watchers = how many are watching, for everyone to see.
+// The other player's name (a spectator has no "other": it's whoever isn't the host)
+const otherName = () => game.players[net.spec ? 1 : 1 - net.me].name;
 
 function loadPeerJS() {
   if (window.Peer) return Promise.resolve();
@@ -3552,6 +3571,7 @@ function makeCode() {
   return c;
 }
 const inviteLink = () => location.origin + location.pathname + '?join=' + net.code;
+const watchLink = () => location.origin + location.pathname + '?watch=' + net.code;
 
 // ---- What gets sent ----
 // 4th value: 0 = on the table, otherwise potted (and the order it went in, so both ball returns match)
@@ -3565,7 +3585,9 @@ function fullState() {
            over, report: rep.innerHTML, foul: rep.classList.contains('foul') };
 }
 function netSend(msg) {
-  if (!net.on || !net.connected || !net.conn || !net.conn.open) return;
+  if (!net.on) return;
+  if (net.host) specSend(msg);   // the host passes the game on to anyone watching (section 9e)
+  if (!net.connected || !net.conn || !net.conn.open) return;
   try { net.conn.send(msg); } catch (e) {}
 }
 function netSendShot(p) {
@@ -3644,9 +3666,11 @@ function applySync(s) {
 function onData(m) {
   net.lastHeard = performance.now();
   if (!m || typeof m !== 'object') return;
+  if (net.host && SPEC_RELAY.has(m.t)) specSend(m);   // your friend's shots, aim and chat go on to the spectators too
   try {
     switch (m.t) {
       case 'ping':
+        if (net.spec) break;
         if (net.friendSigned !== !!m.signed) { net.friendSigned = !!m.signed; lobbyBroadcast(); lobbyRender(true); }
         break;   // online frames only count when both of you are signed in
       case 'hello': {   // the guest says who they are (host only)
@@ -3713,12 +3737,14 @@ function onData(m) {
         applyPowerup(m.who, m.id, m.wall);
         break;
       case 'next':   // the guest pressed Next frame (or New match once it's been won)
-        if (net.host && game.over) { game.matchOver ? newMatch() : newFrame(1 - game.breaker); netHostReset(); }
+        if (net.host && net.connected && game.over) { game.matchOver ? newMatch() : newFrame(1 - game.breaker); netHostReset(); }
         break;
-      case 'chat': chatGot(m); break;   // a chat message from the other player
+      case 'chat': chatGot(m); break;   // a chat message from the other player (or, passed on by the host, a spectator)
+      case 'watchers': watchersGot(m); break;   // who's watching (section 9e)
       case 'bye': dropped(true); break;
       case 'full':   // someone else got in first (from Open games, section 9d)
         if (net.host) break;
+        if (net.spec) { watchFail('Too many people are watching that game already.'); break; }
         net.started = false; lob = null;
         netFail('That game has just filled up. Pick another one, or host your own.');
         if (lob) { lob.who = ['', 'online']; lob.names[1] = ''; lobbyRender(); }
@@ -3749,6 +3775,7 @@ function netTick(now) {
   // Their result normally arrives as our copy of the shot finishes. If ours is still rolling well
   // after theirs stopped, stop waiting and jump to their result.
   if (w && w.result && (w.done || now - w.at > 2500)) applyResult(w.result);
+  if (net.host) specTick(now);   // section 9e
   if (!net.connected) return;
   if (now - net.lastPing > 2000) { net.lastPing = now; netSend({ t: 'ping', signed: !!(acct.user && acct.name) }); }   // signed: whether you're signed in (section 13)
   if (now - net.lastHeard > 9000) { try { net.conn.close(); } catch (e) {} dropped(false); return; }
@@ -3766,7 +3793,12 @@ function attach(conn) {
     if (net.conn && net.conn !== conn) { try { net.conn.close(); } catch (e) {} }
     net.conn = conn; net.connected = true; net.lastHeard = performance.now();
     clearTimeout(net.retry);
-    if (!net.host) {
+    if (net.spec) {   // watching (section 9e): say who you are; the host sends the table
+      netSend({ t: 'hello', watch: true, name: lobbyMyName() });
+      net.started = true;
+      homeShow(false); lobEl('matchCard').hidden = true;
+      showConnected();
+    } else if (!net.host) {
       netSend({ t: 'hello', name: lobbyMyName(), signed: acctSigned(), seq: net.started ? net.seq : -1 });
       if (!net.started) { lob = null; lobView = { pending: true, signed: [false, acctSigned()] }; }   // into the host's lobby
       net.started = true;
@@ -3792,6 +3824,7 @@ async function hostGame() {
     updateUI();
   });
   peer.on('connection', conn => {
+    if (conn.metadata && conn.metadata.watch) { attachSpec(conn); return; }   // someone watching (section 9e)
     // One friend at a time: turn away a second person while the first is still here
     if (net.connected && net.conn && net.conn.open) {
       conn.on('open', () => { try { conn.send({ t: 'full' }); } catch (e) {} setTimeout(() => conn.close(), 300); });
@@ -3814,7 +3847,7 @@ async function joinGame(code) {
   try { await loadPeerJS(); } catch (e) { return netFail("Couldn't load the online play library. Check your internet connection."); }
   net.code = code;
   const peer = net.peer = new Peer(peerOptions());
-  const connect = () => attach(peer.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' }));
+  const connect = () => attach(peerConnect());
   peer.on('open', () => {
     if (net.connected) return;   // just a blip with the broker; our game connection is fine
     if (!net.on) Object.assign(net, { on: true, host: false, me: 1, connected: false, started: false, seq: 0 });
@@ -3829,12 +3862,14 @@ async function joinGame(code) {
   // If nothing happens for a while (e.g. a firewall blocks the direct connection), say so
   setTimeout(() => { if (net.peer === peer && !net.started) netFail("Couldn't connect to your friend. One of your networks may be blocking direct connections."); }, 20000);
 }
+// Our connection to the host's game (a spectator says so up front, so the host never takes them for the second player)
+const peerConnect = () => net.peer.connect(PEER_PREFIX + net.code, { reliable: true, serialization: 'json', metadata: net.spec ? { watch: true } : {} });
 function scheduleRetry() {
   clearTimeout(net.retry);
   net.retry = setTimeout(() => {
     if (!net.on || net.connected || net.host || !net.peer || net.peer.destroyed) return;
     if (net.peer.disconnected) net.peer.reconnect();
-    else attach(net.peer.connect(PEER_PREFIX + net.code, { reliable: true, serialization: 'json' }));
+    else attach(peerConnect());
     scheduleRetry();
   }, 3000);
 }
@@ -3843,7 +3878,14 @@ function scheduleRetry() {
 function dropped(left) {
   if (!net.on || (!net.connected && !left)) return;
   net.connected = false;
-  const who = game.players[1 - net.me].name;
+  const who = otherName();
+  if (net.spec) {
+    if (left) showCard('The game has ended', game.players[0].name + ' closed the game.', ['leaveBtn']);
+    else { showCard('Connection lost', 'Trying to get back to the game…', ['leaveBtn']); scheduleRetry(); }
+    updateUI();
+    return;
+  }
+  if (net.host) watchersChanged();   // spectators see that your friend has gone
   if (net.host) {
     showCard(left ? who + ' left' : 'Connection lost',
       'Waiting for ' + who + ' to come back. They can open the invite link again or rejoin with this code.',
@@ -3861,14 +3903,23 @@ function dropped(left) {
 // Stop playing online. The table stays as it is and you carry on locally, playing both sides.
 function leaveOnline(tell) {
   if (tell) netSend({ t: 'bye' });
+  else if (net.host) specSend({ t: 'bye' });   // the spectators always hear that the game's over
   clearTimeout(net.retry);
-  const peer = net.peer, wasGuest = net.on && !net.host;
+  const peer = net.peer, wasGuest = net.on && !net.host, wasSpec = net.spec;
+  specCloseAll();
   net.peer = null; net.conn = null;
   if (peer) setTimeout(() => { try { peer.destroy(); } catch (e) {} }, 200);
   // A shot we were watching just finishes here and gets judged locally
-  Object.assign(net, { on: false, host: false, connected: false, watch: null, started: false, pending: false, friend: '' });
+  Object.assign(net, { on: false, host: false, connected: false, watch: null, started: false, pending: false, friend: '', spec: false, me: 0 });
+  net.watchers = { n: 0, names: [], away: false };
   if (typeof chatClear !== 'undefined') chatClear();
   hideCard();
+  if (wasSpec) {   // someone else's table: nothing to carry on with, so back to the main menu
+    netEl('over').hidden = true;
+    game.breaker = tossBreaker(); useTable(tableKey);
+    homeShow(true);
+    return;
+  }
   lobbyLeft(wasGuest);
   browseAdvert();
   updateUI();
@@ -3885,6 +3936,7 @@ function showCard(title, text, buttons, code) {
   netEl('netCode').textContent = net.code;
   netError('');
   for (const id of ['copyBtn', 'localBtn', 'leaveBtn']) netEl(id).hidden = !buttons.includes(id);
+  netEl('leaveBtn').textContent = net.spec ? 'Stop watching' : 'Leave online game';
   // Close just hides the card while connected; otherwise it cancels
   netEl('netClose').textContent = net.on && net.connected ? 'Close' : 'Cancel';
   netEl('netClose').hidden = net.on && !net.connected && net.started;
@@ -3898,8 +3950,9 @@ function syncOnlineBtn() {
   lobbyRender(true);
 }
 function showConnected() {
-  const who = game.players[1 - net.me].name;
+  const who = otherName();
   hideCard();
+  if (net.spec) { setReport('<strong>Watching ' + game.players[0].name + ' v ' + game.players[1].name + '.</strong>'); updateUI(); return; }
   setReport('<strong>Connected to ' + who + '.</strong> ' + (net.pending || (!net.host && lobView && lobView.pending) ? 'Setting up the match.'
     : game.turn === net.me ? 'Your shot.' : who + ' to play.'));
   updateUI();
@@ -3908,6 +3961,7 @@ function netFail(msg) {
   const peer = net.peer; net.peer = null;
   if (peer) { try { peer.destroy(); } catch (e) {} }
   Object.assign(net, { on: false, host: false, connected: false, started: false, pending: false });
+  specCloseAll();
   hideCard();
   lobbyStatus('');
   lobbyShow(true);
@@ -3968,8 +4022,151 @@ rulesSel.addEventListener('change', () => {
 });
 document.getElementById('nextBtn').addEventListener('click', () => {
   // Online the host starts the next frame for both of you; the guest's button asks the host to
+  if (net.spec) return;   // spectators just watch
   if (net.on && !net.host) { netSend({ t: 'next' }); return; }
   game.matchOver ? newMatch() : newFrame(1 - game.breaker); netHostReset();
+});
+
+// ================================================================
+// 9e. SPECTATING: watching someone else's online game
+// ================================================================
+// A spectator connects to the host's game like a second player would, but says it's only watching (in the
+// connection's metadata), so the host never mistakes them for the opponent. The host sends them the whole table
+// when they arrive, then passes on everything the two players send each other: aim, shots, results, power-ups,
+// admin changes and chat. A spectator can't shoot, use power-ups, start the next frame or open the lobby; they
+// watch from overhead (the same view as watching your friend's shot) and can chat. They're never saved to stats.
+// Find a game to watch in Online games ("Playing now" → Watch), type its code and press Watch, or open a ?watch= link.
+const SPEC_MAX = 8;
+// What the spectators get: the table and score, the shots and the chat (not the lobby or the players' own housekeeping)
+const SPEC_SEND = new Set(['sync', 'shot', 'result', 'aim', 'pu', 'admin', 'chat', 'bye', 'watchers']);
+// What the host passes on from their friend
+const SPEC_RELAY = new Set(['sync', 'shot', 'result', 'aim', 'pu', 'admin', 'chat']);
+function specSend(msg, skip) {
+  if (!SPEC_SEND.has(msg.t)) return;
+  for (const s of net.specs) if (s.ready && s.conn !== skip && s.conn.open) { try { s.conn.send(msg); } catch (e) {} }
+}
+// Host: someone wants to watch
+function attachSpec(conn) {
+  const s = { conn, name: 'Someone', heard: performance.now(), ready: false };
+  conn.on('open', () => {
+    if (!net.on || !net.host || net.specs.length >= SPEC_MAX) {
+      try { conn.send({ t: 'full' }); } catch (e) {}
+      setTimeout(() => { try { conn.close(); } catch (e) {} }, 300);
+      return;
+    }
+    net.specs.push(s);
+  });
+  conn.on('data', m => {
+    s.heard = performance.now();
+    if (!m || typeof m !== 'object' || !net.specs.includes(s)) return;
+    if (m.t === 'hello') {
+      s.name = cleanName(m.name, 'Someone');
+      s.ready = true;
+      try { conn.send(fullState()); } catch (e) {}   // mid-shot, the shot's result brings them up to date
+      watchersChanged();
+    } else if (m.t === 'chat' && s.ready) {
+      const now = performance.now();
+      if (now - (s.lastChat || 0) < 300) return;   // no flooding
+      s.lastChat = now;
+      const msg = { t: 'chat', text: String(m.text || '').slice(0, 200), name: cleanName(m.name, s.name), watch: true };
+      chatGot(msg);
+      if (net.connected && net.conn && net.conn.open) { try { net.conn.send(msg); } catch (e) {} }
+      specSend(msg, conn);
+    } else if (m.t === 'bye') specDrop(s);
+  });
+  conn.on('close', () => specDrop(s));
+  conn.on('error', () => specDrop(s));
+}
+function specDrop(s) {
+  const i = net.specs.indexOf(s);
+  if (i < 0) return;
+  net.specs.splice(i, 1);
+  try { s.conn.close(); } catch (e) {}
+  if (s.ready) watchersChanged();
+}
+function specCloseAll() {
+  const list = net.specs; net.specs = [];
+  for (const s of list) setTimeout(() => { try { s.conn.close(); } catch (e) {} }, 200);
+}
+// Host, every frame: keep the spectators' connections alive and let go of any that have gone quiet
+function specTick(now) {
+  if (!net.specs.length || now - net.lastSpecPing < 2000) return;
+  net.lastSpecPing = now;
+  for (const s of [...net.specs]) {
+    if (now - s.heard > 12000) { specDrop(s); continue; }
+    if (s.ready && s.conn.open) { try { s.conn.send({ t: 'ping' }); } catch (e) {} }
+  }
+}
+// Host: tell everyone who's watching (and the spectators whether the other player is still there)
+function watchersChanged() {
+  if (!net.on || !net.host) return;
+  const ready = net.specs.filter(s => s.ready);
+  net.watchers = { n: ready.length, names: ready.slice(0, 8).map(s => s.name), away: !!(net.started && !net.pending && !net.connected) };
+  netSend({ t: 'watchers', ...net.watchers });
+  browseAdvert();
+  updateUI();
+}
+function watchersGot(m) {
+  net.watchers = { n: Math.max(0, Math.min(99, m.n | 0)), names: (Array.isArray(m.names) ? m.names : []).slice(0, 8).map(n => cleanName(n, 'Someone')), away: !!m.away };
+  updateUI();
+}
+// The "watching" line under the banner, for players and spectators
+function watchUI() {
+  const el = netEl('watchLine');
+  if (!el) return;
+  const n = net.on ? net.watchers.n : 0;
+  el.hidden = !(net.spec || n);
+  if (el.hidden) return;
+  const others = net.spec ? n - 1 : n;
+  el.textContent = net.spec ? 'Spectating' + (others > 0 ? ' · ' + others + ' other' + (others > 1 ? 's' : '') + ' watching' : '')
+    : n + ' watching';
+  el.title = net.watchers.names.length ? 'Watching: ' + net.watchers.names.join(', ') : '';
+}
+
+// Spectator: connect to a game to watch it
+async function watchGame(code) {
+  code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const err = netEl('bwErr');
+  if (code.length !== 5) { err.textContent = 'Game codes are 5 letters and numbers.'; return; }
+  if (net.on || net.peer) return;
+  err.textContent = 'Looking for game ' + code + '…';
+  try { await loadPeerJS(); } catch (e) { return watchFail("Couldn't load the online play library. Check your internet connection."); }
+  net.code = code;
+  const peer = net.peer = new Peer(peerOptions());
+  peer.on('open', () => {
+    if (net.connected) return;
+    if (!net.on) Object.assign(net, { on: true, host: false, spec: true, me: -1, connected: false, started: false, seq: 0 });
+    attach(peerConnect());
+  });
+  peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1500); });
+  peer.on('error', err2 => {
+    if (net.started) { scheduleRetry(); return; }
+    watchFail(err2.type === 'peer-unavailable' ? 'No game found with code ' + code + '. It may have finished.' : "Couldn't reach the online service. Try again in a moment.");
+  });
+  setTimeout(() => { if (net.peer === peer && !net.started) watchFail("Couldn't connect to that game. One of your networks may be blocking direct connections."); }, 20000);
+}
+function watchFail(msg) {
+  const peer = net.peer; net.peer = null;
+  if (peer) { try { peer.destroy(); } catch (e) {} }
+  const was = net.started;
+  Object.assign(net, { on: false, host: false, spec: false, me: 0, connected: false, started: false, pending: false });
+  hideCard();
+  if (was) { game.breaker = tossBreaker(); useTable(tableKey); homeShow(true); }
+  if (homeOn()) bwShow(true);
+  netEl('bwErr').textContent = msg;
+  updateUI();
+}
+function bwWatch(code) {
+  if (net.on || net.peer) return;
+  audioInit(); bwTakeName();
+  watchGame(code);
+}
+netEl('bwWatch').addEventListener('click', () => bwWatch(lobEl('bwCode').value));
+netEl('watchLinkBtn').addEventListener('click', async () => {
+  const btn = netEl('watchLinkBtn');
+  try { await navigator.clipboard.writeText(watchLink()); btn.textContent = 'Link copied'; }
+  catch (e) { btn.textContent = watchLink(); }
+  setTimeout(() => { btn.textContent = 'Copy watch link'; }, 2500);
 });
 
 // ================================================================
@@ -4387,13 +4584,16 @@ function browseList(state) {
     seen.add(code);
     out.push({ code, name: cleanName(m.name, 'Player'), signed: !!m.signed, mode: ['blackball', 'powerups'].includes(m.mode) ? m.mode : 'blackball',
                table: TABLES[m.table] ? m.table : 'uk7', cloth: CLOTHS[m.cloth] ? m.cloth : 'green', bestOf: [3, 5, 7].includes(m.bestOf) ? m.bestOf : 0,
-               call: m.call !== false, at: +m.at || 0 });
+               call: m.call !== false, at: +m.at || 0,
+               playing: !!m.playing, vs: cleanName(m.vs, 'Player 2'), watching: Math.max(0, Math.min(99, m.watching | 0)) });   // playing: in progress, so Watch (section 9e)
   }
   return out.sort((a, b) => b.at - a.at);
 }
 // Host: what the listing should say right now (none = not listed). Sent a moment after the last change.
 function browseAdvert() {
-  const want = net.on && net.host && !net.started && browse.pub && !!net.code;
+  // Listed while waiting for a friend, and again once the match is under way, for people to watch (section 9e)
+  const playing = net.on && net.host && net.started && !net.pending;
+  const want = net.on && net.host && (!net.started || playing) && browse.pub && !!net.code;
   if (want) browseJoin();
   if (!want) browse.since = 0; else if (!browse.since) browse.since = Date.now();
   clearTimeout(browse.t);
@@ -4402,6 +4602,8 @@ function browseAdvert() {
     const L = lob || lobbyDraft();
     const ad = want ? { code: net.code, name: lobbyMyName(), signed: acctSigned(), mode: L.mode === 'training' ? 'blackball' : L.mode, table: L.table,
                         cloth: L.cloth, bestOf: L.bestOf, call: L.call, at: browse.since } : null;
+    if (ad && playing) Object.assign(ad, { playing: true, name: game.players[0].name, vs: game.players[1].name, mode: rulesSel.value === 'powerups' ? 'powerups' : 'blackball',
+                                           table: tableKey, cloth: clothKey, watching: net.watchers.n });
     const key = ad ? JSON.stringify(ad) : '';
     if (key === browse.sent) return;
     browse.sent = key;
@@ -4417,8 +4619,9 @@ function browseRender() {
   if (!browseOn()) { note.textContent = ''; html = '<p class="none">The list of open games isn\'t available right now. Codes still work.</p>'; }
   else if (!browse.ready) { note.textContent = browse.err || 'Looking…'; html = browse.err ? '<p class="none">Codes still work: create a game and send the code, or type a friend\'s code below.</p>' : ''; }
   else {
-    note.textContent = browse.games.length ? browse.games.length + ' waiting' : '';
-    html = browse.games.length ? browse.games.map(g => {
+    const open = browse.games.filter(g => !g.playing), live = browse.games.filter(g => g.playing);
+    note.textContent = [open.length ? open.length + ' waiting' : '', live.length ? live.length + ' playing' : ''].filter(Boolean).join(' · ');
+    html = open.length ? open.map(g => {
       const bits = [RULESETS[g.mode].name, TABLES[g.table].name.split(' · ')[0]];
       bits.push(g.bestOf ? 'best of ' + g.bestOf : 'no frame limit');
       if (!g.call) bits.push('no calling the black');
@@ -4426,6 +4629,14 @@ function browseRender() {
         + `<div><b>${g.name}</b>${g.signed ? '<i>signed in</i>' : ''}<small>${bits.join(' · ')}</small></div>`
         + `<button data-code="${g.code}" aria-label="Join ${g.name}'s game">Join</button></div>`;
     }).join('') : '<p class="none">No open games right now. Create one and it shows up here for everyone else.</p>';
+    // Games under way: watch them (section 9e)
+    if (live.length) html += '<h3 class="live">Playing now</h3>' + live.map(g => {
+      const bits = [RULESETS[g.mode].name, TABLES[g.table].name.split(' · ')[0]];
+      if (g.watching) bits.push(g.watching + ' watching');
+      return `<div class="g"><span class="sw" style="background:${CLOTHS[g.cloth].hex}" title="${CLOTHS[g.cloth].name} cloth"></span>`
+        + `<div><b>${g.name} v ${g.vs}</b><small>${bits.join(' · ')}</small></div>`
+        + `<button data-watch="${g.code}" aria-label="Watch ${g.name} v ${g.vs}">Watch</button></div>`;
+    }).join('');
   }
   if (list.dataset.html !== html) { list.dataset.html = html; list.innerHTML = html; }   // unchanged: keep the buttons (and focus) as they are
 }
@@ -4450,7 +4661,10 @@ function bwJoin(code) {
   homePick('online', true);
   joinGame(code);
 }
-lobEl('lbGames').addEventListener('click', e => { const b = e.target.closest('button[data-code]'); if (b) bwJoin(b.dataset.code); });
+lobEl('lbGames').addEventListener('click', e => {
+  const b = e.target.closest('button[data-code]'); if (b) bwJoin(b.dataset.code);
+  const w = e.target.closest('button[data-watch]'); if (w) bwWatch(w.dataset.watch);
+});
 lobEl('bwJoin').addEventListener('click', () => bwJoin(lobEl('bwCode').value));
 lobEl('bwCode').addEventListener('keydown', e => { if (e.key === 'Enter') bwJoin(lobEl('bwCode').value); });
 lobEl('bwCreate').addEventListener('click', () => {
@@ -4529,7 +4743,10 @@ function homeAcct() {
 document.getElementById('homeAcct').addEventListener('click', () => document.getElementById('acctBtn').click());
 document.getElementById('homeBoard').addEventListener('click', () => document.getElementById('boardBtn').click());
 const homeBtn = document.getElementById('homeBtn');
-homeBtn.addEventListener('click', () => { if (!net.on && state !== 'moving') homeShow(true); });
+homeBtn.addEventListener('click', () => {
+  if (net.spec) { leaveOnline(true); return; }   // stop watching (section 9e): back to the main menu
+  if (!net.on && state !== 'moving') homeShow(true);
+});
 // Settings: push-in and tips (from the main menu or the in-game menu)
 function setShow(on) {
   document.getElementById('setCard').hidden = !on;
@@ -4579,7 +4796,7 @@ addEventListener('keydown', e => {
 }, true);
 
 function adminOpen(on) {
-  if (on && !isAdmin()) return;   // not your account: the panel stays shut
+  if (on && (!isAdmin() || net.spec)) return;   // not your account (or only watching): the panel stays shut
   admin.open = on;
   if (on) acct.tainted = true;
   admEl('admin').hidden = !on;
@@ -6174,6 +6391,7 @@ const KIND_NAMES = { cpu_easy: 'against CPU easy', cpu_medium: 'against CPU medi
 // What kind of frame this is for your stats (null = not saved), and which player is you
 function acctKind() {
   if (!RULE.groupNames || RULE.training) return null;
+  if (net.spec) return null;   // watching someone else's game: nothing of yours to save
   if (net.on) return net.connected ? 'online' : null;
   if (!game.cpu[0] === !game.cpu[1]) return null;   // two people, or two computers
   return 'cpu_' + (game.cpu[0] || game.cpu[1]);
@@ -6532,7 +6750,7 @@ acctInit();
 var chat = { open: false, unread: 0, lastSent: 0, peekT: 0 };
 var chatBtn = netEl('chatBtn'), chatBox = netEl('chatBox'), chatLog = netEl('chatLog'), chatIn = netEl('chatIn'), chatPeek = netEl('chatPeek');
 const chatOn = () => net.on && net.started;
-const myChatName = () => (acct.user && acct.name) || game.players[net.me].name;
+const myChatName = () => (acct.user && acct.name) || (net.spec ? lobbyMyName() : game.players[net.me].name);
 function chatUI() {
   if (!chat) return;
   const on = chatOn();
@@ -6580,7 +6798,7 @@ function chatGot(m) {
   if (!chatOn()) return;
   const text = String(m.text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
   if (!text) return;
-  const name = String(m.name || '').replace(/\s+/g, ' ').trim().slice(0, 24) || game.players[1 - net.me].name;
+  const name = (String(m.name || '').replace(/\s+/g, ' ').trim().slice(0, 24) || otherName()) + (m.watch ? ' (watching)' : '');
   chatLine(name, text, 'them');
   if (chat.open && !document.hidden) return;
   chat.unread++;
@@ -6626,6 +6844,8 @@ homeShow(true);
 {
   const j = new URLSearchParams(location.search).get('join');
   if (j) { bwShow(true); netEl('bwCode').value = j.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); netEl('bwJoin').focus(); }
+  const w = new URLSearchParams(location.search).get('watch');   // a watch link (section 9e): straight in to watch
+  if (w && !j) { bwShow(true); netEl('bwCode').value = w.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); bwWatch(w); }
 }
 requestAnimationFrame(frame);
 // Esc opens the menu (registered last, so every other Esc gets its turn first) when nothing else on screen wanted it (closing a card, leaving Overview or a replay, and so on)
