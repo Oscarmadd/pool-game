@@ -4540,6 +4540,7 @@ function lobbyStart() {
   lob = null; lobMsg = '';
   lobEl('matchCard').hidden = true;
   homeShow(false);
+  document.getElementById('lastShot').textContent = '';   // the last game's "Last shot" doesn't belong to this one
   newMatch();
   if (RULE.groupNames) setReport('<strong>New frame.</strong> '
     + game.players[game.breaker].name + (OPTS.brk === 'toss' ? ' wins the toss and breaks.' : ' breaks.'));
