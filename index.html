@@ -1100,9 +1100,9 @@ const cueOwned = k => k === 'classic' || (!!CUES[k] && !!chalFor('cue', k) && ch
 // frames against the computer or online, with the same rules as the challenges. f = which number counts.
 //   w: wins   bs: best run of wins in a row   big: wins against the hard computer or online   clears: clearances
 const TIERS = [
-  { id: 'gold',    name: 'Gold',        need: 5, f: 'w',      text: 'Win 5 frames with it',                                   unit: 'wins' },
+  { id: 'gold',    name: 'Gold',        need: 15, f: 'w',     text: 'Win 15 frames with it',                                   unit: 'wins' },
   { id: 'plat',    name: 'Platinum',    need: 3, f: 'bs',     text: 'Win 3 frames in a row with it',                          unit: 'in a row' },
-  { id: 'diamond', name: 'Diamond',     need: 3, f: 'big',    text: 'Win 3 frames with it against the hard computer or online', unit: 'wins' },
+  { id: 'diamond', name: 'Diamond',     need: 5, f: 'big',    text: 'Win 5 frames with it against the hard computer or online', unit: 'wins' },
   { id: 'dark',    name: 'Dark Matter', need: 2, f: 'clears', text: 'Win 2 frames with it by clearing the table in one visit', unit: 'clears' },
 ];
 const TIER_IX = { gold: 0, plat: 1, diamond: 2, dark: 3 };
