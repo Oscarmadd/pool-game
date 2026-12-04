@@ -1965,7 +1965,13 @@ function packImpact(pack) {
   for (const b of pack) {
     const v = Math.hypot(b.vx, b.vz);
     if (v < 0.5 || b === cue) continue;
-    for (let k = 0; k < 200 && pack.some(o => o !== b && o !== cue && Math.hypot(o.x - b.x, o.z - b.z) < o.r + b.r); k++) { b.x -= b.vx / v * 0.0001; b.z -= b.vz / v * 0.0001; }
+    for (let k = 0; k < 600 && pack.some(o => o !== b && o !== cue && Math.hypot(o.x - b.x, o.z - b.z) < o.r + b.r); k++) { b.x -= b.vx / v * 0.0001; b.z -= b.vz / v * 0.0001; }
+  }
+  // ...which can put it back on top of the white: slide the white back out to just touching
+  for (const o of pack) {
+    if (o === cue) continue;
+    const dx = cue.x - o.x, dz = cue.z - o.z, d = Math.hypot(dx, dz), touch = o.r + cue.r;
+    if (d < touch && d > 0) { cue.x = o.x + dx / d * touch; cue.z = o.z + dz / d * touch; }
   }
   const damp = e => { const l = Math.log(e); return -l / Math.sqrt(Math.PI * Math.PI + l * l); };   // damping that gives a bounce of e
   const zPack = damp(PACK_BOUNCE), zCue = damp(PACK_CUE_BOUNCE);
