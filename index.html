@@ -2145,7 +2145,7 @@ function strike(p) {
            cuePotted: false, isBreak: game.isBreak, freeShot: game.freeShot, crossed: new Set(),
            call: cleanCall(p.call), blackPocket: -1 };
   state = 'moving'; power = 0; updatePower();
-  physTime = 0;
+  physTime = 0; physShown = 0;
   game.ballInHand = null;
 }
 
@@ -3653,9 +3653,11 @@ function updateChase(dt) {
     pts.push(x, z); n++;
     minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
   }
-  // Nothing left to watch (or it's gone on too long): just hold the camera where it is until the balls stop
-  if ((n === 0 && chaseTime > CHASE_MIN) || chaseTime > CHASE_MAX) return;
-  if (n > 0) {
+  // Nothing left to watch (or it's gone on too long): stop following and let the camera settle where it was
+  // heading. It eases to a stop rather than halting dead: stopping in one frame jolted the picture while a
+  // softly hit ball was still creeping along.
+  const hold = (n === 0 && chaseTime > CHASE_MIN) || chaseTime > CHASE_MAX;
+  if (n > 0 && !hold) {
     // Centre of the group, and how big a circle it needs to fit everything in
     // The framing centre glides (it doesn't jump when a ball stops), and the circle is measured from
     // where the centre actually is, so if it's lagging behind a fast ball the camera widens rather than losing it
@@ -3761,10 +3763,12 @@ resizer.observe(stage);
 
 // Copy physics positions onto the 3D balls, and roll them so the numbers turn naturally
 const spinAxis = new THREE.Vector3(), spinQ = new THREE.Quaternion(), upAxis = new THREE.Vector3(0, 1, 0);
-function syncMeshes(dt = 0) {
+// a = how far through the latest physics step to show the balls (see runPhysics); dt = how much shot time that moves the picture on
+function syncMeshes(dt = 0, a = 1) {
   for (const b of balls) {
     if (b.potted) continue;
-    b.mesh.position.set(b.x, b.r, b.z);
+    if (b.pn === physSteps && a < 1) b.mesh.position.set(b.px + (b.x - b.px) * a, b.r, b.pz + (b.z - b.pz) * a);
+    else b.mesh.position.set(b.x, b.r, b.z);
     // Turn the ball by its spin, not its movement, so you can see a skidding ball slide without turning
     const spin = Math.hypot(b.ux, b.uz);
     if (spin > 0 && dt > 0) {
@@ -3918,7 +3922,7 @@ function viewChanged() {
 }
 // Remember what the picture just drawn looked like
 function viewDrawn() { viewKey = Float64Array.from(viewNums); fadeKey = Float64Array.from(fadeNums); }
-let physTime = 0;
+let physTime = 0, physSteps = 0, physShown = 0;
 let last = performance.now(), frameDue = 0, lastFrame = 0;
 // Play the shot on for dt seconds of real time (at most maxSteps physics steps)
 function runPhysics(dt, maxSteps) {
@@ -3926,15 +3930,26 @@ function runPhysics(dt, maxSteps) {
   physTime += dt * admin.timeScale;   // admin panel slow motion (just on your own screen)
   let stopped = false;
   const audioT = sound.ctx ? sound.ctx.currentTime + 0.025 : 0;
-  for (let i = 0; physTime >= PHYS_H && i < maxSteps; i++) {
+  let i = 0;
+  for (; physTime >= PHYS_H && i < maxSteps; i++) {
     physTime -= PHYS_H;
+    // Remember where each ball was before this step, so the picture can be drawn part way through it (below)
+    physSteps++;
+    for (const b of balls) if (!b.potted) { b.px = b.x; b.pz = b.z; b.pn = physSteps; }
     sound.at = audioT + i * PHYS_H / admin.timeScale;   // each hit sounds at its own moment, not all at once per frame
     if (replayRec && replayRec.live) replayRec.clock += PHYS_H;
     recSounds = true; step(PHYS_H); recSounds = false;
     if (!anyMoving()) { stopped = true; break; }
   }
   sound.at = 0;
-  syncMeshes(dt);
+  // Smooth motion: a screen refresh rarely lands exactly on a physics step (they're 1/600 s apart), so one frame
+  // would get 9 steps and the next 11, and a slow ball visibly stuttered as it rolled. So the balls are drawn
+  // part way between the last two steps, by however much time is left over: every frame then moves them on by
+  // exactly the time that passed. (That shows the table 1/600 s behind the physics, far too little to notice.)
+  // They turn by the same amount of shot time, so the spin always matches how far they've rolled.
+  const a = Math.min(1, physTime / PHYS_H);
+  syncMeshes((i + a - physShown) * PHYS_H, a);
+  physShown = a;
   if (stopped) {
     if (net.watch) net.watch.done = true;   // watching a friend's shot: wait for their result
     else { finishShot(); syncMeshes(); }
@@ -3964,14 +3979,21 @@ function bgTick() {
     w.onmessage = bgTick;
   } catch (e) { setInterval(bgTick, 500); }   // no workers: a plain timer (slowed down, but still better than nothing)
 })();
+let refreshGap = 0, lastRefresh = 0;   // ms between this screen's refreshes (a running average)
 function frame(now) {
+  const since = now - lastRefresh; lastRefresh = now;
+  if (since > 2 && since < 100) refreshGap = refreshGap ? refreshGap + (since - refreshGap) * 0.05 : since;
   // Frame rate cap: skip this screen refresh if the next frame isn't due yet. Due times step on by exactly one
-  // interval, so e.g. 60 on a 144 Hz screen still averages 60 (not 48). 1 ms of slack absorbs timer jitter.
-  if (fpsCap) {
+  // interval, so e.g. 60 on a 144 Hz screen still averages 60 (not 48). Each frame goes on the refresh nearest
+  // its due time (half a refresh of slack).
+  // A cap at or above the screen's own rate draws every refresh. Screens are rarely exactly 60 Hz: on one a
+  // touch faster (60.1 Hz, say), counting 60 a second used to skip a refresh every few seconds, a little hitch
+  // that showed most on a slowly rolling ball.
+  if (fpsCap && 1000 / fpsCap > refreshGap * 1.08) {
     const gap = 1000 / fpsCap;
-    if (now < frameDue - 1) { requestAnimationFrame(frame); return; }
+    if (now < frameDue - refreshGap / 2) { requestAnimationFrame(frame); return; }
     frameDue = now - frameDue > gap ? now + gap : frameDue + gap;   // fell well behind (tab hidden, a stall): start afresh
-  }
+  } else frameDue = now;
   // Physics catches up on the real time that passed, in its own fixed steps, so a shot plays out exactly the same
   // at any frame rate. The limit (long enough for a 30 fps frame) only stops a stall turning into a big jump.
   const dt = Math.min(0.05, (now - last) / 1000);
