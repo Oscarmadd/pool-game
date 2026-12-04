@@ -143,7 +143,7 @@ body.notips #hint.tip{display:none}
 #home .hrow button{min-width:140px}
 @media(max-width:1000px){#home .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:820px){#home .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#home .tile{min-height:140px}}
-body.home #matchCard,body.home #setCard,body.home #netCard{position:fixed;z-index:21}
+body.home #matchCard,body.home #setCard,body.home #netCard,body.home #notesCard{position:fixed;z-index:21}
 body.home #matchCard{background:var(--bg)}
 #setCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.6);z-index:5}
 #setCard[hidden]{display:none}
@@ -153,6 +153,22 @@ body.home #matchCard{background:var(--bg)}
 #setCard .seg button[aria-pressed=true]{background:#342b20;color:var(--ink);border-color:var(--brass)}
 #setCard .note{font:400 13px/1.3 Barlow,sans-serif;color:var(--dim);margin:-4px 0 0}
 #setCard h3{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin:6px 0 0}
+/* Patch notes (section 9c): a scrollable list of changes by day, newest first; the notes themselves are in patch-notes.js */
+#homeNotes{position:relative}
+#notesDot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--brass)}
+#notesCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.6);z-index:5}
+#notesCard[hidden]{display:none}
+#notesCard .card{display:flex;flex-direction:column;gap:12px;align-items:stretch;text-align:left;width:520px;max-width:92%;max-height:min(680px,86vh)}
+#notesCard h2{margin:0;text-align:center}
+#notesList{overflow-y:auto;padding-right:8px;margin-right:-8px;scrollbar-width:thin;scrollbar-color:#4a4037 transparent}
+#notesList h3{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin:14px 0 6px}
+#notesList h3:first-child{margin-top:0}
+#notesList ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#notesList li{display:flex;gap:10px;align-items:baseline;font:400 15px/1.35 Barlow,sans-serif;color:var(--ink)}
+#notesList li i{flex:0 0 58px;font:600 11px/1.6 "Barlow Condensed",sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;text-align:center;border-radius:4px;border:1px solid #4a4037;color:var(--dim)}
+#notesList li i.new{color:var(--brass);border-color:color-mix(in srgb,var(--brass) 60%,transparent)}
+#notesList li i.fix{color:#8fbf8a;border-color:#4b6a47}
+#notesList p{color:var(--dim);margin:0}
 /* Account and Leaderboards (section 13): full-screen pages, like the main menu, with a back arrow top left */
 .page{position:fixed;inset:0;z-index:21;display:flex;flex-direction:column;overflow:hidden;
   background:radial-gradient(ellipse 70% 55% at 50% 0%,#2b2219 0,rgba(43,34,25,0) 70%),var(--bg)}
@@ -428,7 +444,7 @@ body.home #netCard{z-index:22}
     <button class="tile" data-h="cpu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="2"/><path d="M12 3v4M9 12h.01M15 12h.01M9 15.5h6M2 12h3M19 12h3"/></svg><b>Vs CPU</b><span>Blackball against the computer: easy, medium or hard.</span></button>
     <button class="tile" data-h="online"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><b>Online</b><span>Invite a friend with a code, or join theirs.</span></button>
   </div>
-  <div class="hrow"><button id="homeSet">Settings</button><button id="homeAcct" hidden>Sign in</button><button id="homeBoard" hidden>Leaderboards</button></div>
+  <div class="hrow"><button id="homeSet">Settings</button><button id="homeAcct" hidden>Sign in</button><button id="homeBoard" hidden>Leaderboards</button><button id="homeNotes">Patch notes<b id="notesDot" hidden></b></button></div>
 </div>
 <div id="stage">
   <button id="menuBtn" class="corner" aria-expanded="false" aria-controls="menu" title="Menu (Esc or M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span><kbd>Esc</kbd></button>
@@ -483,6 +499,11 @@ body.home #netCard{z-index:22}
     <div class="seg" id="fpsSeg" role="group" aria-label="Frame rate cap"><button data-fps="30">30</button><button data-fps="60">60</button><button data-fps="120">120</button><button data-fps="0">No cap</button></div>
     <p class="note">Most frames drawn per second. Lower uses less CPU and battery; shots play out the same either way.</p>
     <button id="setClose">Done</button>
+  </div></div>
+  <div id="notesCard" hidden><div class="card" role="dialog" aria-labelledby="notesTitle">
+    <h2 id="notesTitle">Patch notes</h2>
+    <div id="notesList" tabindex="0"></div>
+    <button id="notesClose">Done</button>
   </div></div>
   <div id="netCard" hidden><div class="card" role="dialog" aria-labelledby="netTitle">
     <h2 id="netTitle">Play online</h2>
@@ -628,6 +649,7 @@ body.home #netCard{z-index:22}
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="patch-notes.js"></script>
 <script>
 {
 // ================================================================
@@ -4675,6 +4697,11 @@ lobEl('lbLeave').addEventListener('click', () => leaveOnline(true));
 lobEl('matchBtn').addEventListener('click', () => { audioInit(); lobbyShow(true); });
 // Keys: Esc closes it, and the game's own keys stay quiet while it's open (typing in its boxes still works)
 function lobbyKey(e) {
+  if (!document.getElementById('notesCard').hidden) {   // Patch notes: Esc closes it, nothing reaches the game
+    e.stopImmediatePropagation();   // the browser's own scrolling and button keys still work
+    if (e.key === 'Escape') notesShow(false);
+    return;
+  }
   if (!document.getElementById('setCard').hidden) {   // Settings card: Esc closes it, nothing reaches the game
     if (e.key === 'Escape') { e.stopImmediatePropagation(); setShow(false); }
     else if (!(e.target.closest && e.target.closest('#setCard'))) e.stopImmediatePropagation();
@@ -4894,6 +4921,43 @@ function setShow(on) {
 document.getElementById('setBtn').addEventListener('click', () => setShow(true));
 document.getElementById('homeSet').addEventListener('click', () => setShow(true));
 document.getElementById('setClose').addEventListener('click', () => setShow(false));
+// Patch notes: every change and fix, newest day first. The notes live in patch-notes.js (window.PATCH_NOTES), so
+// adding some is one line there. A dot on the button means there's a day you haven't opened yet ('pool-notes-seen').
+const NOTE_KIND = { new: 'New', fix: 'Fix', change: 'Change' };
+const notesDays = () => (Array.isArray(window.PATCH_NOTES) ? window.PATCH_NOTES : []).filter(d => d && d.date && Array.isArray(d.notes));
+const notesLatest = () => notesDays().reduce((m, d) => d.date > m ? d.date : m, '');
+function notesDot() {
+  let seen = ''; try { seen = localStorage.getItem('pool-notes-seen') || ''; } catch (e) {}
+  document.getElementById('notesDot').hidden = !(notesLatest() > seen);
+}
+function notesShow(on) {
+  document.getElementById('notesCard').hidden = !on;
+  if (!on) return;
+  setMenu(false);
+  const list = document.getElementById('notesList'), days = notesDays().slice().sort((a, b) => a.date < b.date ? 1 : -1);
+  list.textContent = '';
+  if (!days.length) { const p = document.createElement('p'); p.textContent = 'Patch notes couldn\'t be loaded. Try again later.'; list.append(p); }
+  for (const d of days) {
+    const h = document.createElement('h3'), ul = document.createElement('ul');
+    const [y, m, dd] = d.date.split('-').map(Number);
+    h.textContent = new Date(y, m - 1, dd).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+    for (const [kind, text] of d.notes) {
+      const li = document.createElement('li'), tag = document.createElement('i'), span = document.createElement('span');
+      tag.className = NOTE_KIND[kind] ? kind : 'change'; tag.textContent = NOTE_KIND[kind] || 'Change';
+      span.textContent = text;
+      li.append(tag, span); ul.append(li);
+    }
+    list.append(h, ul);
+  }
+  list.scrollTop = 0;
+  try { localStorage.setItem('pool-notes-seen', notesLatest()); } catch (e) {}
+  notesDot();
+  document.getElementById('notesClose').focus({ preventScroll: true });
+}
+document.getElementById('homeNotes').addEventListener('click', () => notesShow(true));
+document.getElementById('notesClose').addEventListener('click', () => notesShow(false));
+document.getElementById('notesCard').addEventListener('click', e => { if (e.target.id === 'notesCard') notesShow(false); });
+notesDot();
 
 // ================================================================
 // 10. ADMIN PANEL (testing tools) – type the Konami code during a game to open it:
@@ -7069,7 +7133,7 @@ requestAnimationFrame(frame);
 addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.escUsed || e.repeat || document.body.classList.contains('menu') || homeOn()) return;
   if (e.target.closest && e.target.closest('input, select, textarea')) return;
-  if (['setCard', 'matchCard', 'bwCard', 'netCard', 'acctCard', 'boardCard'].some(id => !document.getElementById(id).hidden)) return;
+  if (['setCard', 'notesCard', 'matchCard', 'bwCard', 'netCard', 'acctCard', 'boardCard'].some(id => !document.getElementById(id).hidden)) return;
   setMenu(true);
 });
 }
