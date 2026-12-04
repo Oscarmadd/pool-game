@@ -3428,6 +3428,42 @@ function shadowsChanged() {
   if (!same) shadowKey = Float64Array.from(now);
   return !same;
 }
+// Would a new picture look any different from the last one drawn? Compares everything that decides it: the canvas
+// size, the camera, and every visible object (where it is, its shape, and its material's colour, see-through-ness
+// and texture) with last time. Anything moving, fading, pulsing or appearing changes it, so it all still animates.
+// Returns 0 = same, 1 = only something's see-through-ness changed (a glow gently pulsing), 2 = anything else.
+let viewKey = new Float64Array(0), fadeKey = new Float64Array(0), lastDraw = -1e9;
+const REDRAW_EVERY = 1000;   // ms: draw at least this often anyway, just in case something slips past the check
+const PULSE_EVERY = 33;      // ms: a slow pulse on its own (the ball-in-hand glow, the call-a-pocket rings) is drawn at 30 fps
+const viewNums = [], fadeNums = [];
+function pushMat(m) {
+  fadeNums.push(m.opacity);
+  viewNums.push(m.id, m.version, m.visible ? 1 : 0, m.transparent ? 1 : 0, m.map ? m.map.version : -1);
+  if (m.color) viewNums.push(m.color.r, m.color.g, m.color.b);
+  if (m.emissive) viewNums.push(m.emissive.r, m.emissive.g, m.emissive.b);
+}
+function viewChanged() {
+  scene.updateMatrixWorld();
+  camera.updateMatrixWorld();
+  const v = viewNums; v.length = 0; fadeNums.length = 0;
+  const gl = renderer.getContext();
+  v.push(gl.drawingBufferWidth, gl.drawingBufferHeight, ...camera.matrixWorld.elements, ...camera.projectionMatrix.elements);
+  (function walk(o) {
+    if (!o.visible) return;
+    v.push(o.id, ...o.matrixWorld.elements);
+    if (o.geometry) v.push(o.geometry.id);
+    if (o.material) { if (Array.isArray(o.material)) o.material.forEach(pushMat); else pushMat(o.material); }
+    if (o.isLight) v.push(o.intensity, o.color.r, o.color.g, o.color.b);
+    for (const c of o.children) walk(c);
+  })(scene);
+  // Changes far too small to show (a millionth of a metre) don't count, so a camera easing towards where it's going
+  // stops being redrawn once it's there, rather than creeping the last few billionths forever. Small steps still
+  // add up: it's compared with the last picture drawn, not the last frame.
+  const differs = (a, b) => { if (a.length !== b.length) return true; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 1e-6 * Math.max(1, Math.abs(a[i]))) return true; return false; };
+  return differs(v, viewKey) ? 2 : differs(fadeNums, fadeKey) ? 1 : 0;
+}
+// Remember what the picture just drawn looked like
+function viewDrawn() { viewKey = Float64Array.from(viewNums); fadeKey = Float64Array.from(fadeNums); }
 let physTime = 0;
 let last = performance.now();
 function frame(now) {
@@ -3461,8 +3497,17 @@ function frame(now) {
   updateFxVisuals(dt);
   callDraw(now);
   replayTick(dt);   // during a replay the balls show the recording, not the table
-  if (shadowsChanged()) renderer.shadowMap.needsUpdate = true;
-  if (!document.body.classList.contains('home')) renderer.render(scene, camera);   // the main menu covers it all: no need to draw the table
+  // Only draw when the picture would change (see viewChanged): lining up a shot, waiting for the computer
+  // or reading the menu, the table often sits still for seconds and redrawing it 60 times a second kept the
+  // graphics side of Chrome busy for nothing. The canvas keeps showing the last picture meanwhile.
+  if (!document.body.classList.contains('home')) {   // the main menu covers it all: no need to draw the table
+    const change = viewChanged();
+    if (change === 2 || (change === 1 && now - lastDraw >= PULSE_EVERY - 4) || now - lastDraw > REDRAW_EVERY) {
+      if (shadowsChanged()) renderer.shadowMap.needsUpdate = true;
+      renderer.render(scene, camera);
+      viewDrawn(); lastDraw = now;
+    }
+  }
   requestAnimationFrame(frame);
 }
 
