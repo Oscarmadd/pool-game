@@ -121,11 +121,8 @@ body.notips #hint.tip{display:none}
 #score .nm.on{color:var(--ink)}
 #score b{font-size:24px;line-height:1;color:var(--brass);font-variant-numeric:tabular-nums;min-width:1ch;text-align:center}
 #score .bo{font:500 12px/1.2 Barlow,sans-serif;color:var(--dim);text-align:center;white-space:nowrap}
-#score .dots{display:flex;gap:3px;justify-content:center;margin-top:2px}
-#score .dots i{width:7px;height:7px;border-radius:50%;border:1px solid #5a5047}
-#score .dots i.w{background:var(--brass);border-color:var(--brass)}
-.card .hist{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:-8px 0 16px;font:500 13px Barlow,sans-serif;color:var(--dim)}
-.card .hist span{padding:2px 8px;border:1px solid var(--line);border-radius:10px}
+#overAsk{font:500 14px Barlow,sans-serif;color:var(--ink);margin:-8px 0 14px}
+#overHome{margin-left:8px}
 /* Accounts (section 13): the menu's Account section, the sign-in card and the leaderboards */
 #menu .mnote{margin:0;font-size:13px;line-height:1.35;color:var(--dim)}
 #menu .mnote b{color:var(--ink);font-weight:600}
@@ -232,7 +229,6 @@ body.home #matchCard{background:var(--bg)}
 #matchCard .seg{display:flex;gap:6px;flex-wrap:wrap}#matchCard .seg button{flex:1;padding:0 8px;min-height:38px;font-size:15px;white-space:nowrap}
 #matchCard #lbMode{display:grid;grid-template-columns:1fr 1fr}
 #matchCard #lbMode[hidden],#matchCard .seg[hidden],#matchCard .seg button[hidden]{display:none}
-#matchCard #mBest button{padding:0 3px}
 #matchCard .seg.col{flex-direction:column}#matchCard .seg.col button{text-align:left}
 #matchCard .seg button small{font:400 12px Barlow,sans-serif;color:var(--dim);margin-left:6px}
 #matchCard .seg button[disabled]{opacity:.4;cursor:default}
@@ -523,7 +519,7 @@ body.home #netCard{z-index:22}
     </section>
     <section><h3>Readout</h3><pre id="admRead"></pre></section>
   </div>
-  <div id="over" hidden><div class="card"><h2 id="overTitle">Player 1 wins</h2><p id="overWhy"></p><p id="overScore" class="score"></p><p id="overSaved" hidden></p><div id="overHist" class="hist"></div><button id="overReplay" hidden>Watch the last shot</button><button id="nextBtn">Next frame</button><button id="overLobby" hidden>Match lobby</button></div></div>
+  <div id="over" hidden><div class="card"><h2 id="overTitle">Player 1 wins</h2><p id="overWhy"></p><p id="overScore" class="score"></p><p id="overSaved" hidden></p><p id="overAsk" hidden></p><button id="overReplay" hidden>Watch the last shot</button><button id="nextBtn">Rematch</button><button id="overHome">Main menu</button></div></div>
   <div id="acctCard" class="page" hidden role="dialog" aria-labelledby="acctTitle">
     <div class="ph"><button class="back" id="acctClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="acctTitle">Sign in</h2><span class="grow"></span><button id="acctOut" data-m="me">Sign out</button></div>
     <div class="pbody"><div class="pin">
@@ -566,7 +562,7 @@ body.home #netCard{z-index:22}
     <p class="err" id="bwErr" role="alert"></p>
   </div></div>
   <div id="matchCard" hidden><div class="card lobby" role="dialog" aria-labelledby="matchTitle">
-    <div class="lh"><h2 id="matchTitle">New match</h2><span id="lbStatus" class="pill" hidden></span></div>
+    <div class="lh"><h2 id="matchTitle">New game</h2><span id="lbStatus" class="pill" hidden></span></div>
     <div class="lgrid">
       <div class="lcol">
         <section><h3>Game mode</h3>
@@ -599,10 +595,8 @@ body.home #netCard{z-index:22}
           <div class="swatches" id="lbCloth" role="group" aria-label="Cloth colour"></div>
         </section>
         <section id="lbRules"><h3>Rules</h3>
-          <span class="lbl">Match length</span>
-          <div class="seg" id="mBest" role="group" aria-label="Match length"><button data-n="3">Best of 3</button><button data-n="5">Best of 5</button><button data-n="7">Best of 7</button><button data-n="0">No limit</button></div>
           <span class="lbl">First break</span>
-          <div class="seg" id="lbBreak" role="group" aria-label="Who breaks the first frame"><button data-b="toss">Coin toss</button><button data-b="0"></button><button data-b="1"></button></div>
+          <div class="seg" id="lbBreak" role="group" aria-label="Who breaks first (rematches take turns)"><button data-b="toss">Coin toss</button><button data-b="0"></button><button data-b="1"></button></div>
           <button class="tog" id="lbCall" aria-pressed="true"><i></i><span>Call the pocket for the black<small>Pick a pocket before each shot at the black. In any other pocket, it loses the frame.</small></span></button>
         </section>
       </div>
@@ -615,7 +609,7 @@ body.home #netCard{z-index:22}
       <span class="grow"></span>
       <button id="lbLeave" hidden>Leave online game</button>
       <button id="matchClose">Cancel</button>
-      <button id="matchStart" class="main">Start match</button>
+      <button id="matchStart" class="main">Start game</button>
     </div>
   </div></div>
 </div>
@@ -963,8 +957,9 @@ const game = {
   players: [{ name: 'Player 1', group: null, frames: 0 }, { name: 'Player 2', group: null, frames: 0 }],
   turn: 0, breaker: 0, isBreak: true, freeShot: false, ballInHand: null, over: false,
   extraVisit: false,   // after a foul: the incoming player still has their second visit to come
-  // The match: best of 3/5/7 frames (0 = no limit), who won each frame so far, and whether it's been won
-  bestOf: 0, history: [], matchOver: false,
+  // Every game is a single frame, then a rematch. history = who won each frame played against this opponent
+  // (a running tally for the scoreboard; the last entry is the frame that just ended)
+  history: [],
   // Power-ups mode: what each player holds this visit ({ id, used } or null), what's switched on for the
   // coming shot, the frame's dealing seed and a count of visits (the seed + count pick the next ones)
   pu: [null, null], fx: [], walls: [], puSeed: 0, visit: 0,
@@ -973,37 +968,34 @@ const game = {
   // Calling the black: the pocket the shooter has called for it (an index into POCKETS), or -1 (see section 12b)
   call: -1,
 };
-const framesToWin = () => game.bestOf ? Math.ceil(game.bestOf / 2) : 0;
-// Match details that travel with every sync, admin change and undo
-const matchState = () => ({ bestOf: game.bestOf, history: [...game.history], matchOver: game.matchOver });
+// The tally travels with every sync, admin change and undo
+const matchState = () => ({ history: [...game.history] });
 function takeMatch(g) {
-  game.bestOf = [3, 5, 7].includes(g.bestOf) ? g.bestOf : 0;
   game.history = Array.isArray(g.history) ? g.history.map(w => w ? 1 : 0) : [];
-  game.matchOver = !!g.matchOver;
 }
-// Who breaks the first frame of a match: a coin toss (after that the break alternates frame by frame).
+// Who breaks the first frame: a coin toss (after that the break alternates, rematch by rematch).
 // Online, only the host tosses it and the result reaches the guest with the rest of the table.
 const tossBreaker = () => Math.random() < 0.5 ? 0 : 1;
-// Fresh match with the same names and length: scores back to 0, then a new frame
+// Fresh start from the lobby: the tally goes back to 0–0, then a new frame
 function newMatch() {
   for (const p of game.players) p.frames = 0;
-  game.history = []; game.matchOver = false;
+  game.history = [];
   newFrame(OPTS.brk === 'toss' ? tossBreaker() : OPTS.brk);   // the lobby can pick who breaks first
 }
-try {   // names and match length from last time, for local play
+try {   // names and opponents from last time, for local play
   const m = JSON.parse(localStorage.getItem('pool-match') || 'null');
-  if (m) { takeMatch(m); game.history = []; game.matchOver = false;
+  if (m) {
            if (Array.isArray(m.cpu)) game.cpu = [0, 1].map(i => ['easy', 'medium', 'hard'].includes(m.cpu[i]) ? m.cpu[i] : null);
            (m.names || []).forEach((n, i) => { if (i < 2 && typeof n === 'string' && n) game.players[i].name = n.replace(/[<>&"'`]/g, '').slice(0, 16); }); }
 } catch (e) {}
 function saveMatch() {
   if (net.on) return;   // online names come from the online card, so keep the local ones as they were
-  try { localStorage.setItem('pool-match', JSON.stringify({ bestOf: game.bestOf, names: game.players.map(p => p.name), cpu: game.cpu })); } catch (e) {}
+  try { localStorage.setItem('pool-match', JSON.stringify({ names: game.players.map(p => p.name), cpu: game.cpu })); } catch (e) {}
 }
 
 // Online play (see section 9). me = which player this browser is (0 = host, 1 = guest).
 // When online, only the player whose turn it is can aim, move the white or shoot.
-const net = { on: false, host: false, connected: false, me: 0, seq: 0, watch: null };
+const net = { on: false, host: false, connected: false, me: 0, seq: 0, watch: null, rematch: [false, false] };
 // While the match lobby (section 9b) is open, the game's own keys stay quiet
 addEventListener('keydown', e => lobbyKey(e), true);
 // Accounts (section 13): the sign-in client, who's signed in, and whether the admin panel was opened this frame
@@ -1034,6 +1026,7 @@ const nextView = () => (net.on && game.turn !== net.me) || cpuAt(game.turn) || (
   || (needCall() && game.call < 0) ? 'top' : 'cue';
 
 function newFrame(breaker) {
+  net.rematch = [false, false];   // online: nobody has asked for a rematch of this one yet
   game.breaker = breaker; game.turn = breaker; game.call = -1;
   game.isBreak = !RULE.training; game.freeShot = false; game.extraVisit = false; game.over = false;
   acct.tainted = false;   // section 13: results only count from frames the admin panel stayed shut for
@@ -1069,15 +1062,13 @@ function applyVerdict(v) {
     const winner = v.result === 'win' ? me : them;
     winner.frames++;
     game.history.push(game.players.indexOf(winner));
-    game.matchOver = !!framesToWin() && winner.frames >= framesToWin();
     game.over = true;
     game.extraVisit = false;
     game.pu = [null, null]; game.fx = []; game.walls = [];
-    const [a, b] = game.players, fr = game.history.length;
-    document.getElementById('overTitle').textContent = winner.name + (game.matchOver ? ' wins the match' : ' wins frame ' + fr);
+    const [a, b] = game.players;
+    document.getElementById('overTitle').textContent = winner.name + ' wins';
     document.getElementById('overWhy').textContent = (v.result === 'win' ? '' : me.name + ' loses: ') + v.msg;
-    document.getElementById('overScore').textContent = a.name + '  ' + a.frames + ' – ' + b.frames + '  ' + b.name
-      + (game.matchOver || !game.bestOf ? '' : '  ·  first to ' + framesToWin());
+    document.getElementById('overScore').textContent = a.name + '  ' + a.frames + ' – ' + b.frames + '  ' + b.name;
     document.getElementById('over').hidden = false;
     acctFrameEnd();   // section 13: save it to your stats if you're signed in
     pendingView = 'top';
@@ -1153,13 +1144,12 @@ function updateUI() {
   document.getElementById('matchBtn').disabled = state === 'moving';
   const hb = document.getElementById('homeBtn');   // the main menu: not mid-shot, and not while playing online
   hb.disabled = state === 'moving' || net.on; hb.title = net.on ? 'Leave the online game first' : 'Back to the main menu';
-  // Spectating (section 9e): Main menu stops watching, no lobby, no Next frame, and a watch link for the players to share
+  // Spectating (section 9e): Main menu stops watching, no lobby, no Rematch, and a watch link for the players to share
   document.getElementById('matchBtn').hidden = net.spec;
   if (net.spec) { hb.disabled = false; hb.title = 'Stop watching and go back to the main menu'; }
   hb.textContent = net.spec ? 'Stop watching' : 'Main menu';
   document.getElementById('watchLinkBtn').hidden = !(net.on && !net.spec && net.code);
   document.getElementById('nextBtn').hidden = net.spec;
-  if (net.spec) document.getElementById('overLobby').hidden = true;
   if (typeof watchUI !== 'undefined') watchUI();
   if (!net.on && cpuAt(game.turn)) {
     const them = game.players[game.turn].name, mine = game.pu[1 - game.turn];
@@ -1185,23 +1175,29 @@ function updateUI() {
   h.classList.toggle('tip', !(!net.on && cpuAt(game.turn)) && !(net.on && !myTurn()) && !h.dataset.call);
 }
 
-// The scoreboard: names, frames won, the match length, and a dot for each frame
+// The scoreboard: names and frames won against each other since the lobby (every game is one frame, then a rematch)
 function drawScore() {
   const el = document.getElementById('score');
   el.hidden = !RULE.groupNames;
   if (el.hidden) return;
-  const [a, b] = game.players, need = framesToWin();
-  const dots = i => need ? `<span class="dots">${Array.from({ length: need }, (_, k) => `<i${k < game.players[i].frames ? ' class="w"' : ''}></i>`).join('')}</span>` : '';
+  const [a, b] = game.players;
   const nm = i => `<span class="nm${i === game.turn && !game.over ? ' on' : ''}">${game.players[i].name}</span>`;
-  const mid = game.matchOver ? 'Match over' : 'Frame ' + (game.history.length + (game.over ? 0 : 1)) + (game.bestOf ? ' · best of ' + game.bestOf : '');
-  el.innerHTML = `${nm(0)}<span class="sc"><b>${a.frames}</b>${dots(0)}</span><span class="bo">${mid}</span><span class="sc"><b>${b.frames}</b>${dots(1)}</span>${nm(1)}`;
-  // On the frame-over card: who won each frame so far, and the right button
-  document.getElementById('overHist').innerHTML = game.history.length > 1
-    ? game.history.map((w, k) => `<span>${k + 1}: ${game.players[w].name}</span>`).join('') : '';
-  const nb = document.getElementById('nextBtn');
-  nb.textContent = game.matchOver ? 'New match' : 'Next frame';
-  document.getElementById('overLobby').hidden = !game.matchOver || (net.on && !net.host);   // or change the settings first
-  nb.disabled = net.on && !net.connected;
+  const mid = 'Frame ' + (game.history.length + (game.over ? 0 : 1));
+  el.innerHTML = `${nm(0)}<span class="sc"><b>${a.frames}</b></span><span class="bo">${mid}</span><span class="sc"><b>${b.frames}</b></span>${nm(1)}`;
+  // On the frame-over card: Rematch. Online it needs both of you, so it says who's asked so far.
+  const nb = document.getElementById('nextBtn'), ask = document.getElementById('overAsk');
+  const duel = net.on && !net.spec;   // spectators (net.me = -1) just watch: no rematch for them
+  const rm = net.rematch || [false, false], mine = duel && rm[net.me], theirs = duel && rm[1 - net.me];
+  const them = duel ? otherName() : '';
+  const gone = duel && !net.connected;
+  nb.textContent = mine && !gone ? 'Waiting for ' + them + '…' : 'Rematch';
+  nb.disabled = net.on && (gone || mine);
+  ask.hidden = !duel || !(theirs || mine || gone);
+  ask.textContent = gone ? them + " isn't connected, so there's no rematch for now."
+    : theirs && !mine ? them + ' wants a rematch.' : mine ? 'You asked for a rematch. It starts when ' + them + ' says yes too.' : '';
+  const hm = document.getElementById('overHome');
+  hm.textContent = net.spec ? 'Stop watching' : net.on ? 'Leave' : 'Main menu';
+  hm.disabled = state === 'moving';
 }
 
 // Physics tuning – play with these to change the feel
@@ -3677,7 +3673,7 @@ function applySync(s) {
   const g = s.game;
   Object.assign(game, { turn: g.turn, breaker: g.breaker, isBreak: g.isBreak, freeShot: g.freeShot, extraVisit: !!g.extraVisit, ballInHand: g.ballInHand, over: g.over, call: cleanCall(g.call) });
   game.players = g.players.map((p, i) => ({ name: cleanName(p.name, 'Player ' + (i + 1)), group: p.group, frames: p.frames | 0 }));
-  if ((g.puSeed | 0) !== game.puSeed) { acct.tainted = false; acctFrameStart(); }   // a new frame (its seed is new): the admin mark and your frame's numbers start clean, as in newFrame
+  if ((g.puSeed | 0) !== game.puSeed) { acct.tainted = false; acctFrameStart(); net.rematch = [false, false]; }   // a new frame (its seed is new): the admin mark and your frame's numbers start clean, as in newFrame
   takeMatch(g); takePU(g);
   shotFx = NO_FX;
   net.seq = s.seq;
@@ -3764,8 +3760,11 @@ function onData(m) {
         if (!game.pu[m.who] || game.pu[m.who].id !== m.id || game.pu[m.who].used) break;
         applyPowerup(m.who, m.id, m.wall);
         break;
-      case 'next':   // the guest pressed Next frame (or New match once it's been won)
-        if (net.host && net.connected && game.over) { game.matchOver ? newMatch() : newFrame(1 - game.breaker); netHostReset(); }
+      case 'rematch':   // they pressed Rematch on the frame-over card: once you both have, the host racks up
+        if (!game.over || net.spec) break;
+        net.rematch[1 - net.me] = true;
+        rematchCheck();
+        updateUI();
         break;
       case 'chat': chatGot(m); break;   // a chat message from the other player (or, passed on by the host, a spectator)
       case 'watchers': watchersGot(m); break;   // who's watching (section 9e)
@@ -3906,6 +3905,7 @@ function scheduleRetry() {
 function dropped(left) {
   if (!net.on || (!net.connected && !left)) return;
   net.connected = false;
+  net.rematch = [false, false];   // a rematch needs you both here: ask again once they're back
   const who = otherName();
   if (net.spec) {
     if (left) showCard('The game has ended', game.players[0].name + ' closed the game.', ['leaveBtn']);
@@ -3981,7 +3981,7 @@ function showConnected() {
   const who = otherName();
   hideCard();
   if (net.spec) { setReport('<strong>Watching ' + game.players[0].name + ' v ' + game.players[1].name + '.</strong>'); updateUI(); return; }
-  setReport('<strong>Connected to ' + who + '.</strong> ' + (net.pending || (!net.host && lobView && lobView.pending) ? 'Setting up the match.'
+  setReport('<strong>Connected to ' + who + '.</strong> ' + (net.pending || (!net.host && lobView && lobView.pending) ? 'Setting up the game.'
     : game.turn === net.me ? 'Your shot.' : who + ' to play.'));
   updateUI();
 }
@@ -4043,16 +4043,31 @@ RULE = RULESETS[rulesKey];
 rulesSel.addEventListener('change', () => {
   RULE = RULESETS[rulesSel.value];
   for (const p of game.players) p.frames = 0;
-  game.history = []; game.matchOver = false;
+  game.history = [];
   game.breaker = tossBreaker();   // new rules = a new match, so a fresh toss for the break
   try { localStorage.setItem('pool-rules', rulesSel.value); } catch (e) {}
   useTable(tableSel.value);
 });
+// Rematch: the same two go again and the other one breaks. Online you both have to press it; the host then racks up.
+function rematchCheck() {
+  if (!net.on || !net.host || !game.over || !net.rematch[0] || !net.rematch[1]) return;
+  newFrame(1 - game.breaker); netHostReset();
+}
 document.getElementById('nextBtn').addEventListener('click', () => {
-  // Online the host starts the next frame for both of you; the guest's button asks the host to
-  if (net.spec) return;   // spectators just watch
-  if (net.on && !net.host) { netSend({ t: 'next' }); return; }
-  game.matchOver ? newMatch() : newFrame(1 - game.breaker); netHostReset();
+  if (!game.over || net.spec) return;   // spectators just watch
+  if (!net.on) { newFrame(1 - game.breaker); return; }
+  if (!net.connected || net.rematch[net.me]) return;
+  net.rematch[net.me] = true;
+  netSend({ t: 'rematch' });
+  rematchCheck();
+  updateUI();
+});
+// Done for now: back to the main menu (online, that leaves the game; your friend is told)
+document.getElementById('overHome').addEventListener('click', () => {
+  if (state === 'moving') return;
+  if (net.on) leaveOnline(true);
+  document.getElementById('over').hidden = true;
+  homeShow(true);
 });
 
 // ================================================================
@@ -4213,7 +4228,7 @@ const MODE_NOTES = {
 };
 const CPU_IDS = ['easy', 'medium', 'hard'];
 const acctSigned = () => !!(acct.user && acct.name);
-let lob = null;       // the draft: { mode, table, cloth, bestOf, brk, call, train, who: [p1, p2], names: [p1, p2] }
+let lob = null;       // the draft: { mode, table, cloth, brk, call, train, who: [p1, p2], names: [p1, p2] }
 let lobView = null;   // guest only: { pending, signed } from the host's last lobby message
 let lobMsg = '';      // "Getting a game code…" and the like
 // What the lobby is for, from the main menu tile (or, from the in-game menu, the game you're in). It decides which
@@ -4237,7 +4252,7 @@ const lobbyGuest = () => net.on && !net.host;
 const lobbyPending = () => net.on && (net.host ? !!net.pending : !!(lobView && lobView.pending));
 
 function lobbyDraft() {
-  return { mode: rulesSel.value, table: tableKey, cloth: clothKey, bestOf: game.bestOf, brk: OPTS.brk, call: OPTS.call, train: train.level,
+  return { mode: rulesSel.value, table: tableKey, cloth: clothKey, brk: OPTS.brk, call: OPTS.call, train: train.level,
            who: net.on ? ['', 'online'] : [game.cpu[0] || '', game.cpu[1] || ''],
            names: game.players.map(p => p.name) };
 }
@@ -4245,7 +4260,7 @@ function lobbyDraft() {
 function lobbyClean(s) {
   const o = s && typeof s === 'object' ? s : {};
   return { mode: LOBBY_MODES.includes(o.mode) && o.mode !== 'training' ? o.mode : 'blackball', table: TABLES[o.table] ? o.table : 'uk7',
-           cloth: CLOTHS[o.cloth] ? o.cloth : 'green', bestOf: [3, 5, 7].includes(o.bestOf) ? o.bestOf : 0,
+           cloth: CLOTHS[o.cloth] ? o.cloth : 'green',
            brk: ['toss', 0, 1].includes(o.brk) ? o.brk : 'toss', call: o.call !== false, train: 'medium', who: ['', 'online'],
            names: [0, 1].map(i => cleanName(Array.isArray(o.names) ? o.names[i] : '', 'Player ' + (i + 1))) };
 }
@@ -4317,7 +4332,7 @@ function lobbyRender() {
   const online = net.on || L.who[1] === 'online', r = RULESETS[L.mode], turns = !!r.groupNames;
   const press = (b, on) => b.setAttribute('aria-pressed', !!on);
   const K = LOBBY_KINDS[lobKind] || null;
-  lobEl('matchTitle').textContent = K ? K.title : net.on ? 'Match lobby' : 'New match';
+  lobEl('matchTitle').textContent = K ? K.title : net.on ? 'Match lobby' : 'New game';
   const st = lobEl('lbStatus');
   st.hidden = !net.on;
   st.classList.toggle('ok', net.connected);
@@ -4380,7 +4395,6 @@ function lobbyRender() {
 
   // Rules (blackball modes)
   lobEl('lbRules').hidden = !turns;
-  for (const b of lobEl('mBest').children) { press(b, +b.dataset.n === L.bestOf); b.disabled = ro; }
   const short = n => n.length > 12 ? n.slice(0, 11) + '…' : n;
   for (const b of lobEl('lbBreak').children) {
     const k = b.dataset.b === 'toss' ? 'toss' : +b.dataset.b;
@@ -4401,9 +4415,9 @@ function lobbyRender() {
   lobEl('lbLeave').hidden = !net.on;
   const hostName = game.players[0].name;
   lobEl('matchNote').textContent = lobMsg && !net.on && !(L.who[1] === 'online' && !inv.hidden) ? lobMsg
-    : guest ? (lobbyPending() ? 'Waiting for ' + hostName + ' to start the match.' : hostName + ' is hosting, so they pick the settings.')
-    : net.on && net.started && !net.pending ? 'Starting sets the score back to 0–0 for both of you.'
-    : !net.on && (shotCount > 0 || game.history.length) && !game.matchOver ? 'Starting ends the match in progress.' : '';
+    : guest ? (lobbyPending() ? 'Waiting for ' + hostName + ' to start the game.' : hostName + ' is hosting, so they pick the settings.')
+    : net.on && net.started && !net.pending ? 'Starting sets the tally back to 0–0 for both of you.'
+    : !net.on && shotCount > 0 && !game.over ? 'Starting ends the frame in progress.' : '';
 }
 
 function lobbyShow(on) {
@@ -4497,7 +4511,6 @@ function lobbyStart() {
   RULE = RULESETS[L.mode]; rulesSel.value = L.mode;
   train.level = L.train; trainSel.value = L.train;
   try { localStorage.setItem('pool-rules', L.mode); localStorage.setItem('pool-training', L.train); } catch (e) {}
-  game.bestOf = L.bestOf;
   if (net.on) {
     game.cpu = [null, null];
     myName = cleanName(L.names[0], myName || 'Player');
@@ -4517,7 +4530,7 @@ function lobbyStart() {
   lobEl('matchCard').hidden = true;
   homeShow(false);
   newMatch();
-  if (RULE.groupNames) setReport('<strong>New match' + (game.bestOf ? ', best of ' + game.bestOf : '') + '.</strong> '
+  if (RULE.groupNames) setReport('<strong>New frame.</strong> '
     + game.players[game.breaker].name + (OPTS.brk === 'toss' ? ' wins the toss and breaks.' : ' breaks.'));
   netHostReset();
   if (net.on && net.connected) netSend({ t: 'lobby', open: false, pending: false });
@@ -4535,7 +4548,6 @@ function lobbyPick(id, fn) {
 lobbyPick('lbMode', b => { lob.mode = b.dataset.m; });
 lobbyPick('lbTable', b => { lob.table = b.dataset.k; });
 lobbyPick('lbCloth', b => { lob.cloth = b.dataset.c; });
-lobbyPick('mBest', b => { lob.bestOf = +b.dataset.n; });
 lobbyPick('lbBreak', b => { lob.brk = b.dataset.b === 'toss' ? 'toss' : +b.dataset.b; });
 lobbyPick('lbTrainLv', b => { lob.train = b.dataset.l; });
 lobEl('lbCall').addEventListener('click', () => { if (lob && !lobbyGuest()) { lob.call = !lob.call; lobbyChanged(); } });
@@ -4560,7 +4572,6 @@ lobEl('matchStart').addEventListener('click', () => { audioInit(); lobbyStart();
 lobEl('matchClose').addEventListener('click', lobbyClose);
 lobEl('lbLeave').addEventListener('click', () => leaveOnline(true));
 lobEl('matchBtn').addEventListener('click', () => { audioInit(); lobbyShow(true); });
-lobEl('overLobby').addEventListener('click', () => lobbyShow(true));
 // Keys: Esc closes it, and the game's own keys stay quiet while it's open (typing in its boxes still works)
 function lobbyKey(e) {
   if (!document.getElementById('setCard').hidden) {   // Settings card: Esc closes it, nothing reaches the game
@@ -4611,7 +4622,7 @@ function browseList(state) {
     if (!/^[A-Z0-9]{5}$/.test(code) || seen.has(code) || (net.on && code === net.code)) continue;
     seen.add(code);
     out.push({ code, name: cleanName(m.name, 'Player'), signed: !!m.signed, mode: ['blackball', 'powerups'].includes(m.mode) ? m.mode : 'blackball',
-               table: TABLES[m.table] ? m.table : 'uk7', cloth: CLOTHS[m.cloth] ? m.cloth : 'green', bestOf: [3, 5, 7].includes(m.bestOf) ? m.bestOf : 0,
+               table: TABLES[m.table] ? m.table : 'uk7', cloth: CLOTHS[m.cloth] ? m.cloth : 'green',
                call: m.call !== false, at: +m.at || 0,
                playing: !!m.playing, vs: cleanName(m.vs, 'Player 2'), watching: Math.max(0, Math.min(99, m.watching | 0)) });   // playing: in progress, so Watch (section 9e)
   }
@@ -4629,7 +4640,7 @@ function browseAdvert() {
     if (!browse.ch || !browse.ready) return;
     const L = lob || lobbyDraft();
     const ad = want ? { code: net.code, name: lobbyMyName(), signed: acctSigned(), mode: L.mode === 'training' ? 'blackball' : L.mode, table: L.table,
-                        cloth: L.cloth, bestOf: L.bestOf, call: L.call, at: browse.since } : null;
+                        cloth: L.cloth, call: L.call, at: browse.since } : null;
     if (ad && playing) Object.assign(ad, { playing: true, name: game.players[0].name, vs: game.players[1].name, mode: rulesSel.value === 'powerups' ? 'powerups' : 'blackball',
                                            table: tableKey, cloth: clothKey, watching: net.watchers.n });
     const key = ad ? JSON.stringify(ad) : '';
@@ -4651,7 +4662,6 @@ function browseRender() {
     note.textContent = [open.length ? open.length + ' waiting' : '', live.length ? live.length + ' playing' : ''].filter(Boolean).join(' · ');
     html = open.length ? open.map(g => {
       const bits = [RULESETS[g.mode].name, TABLES[g.table].name.split(' · ')[0]];
-      bits.push(g.bestOf ? 'best of ' + g.bestOf : 'no frame limit');
       if (!g.call) bits.push('no calling the black');
       return `<div class="g"><span class="sw" style="background:${CLOTHS[g.cloth].hex}" title="${CLOTHS[g.cloth].name} cloth"></span>`
         + `<div><b>${g.name}</b>${g.signed ? '<i>signed in</i>' : ''}<small>${bits.join(' · ')}</small></div>`
