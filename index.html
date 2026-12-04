@@ -3687,11 +3687,16 @@ function applySync(s) {
   updateUI();
 }
 
+const CATCH_UP = new Set(['shot', 'pu', 'rematch']);
 function onData(m) {
   net.lastHeard = performance.now();
   if (!m || typeof m !== 'object') return;
   if (net.host && SPEC_RELAY.has(m.t)) specSend(m);   // your friend's shots, aim and chat go on to the spectators too
   try {
+    // Their last shot's result is already here but our copy of the shot is still rolling (we're a moment behind, or
+    // this tab was in the background and stopped drawing). Something that comes after that result (their next shot,
+    // a power-up for the next visit, a Rematch press) would be thrown away as out of date, so catch up first.
+    if (net.watch && net.watch.result && CATCH_UP.has(m.t)) applyResult(net.watch.result);
     switch (m.t) {
       case 'ping':
         if (net.spec) break;
