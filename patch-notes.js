@@ -2,6 +2,9 @@
 // To add notes: put a new day at the TOP of the list (newest first), or add lines to today's day.
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
+  { date: '2026-12-05', notes: [
+    ['new', 'Avatars: make your own face from the Avatar button on the main menu. Pick a face shape, skin, hair, eyes, brows, nose, mouth, beard, glasses, a hat and colours, and nudge your eyes and mouth into place. It shows next to your name in games, in the lobby, on the leaderboards and in the open games list, and online your opponent sees it too. Signed in, it\'s kept with your account.'],
+  ] },
   { date: '2026-12-04', notes: [
     ['new', 'Mastery finishes for cues: Gold, Platinum, Diamond and Dark Matter. Every cue has its own Gold challenge; get Gold on every cue to open Platinum, then Diamond, then Dark Matter. Find them in Customise. Online, your opponent sees your finish.'],
     ['fix', 'Pockets no longer show a gap of bare wood beside the jaws (most noticeable on the middle pockets of the US bar box table). The inside of every pocket is now lined.'],

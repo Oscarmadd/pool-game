@@ -38,6 +38,8 @@ Progress comes from your saved stats when you're signed in (so it follows your a
 
 Optional sign-in (Menu → **Account**) keeps your results and puts you on the **Leaderboards** (full-screen pages from the main menu or Menu): won/lost, win %, pot %, balls and fouls per frame, best visit, clearances and best win streak for online frames and each computer level (kept separate, so easy wins can't pad your online numbers); and training pots by level (best run in a row, pot %). Click a column heading to sort by it. The Account page shows the same numbers for you, plus your last 20 results and whether each was saved. It runs on [Supabase](https://supabase.com), a free hosted database with sign-in, so the game itself stays on GitHub Pages. Until the two settings at the top of section 13 in `index.html` (`SUPABASE_URL`, `SUPABASE_KEY`) are filled in, the Account section is hidden and nothing extra loads.
 
+**Avatars** (Main menu → Avatar): everyone can make a face to go next to their name (face shape, skin, hair, eyes, brows, nose, mouth, beard, glasses, hat and colours, with eye size, spacing and height and mouth height nudges). It's kept in the browser, and for signed-in players in `profiles.avatar` (set with `set_avatar`, from `supabase/migrations/20261205220000_avatars.sql`). It shows in the lobby, the scoreboard, the player chips, the frame-over card, the leaderboards and the open games list, and online it travels in the ping so the other player and spectators see it. All the art is drawn in code (section 1d of `index.html`); the editor is section 17.
+
 What gets saved, while you're signed in:
 
 - A frame against the computer, when one player is a person and the other is the computer.

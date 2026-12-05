@@ -256,6 +256,43 @@ body.home #matchCard{background:var(--bg)}
 #boardTable tr.me td{color:var(--brass)}
 #overSaved{font-size:13px;margin:-8px 0 14px}
 #overUnlock{font:600 14px Barlow,sans-serif;color:var(--brass);margin:-8px 0 14px}
+/* Avatars (sections 1d and 17): a round picture next to a name, and the avatar maker page */
+.av{display:inline-block;flex:0 0 auto;width:var(--avs,28px);height:var(--avs,28px);border-radius:50%;overflow:hidden;vertical-align:middle;background:#2a2520}
+.av svg{display:block;width:100%;height:100%}
+.av.sm{--avs:22px}.av.big{--avs:120px}
+.pl .av{--avs:26px;margin:-2px 0 -2px -3px}
+#score .av{--avs:22px}
+#overAvs{display:flex;justify-content:center;gap:18px;margin-bottom:10px}#overAvs:empty{display:none}
+#overAvs .av{--avs:68px;opacity:.5}#overAvs .av.win{opacity:1;box-shadow:0 0 0 3px var(--brass)}
+.lbav{display:contents}.lbav .av{--avs:40px;margin-right:10px}.lbav.mine .av{cursor:pointer;box-shadow:0 0 0 1px #4a4037}.lbav.mine .av:hover{box-shadow:0 0 0 2px var(--brass)}
+.avbtn{display:inline-flex;align-items:center;gap:8px}
+.avrow{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.avrow>div{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+#boardTable td .av{--avs:24px;margin-right:8px}
+#lbGames .g .av{--avs:34px}
+#avCard{z-index:24}   /* above the match lobby, which opens it from your face */
+.avwrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:28px;align-items:start}
+#avPrev{position:sticky;top:0;display:flex;flex-direction:column;align-items:center;gap:12px}
+#avPrev .av{--avs:260px;box-shadow:0 0 0 2px #4a4037,0 18px 40px rgba(0,0,0,.45)}
+#avPrev b{font:700 26px/1 "Barlow Condensed",sans-serif}
+.avtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.avtabs button{min-height:36px;padding:0 14px;font-size:15px}
+.avtabs button[aria-selected=true]{background:#342b20;color:var(--ink);border-color:var(--brass)}
+#avRows{display:flex;flex-direction:column;gap:16px}
+#avRows section{display:flex;flex-direction:column;gap:8px}
+#avRows h3{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin:0}
+.avopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.avopt{padding:5px;min-height:0;border-radius:14px;border:1px solid #3d352d;background:#191613}
+.avopt .av{width:100%;height:auto;aspect-ratio:1}
+.avopt[aria-pressed=true]{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass);background:#2a2520}
+.avcols{display:flex;flex-wrap:wrap;gap:10px}
+.avcol{width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:2px solid #3d352d}
+.avcol:hover{border-color:#6b5a44}
+.avcol[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--brass)}
+.avstep{display:flex;align-items:center;gap:10px}
+.avstep button{width:44px;padding:0;font-size:22px}
+.avstep span{display:flex;gap:6px}.avstep i{width:10px;height:10px;border-radius:50%;background:#3d352d}.avstep i.on{background:var(--brass)}
+#avCard .link{background:none;border:none;min-height:0;padding:0;color:var(--brass);font:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.avwrap{grid-template-columns:1fr}#avPrev{position:static}#avPrev .av{--avs:180px}}
 /* Customise (section 16): cloths, cues and the challenges that unlock them */
 .dotted{position:relative}.dotted .dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--brass)}
 #custCard section{display:flex;flex-direction:column;gap:10px}
@@ -559,7 +596,7 @@ body.home #netCard{z-index:22}
     <button class="tile" data-h="cpu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="2"/><path d="M12 3v4M9 12h.01M15 12h.01M9 15.5h6M2 12h3M19 12h3"/></svg><b>Vs CPU</b><span>Blackball against the computer: easy, medium or hard.</span></button>
     <button class="tile" data-h="online"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><b>Online</b><span>Invite a friend with a code, or join theirs.</span></button>
   </div>
-  <div class="hrow"><button id="homeSet">Settings</button><button id="homeAcct" hidden>Sign in</button><button id="homeBoard" hidden>Leaderboards</button><button id="homeCust" class="dotted">Customise<b id="custDot" class="dot" hidden></b></button><button id="homeNotes">Patch notes<b id="notesDot" hidden></b></button><button id="homeFb" hidden>Feedback</button></div>
+  <div class="hrow"><button id="homeAv" class="avbtn" title="Make the face that goes next to your name"><span id="homeAvPic"></span>Avatar</button><button id="homeSet">Settings</button><button id="homeAcct" hidden>Sign in</button><button id="homeBoard" hidden>Leaderboards</button><button id="homeCust" class="dotted">Customise<b id="custDot" class="dot" hidden></b></button><button id="homeNotes">Patch notes<b id="notesDot" hidden></b></button><button id="homeFb" hidden>Feedback</button></div>
 </div>
 <div id="stage">
   <button id="menuBtn" class="corner" aria-expanded="false" aria-controls="menu" title="Menu (Esc or M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span><kbd>Esc</kbd></button>
@@ -686,7 +723,7 @@ body.home #netCard{z-index:22}
     </section>
     <section><h3>Readout</h3><pre id="admRead"></pre></section>
   </div>
-  <div id="over" hidden><div class="card"><h2 id="overTitle">Player 1 wins</h2><p id="overWhy"></p><p id="overScore" class="score"></p><p id="overSaved" hidden></p><p id="overUnlock" hidden></p><p id="overAsk" hidden></p><button id="overReplay" hidden>Watch the last shot</button><button id="nextBtn">Rematch</button><button id="overHome">Main menu</button></div></div>
+  <div id="over" hidden><div class="card"><div id="overAvs" aria-hidden="true"></div><h2 id="overTitle">Player 1 wins</h2><p id="overWhy"></p><p id="overScore" class="score"></p><p id="overSaved" hidden></p><p id="overUnlock" hidden></p><p id="overAsk" hidden></p><button id="overReplay" hidden>Watch the last shot</button><button id="nextBtn">Rematch</button><button id="overHome">Main menu</button></div></div>
   <div id="acctCard" class="page" hidden role="dialog" aria-labelledby="acctTitle">
     <div class="ph"><button class="back" id="acctClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="acctTitle">Sign in</h2><span class="grow"></span><button id="acctOut" data-m="me">Sign out</button></div>
     <div class="pbody"><div class="pin">
@@ -703,6 +740,7 @@ body.home #netCard{z-index:22}
         <button class="link" id="acctToPw" data-m="me" type="button">Change password</button>
         <button class="link" id="acctToMe" data-m="newpw" type="button">Back to your account</button>
       </div>
+      <div class="avrow" data-m="me"><span id="acctAv"></span><div><p class="small">Your avatar goes next to your name in games, online and on the leaderboards.</p><button id="acctAvBtn" class="main">Make your avatar</button></div></div>
       <div id="acctStats" data-m="me"></div>
     </div></div>
   </div>
@@ -721,12 +759,22 @@ body.home #netCard{z-index:22}
       <p class="small" id="custIntro">Green and the classic cue are yours from the start. Everything else is unlocked by a challenge below.</p>
       <p class="small" id="custSign" hidden>You're not signed in, so progress is only kept in this browser. <button class="link" id="custSignBtn">Sign in</button> to keep it with your account.</p>
       <p class="small" id="custNote" role="status"></p>
+      <p class="small">Your face next to your name is made in the avatar maker. <button class="link" id="custAvBtn">Make your avatar</button></p>
       <section><h3>Table</h3><div class="cgrid" id="custCloths"></div></section>
       <section><h3>Cue</h3><div class="cgrid cues" id="custCues"></div></section>
       <section><h3>Mastery finishes</h3>
         <p class="small">Every cue has its own Gold challenge, played with that cue. Get Gold on every cue to open Platinum, Platinum on every cue to open Diamond, and Diamond on every cue to open Dark Matter. Pick an earned finish to put it on that cue; online, your opponent sees it too.</p>
         <div id="custTiers"></div><div id="custMast"></div></section>
       <section><h3>Challenges</h3><div id="custChal"></div></section>
+    </div></div>
+  </div>
+  <div id="avCard" class="page" hidden role="dialog" aria-labelledby="avTitle">
+    <div class="ph"><button class="back" id="avClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="avTitle">Your avatar</h2><span class="grow"></span>
+      <button id="avRand" title="A random face to start from">Random</button><button id="avReset" title="Back to your saved avatar">Undo changes</button><button id="avSave" class="main">Save</button></div>
+    <div class="pbody"><div class="pin">
+      <p class="small" id="avSign" hidden>You're not signed in, so your avatar is only kept in this browser. <button class="link" id="avSignBtn">Sign in</button> to keep it with your account.</p>
+      <p class="small" id="avNote" role="status"></p>
+      <div class="avwrap"><div id="avPrev"></div><div><div class="avtabs" id="avTabs" role="tablist" aria-label="Parts"></div><div id="avRows"></div></div></div>
     </div></div>
   </div>
   <div id="bwCard" hidden><div class="card" role="dialog" aria-labelledby="bwTitle">
@@ -752,11 +800,11 @@ body.home #netCard{z-index:22}
         </section>
         <section id="lbPlayers"><h3>Players</h3>
           <div class="lp">
-            <div class="lpn"><input id="mName0" maxlength="16" autocomplete="off" placeholder="Player 1" aria-label="Player 1 name"><span class="tags" id="lbTag0"></span></div>
+            <div class="lpn"><span class="lbav" id="lbAv0"></span><input id="mName0" maxlength="16" autocomplete="off" placeholder="Player 1" aria-label="Player 1 name"><span class="tags" id="lbTag0"></span></div>
             <div class="seg who" id="mWho0" role="group" aria-label="Who plays Player 1"><button data-l="">Person</button><button data-l="easy" title="Computer, easy">CPU easy</button><button data-l="medium" title="Computer, medium">CPU med</button><button data-l="hard" title="Computer, hard">CPU hard</button></div>
           </div>
           <div class="lp">
-            <div class="lpn"><input id="mName1" maxlength="16" autocomplete="off" placeholder="Player 2" aria-label="Player 2 name"><span class="tags" id="lbTag1"></span></div>
+            <div class="lpn"><span class="lbav" id="lbAv1"></span><input id="mName1" maxlength="16" autocomplete="off" placeholder="Player 2" aria-label="Player 2 name"><span class="tags" id="lbTag1"></span></div>
             <div class="seg who" id="mWho1" role="group" aria-label="Who plays Player 2"><button data-l="">Person</button><button data-l="easy" title="Computer, easy">CPU easy</button><button data-l="medium" title="Computer, medium">CPU med</button><button data-l="hard" title="Computer, hard">CPU hard</button><button data-l="online" title="A friend on another computer">Online</button></div>
           </div>
           <div id="lbInvite" hidden>
@@ -1375,7 +1423,7 @@ function updateUI() {
       const sw = g ? `style="background:${g === 'A' ? RED : YELLOW}"` : '';
       const left = g ? (ballsLeft(g) ? ballsLeft(g) + ' left' : 'on the black') : 'open';
       const you = net.on && i === net.me ? ' <span class="you">you</span>' : '';
-      return `<div class="pl${i === game.turn && !game.over ? ' on' : ''}"><i ${sw}></i>${p.name}${you} <small>${left}</small></div>`;
+      return `<div class="pl${i === game.turn && !game.over ? ' on' : ''}">${avHTML(plAv(i))}<i ${sw}></i>${p.name}${you} <small>${left}</small></div>`;   // plAv: section 17
     }).join('');
   }
   drawScore();
@@ -1448,7 +1496,11 @@ function drawScore() {
   const [a, b] = game.players;
   const nm = i => `<span class="nm${i === game.turn && !game.over ? ' on' : ''}">${game.players[i].name}</span>`;
   const mid = 'Frame ' + (game.history.length + (game.over ? 0 : 1));
-  el.innerHTML = `${nm(0)}<span class="sc"><b>${a.frames}</b></span><span class="bo">${mid}</span><span class="sc"><b>${b.frames}</b></span>${nm(1)}`;
+  el.innerHTML = `${avHTML(plAv(0))}${nm(0)}<span class="sc"><b>${a.frames}</b></span><span class="bo">${mid}</span><span class="sc"><b>${b.frames}</b></span>${nm(1)}${avHTML(plAv(1))}`;
+  // The frame-over card: both faces, the winner's lit up (section 17)
+  const won = game.over ? game.history[game.history.length - 1] : -1, oa = document.getElementById('overAvs');
+  const avs = game.over ? avHTML(plAv(0), won === 0 ? 'win' : '') + avHTML(plAv(1), won === 1 ? 'win' : '') : '';
+  if (oa.dataset.h !== avs) { oa.dataset.h = avs; oa.innerHTML = avs; }
   // On the frame-over card: Rematch. Online it needs both of you, so it says who's asked so far.
   const nb = document.getElementById('nextBtn'), ask = document.getElementById('overAsk');
   const duel = net.on && !net.spec;   // spectators (net.me = -1) just watch: no rematch for them
@@ -1500,6 +1552,194 @@ const SUBSTEPS = 10;       // split each frame into small steps so fast balls do
 const COLOURS = { 1:'#f2c21b', 2:'#1f4fbf', 3:'#d2232a', 4:'#5b2a86', 5:'#f07c1e', 6:'#13804a', 7:'#7a1f1f', 8:'#111111' };
 const RED = '#c4161c', YELLOW = '#f6c419';
 const colourOf = n => RULE.ballSet === 'ry' && n !== 8 ? (n < 8 ? RED : YELLOW) : COLOURS[n > 8 ? n - 8 : n];
+
+// ================================================================
+// 1d. AVATARS: the faces players make for themselves (the editor is section 17)
+// ================================================================
+// Every avatar is a handful of small numbers, one per part (face shape, skin, hair, eyes and so on), drawn here as a
+// little SVG picture. The same numbers are kept in this browser, saved to your account, and sent to the other player
+// online, so everyone sees the same face. All the art is drawn in code; nothing is copied from any other game.
+// AV_PARTS: key → how many choices it has, and the one a new avatar starts on.
+const AV_PARTS = { fa: [5, 0], sk: [8, 1], ha: [15, 2], hc: [13, 1], ey: [8, 1], ec: [7, 0], es: [5, 2], eg: [5, 2], eh: [5, 2],
+  br: [6, 1], no: [6, 1], mo: [8, 0], mh: [5, 2], fh: [6, 0], gl: [6, 0], gc: [12, 11], hat: [8, 0], tc: [12, 0], mk: [4, 0], sh: [12, 5], bg: [8, 0] };
+const AV_SKIN = ['#fbe0cc', '#f1c4a0', '#e3a982', '#c98a5e', '#a86b43', '#87512f', '#633a22', '#432717'];
+const AV_HAIR = ['#1b1512', '#3b2618', '#5e3b22', '#8a5a33', '#b4542a', '#d9893e', '#e6c378', '#efe6cf', '#9a9a9a', '#3a6fd8', '#d14f8e', '#4fae6a', '#8a4fd1'];
+const AV_EYE = ['#4a2f1c', '#7a5530', '#3a74b8', '#4f8a4a', '#7d8a90', '#a8782f', '#8a4fd1'];
+const AV_COL = ['#c4161c', '#e0682a', '#f6c419', '#4a9a4a', '#2f7f7a', '#3a6fd8', '#24356b', '#7a46b8', '#d14f8e', '#f2efe8', '#6e6258', '#1c1a18'];
+const AV_BG = ['#3a3128', '#2f4a3a', '#2c3f5c', '#5c2c33', '#5a4a24', '#3f2f55', '#24504f', '#4a4a4a'];
+// What each choice is called (the editor's tooltips)
+const AV_NAMES = {
+  fa: ['Round', 'Long', 'Square', 'Pointed', 'Wide'],
+  ha: ['None', 'Buzz cut', 'Short', 'Side parting', 'Quiff', 'Spikes', 'Curls', 'Bob', 'Long', 'Ponytail', 'Bun', 'Big and round', 'Strip', 'Long, centre parting', 'Messy fringe'],
+  ey: ['Dots', 'Round', 'Almond', 'Sleepy', 'Happy', 'Lashes', 'Big', 'Narrow'],
+  br: ['None', 'Thin', 'Arched', 'Thick', 'Cross', 'Worried'],
+  no: ['Small', 'Button', 'Line', 'Wide', 'Pointed', 'Round'],
+  mo: ['Smile', 'Grin', 'Straight', 'Smirk', 'Oh', 'Tongue out', 'Frown', 'Laugh'],
+  fh: ['None', 'Stubble', 'Moustache', 'Goatee', 'Full beard', 'Curly moustache'],
+  gl: ['None', 'Round', 'Square', 'Shades', 'Big round', 'Half rims'],
+  hat: ['None', 'Beanie', 'Cap', 'Headband', 'Flat cap', 'Top hat', 'Bow', 'Crown'],
+  mk: ['None', 'Rosy cheeks', 'Freckles', 'Beauty spot'] };
+const avDefault = () => Object.fromEntries(Object.entries(AV_PARTS).map(([k, [, d]]) => [k, d]));
+// Tidy up an avatar from anywhere (this browser, the database, the other player): only known parts, whole numbers,
+// each in range. Not an object at all = no avatar (null).
+function avClean(a) {
+  if (!a || typeof a !== 'object' || Array.isArray(a)) return null;
+  const o = {};
+  for (const [k, [n, d]] of Object.entries(AV_PARTS)) { const v = Math.round(+a[k]); o[k] = Number.isFinite(v) && v >= 0 && v < n ? v : d; }
+  return o;
+}
+const avKey = a => a ? Object.keys(AV_PARTS).map(k => a[k].toString(36)).join('') : '-';
+const avSame = (a, b) => avKey(a) === avKey(b);
+// A random avatar (the editor's Random button), with plain choices more likely than the loud ones
+function avRandom() {
+  const r = n => Math.floor(Math.random() * n), a = {};
+  for (const [k, [n]] of Object.entries(AV_PARTS)) a[k] = r(n);
+  a.es = a.eg = a.eh = a.mh = 2;
+  if (Math.random() < .55) a.gl = 0;
+  if (Math.random() < .6) a.hat = 0;
+  if (Math.random() < .55) a.fh = 0;
+  if (Math.random() < .5) a.mk = 0;
+  if (Math.random() < .7) a.hc = r(9);
+  if (Math.random() < .6) a.ec = r(4);
+  return a;
+}
+// A colour a little darker (or lighter, with a negative amount): shading, brows, lips
+function avShade(hex, k) {
+  const n = parseInt(hex.slice(1), 16), f = c => Math.max(0, Math.min(255, Math.round(k > 0 ? c * (1 - k) : c + (255 - c) * -k)));
+  return '#' + [n >> 16, n >> 8 & 255, n & 255].map(c => f(c).toString(16).padStart(2, '0')).join('');
+}
+// The picture: a 100 × 100 square (CSS rounds it into a circle). null = an empty silhouette.
+const AV_INK = '#2a1d15';
+function avatarSVG(a) {
+  if (!a) return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#2a2520"/><circle cx="50" cy="44" r="19" fill="#4a4037"/><path d="M14 104Q16 72 50 70Q84 72 86 104Z" fill="#4a4037"/></svg>';
+  const skin = AV_SKIN[a.sk], dk = avShade(skin, .16), hair = AV_HAIR[a.hc], brow = avShade(hair, .25), ink = AV_INK;
+  // The head: its width sets how wide the hair, beard and hats are drawn
+  const HEAD = [[24, 26], [21, 28], [24, 27], [24, 27], [27, 25]], [rx] = HEAD[a.fa], sx = rx / 24;
+  const wide = s => `<g transform="translate(50 0) scale(${sx} 1) translate(-50 0)">${s}</g>`;
+  const headPath = [
+    '<ellipse cx="50" cy="47" rx="24" ry="26"/>', '<ellipse cx="50" cy="47" rx="21" ry="28"/>',
+    '<path d="M26 34Q26 20 50 20Q74 20 74 34L74 56Q74 74 50 74Q26 74 26 56Z"/>', '<path d="M26 42Q26 20 50 20Q74 20 74 42Q74 60 50 74Q26 60 26 42Z"/>',
+    '<ellipse cx="50" cy="48" rx="27" ry="25"/>'][a.fa];
+  let s = `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${AV_BG[a.bg]}"/>`;
+  // Hair that hangs behind the head
+  const BACK = { 7: '<path d="M22 46Q20 12 50 12Q80 12 78 46L79 66Q72 70 66 64L34 64Q28 70 21 66Z"/>',
+    8: '<path d="M21 46Q18 12 50 12Q82 12 79 46L82 86Q66 92 62 80L38 80Q34 92 18 86Z"/>',
+    9: '<path d="M68 26Q92 30 88 60Q86 74 78 72Q84 52 70 40Z"/>',
+    11: '<circle cx="50" cy="38" r="33"/>',
+    13: '<path d="M21 46Q18 12 50 12Q82 12 79 46L80 90L62 84L38 84L20 90Z"/>' };
+  if (BACK[a.ha]) s += `<g fill="${hair}">${wide(BACK[a.ha])}</g>`;
+  // Shoulders, neck and ears
+  s += `<path d="M12 104Q14 80 38 76L62 76Q86 80 88 104Z" fill="${AV_COL[a.sh]}"/>`
+    + `<rect x="43" y="62" width="14" height="18" rx="4" fill="${dk}"/><path d="M42 76L50 84L58 76Z" fill="${dk}"/>`
+    + `<g fill="${skin}"><circle cx="${50 - rx}" cy="49" r="5"/><circle cx="${50 + rx}" cy="49" r="5"/></g>`
+    + `<g fill="${skin}">${headPath}</g>`;
+  // Cheeks
+  if (a.mk === 1) s += '<g fill="#e0605a" opacity=".28"><ellipse cx="36" cy="58" rx="5" ry="3"/><ellipse cx="64" cy="58" rx="5" ry="3"/></g>';
+  if (a.mk === 2) s += `<g fill="${avShade(skin, .32)}" opacity=".8">` + [[35, 56], [39, 58], [33, 59], [61, 56], [65, 58], [67, 55], [37, 54], [63, 59]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9"/>`).join('') + '</g>';
+  if (a.mk === 3) s += `<circle cx="62" cy="62" r="1.1" fill="${ink}"/>`;
+  // Beard (under the mouth, which goes on top of it)
+  const FH = ['', `<path d="M27 50Q28 74 50 78Q72 74 73 50L71 52Q69 70 50 72Q31 70 29 52Z" fill="${hair}" opacity=".3"/><path d="M41 66Q50 63 59 66Q58 74 50 75Q42 74 41 66Z" fill="${hair}" opacity=".2"/>`,
+    '', `<path d="M43 67Q50 66 57 67L56 75Q50 80 44 75Z" fill="${hair}"/>`, `<path d="M26 46Q26 76 50 80Q74 76 74 46L71 50Q70 63 60 66Q50 62 40 66Q30 63 29 50Z" fill="${hair}"/>`, ''][a.fh];
+  if (FH) s += a.fh === 3 ? FH : wide(FH);
+  // Eyes, brows and glasses: placed by the size, spacing and height choices, the left one a mirror of the right
+  const gap = 10 + (a.eg - 2) * 1.6, ey = 47 + (a.eh - 2) * 1.5, es = 1 + (a.es - 2) * .1, ec = AV_EYE[a.ec];
+  const iris = (r, y = 0) => `<circle cy="${y}" r="${r}" fill="${ec}"/><circle cy="${y}" r="${r * .45}" fill="${ink}"/><circle cx="${-r * .35}" cy="${y - r * .35}" r="${r * .28}" fill="#fff"/>`;
+  const EYE = [`<circle r="2.6" fill="${ink}"/><circle cx="-.8" cy="-.9" r=".7" fill="#fff"/>`,
+    `<ellipse rx="4.2" ry="4.6" fill="#fff"/>${iris(2.6, .3)}`,
+    `<path d="M-5 0Q0 -5.5 5 0Q0 4 -5 0Z" fill="#fff"/>${iris(2.3, -.3)}<path d="M-5 0Q0 -5.5 5 0" fill="none" stroke="${ink}" stroke-width=".9"/>`,
+    `<path d="M-4.6 0Q0 5 4.6 0Z" fill="#fff"/><path d="M-4.6 0Q0 5 4.6 0Z" fill="none"/>${iris(2.2, 1.6)}<path d="M-5.2 0L5.2 0" stroke="${ink}" stroke-width="1.4" stroke-linecap="round"/>`,
+    `<path d="M-4.4 1.6Q0 -4 4.4 1.6" fill="none" stroke="${ink}" stroke-width="1.8" stroke-linecap="round"/>`,
+    `<ellipse rx="4.2" ry="4.6" fill="#fff"/>${iris(2.6, .3)}<path d="M-4.4 -1.2Q0 -6 4.4 -1.2M3 -3.2L5.4 -5M4.2 -1.6L6.6 -2.8" fill="none" stroke="${ink}" stroke-width="1.1" stroke-linecap="round"/>`,
+    `<ellipse rx="4.8" ry="5.8" fill="#fff"/>${iris(3.6, .6)}`,
+    `<path d="M-4.6 .6Q0 -1.6 4.6 .6" fill="none" stroke="${ink}" stroke-width="1.7" stroke-linecap="round"/>`][a.ey];
+  const BROW = ['', `<path d="M-4.6 -7Q0 -8 4.6 -7" fill="none" stroke="${brow}" stroke-width="1.2" stroke-linecap="round"/>`,
+    `<path d="M-5 -6Q0 -10 5 -7" fill="none" stroke="${brow}" stroke-width="1.6" stroke-linecap="round"/>`,
+    `<path d="M-5.4 -7.6Q0 -9.4 5.4 -7.6L5.4 -5.6Q0 -7 -5.4 -5.6Z" fill="${brow}"/>`,
+    `<path d="M-5 -9L5 -6" stroke="${brow}" stroke-width="1.9" stroke-linecap="round"/>`,
+    `<path d="M-5 -6.4L5 -9" stroke="${brow}" stroke-width="1.6" stroke-linecap="round"/>`][a.br];
+  const gcol = AV_COL[a.gc];
+  const GL = ['', `<circle r="6.2" fill="#fff" fill-opacity=".12" stroke="${gcol}" stroke-width="1.3"/>`,
+    `<rect x="-6.6" y="-5" width="13.2" height="10" rx="2.2" fill="#fff" fill-opacity=".12" stroke="${gcol}" stroke-width="1.3"/>`,
+    `<path d="M-7 -4.6L7 -4.6L6 2.6Q5 5.6 0 5.6Q-6 5.6 -6.6 2Z" fill="${gcol === '#f2efe8' ? '#1c1a18' : avShade(gcol, .55)}" stroke="${gcol}" stroke-width="1"/><path d="M-4 -2.6L-1.4 -2.6" stroke="#fff" stroke-opacity=".5" stroke-width="1" stroke-linecap="round"/>`,
+    `<circle r="7.6" fill="#fff" fill-opacity=".12" stroke="${gcol}" stroke-width="2"/>`,
+    `<path d="M-6.4 -3.4L6.4 -3.4" stroke="${gcol}" stroke-width="1.8" stroke-linecap="round"/><path d="M-6.4 -3.4L-6 1.6Q-5 4.8 0 4.8Q5 4.8 6 1.6L6.4 -3.4" fill="none" stroke="${gcol}" stroke-width=".7"/>`][a.gl];
+  const side = (m, body) => `<g transform="translate(${50 + m * gap} ${ey}) scale(${m * es} ${es})">${body}</g>`;
+  s += side(1, EYE + BROW) + side(-1, EYE + BROW);
+  if (a.gl) {
+    const half = a.gl === 4 ? 7.6 : 6.4;
+    s += side(1, GL) + side(-1, GL) + `<path d="M${50 - gap + half * es} ${ey - 1}Q50 ${ey - 3} ${50 + gap - half * es} ${ey - 1}" fill="none" stroke="${gcol}" stroke-width="1.3"/>`
+      + `<path d="M${50 - gap - half * es} ${ey - 1}L${50 - rx} ${ey - 2}M${50 + gap + half * es} ${ey - 1}L${50 + rx} ${ey - 2}" stroke="${gcol}" stroke-width="1.2"/>`;
+  }
+  // Nose
+  const ny = ey + 8.5;
+  s += `<g transform="translate(50 ${ny})">` + [`<ellipse rx="1.7" ry="1.2" fill="${dk}"/>`,
+    `<path d="M-3 0Q0 3 3 0" fill="none" stroke="${dk}" stroke-width="1.5" stroke-linecap="round"/>`,
+    `<path d="M.5 -7L-2 1.2L1.6 1.2" fill="none" stroke="${dk}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`,
+    `<path d="M-5 -1Q-5.6 2.6 -2 2.6Q0 3.4 2 2.6Q5.6 2.6 5 -1" fill="none" stroke="${dk}" stroke-width="1.4" stroke-linecap="round"/>`,
+    `<path d="M0 -7L-3.2 1.8Q0 3 2.4 1.4Z" fill="${dk}"/>`,
+    `<circle r="3.6" fill="${avShade(skin, .08)}"/><circle cx="-1" cy="-1" r="1" fill="#fff" opacity=".35"/>`][a.no] + '</g>';
+  // Moustaches go between the nose and the mouth
+  if (a.fh === 2) s += `<path d="M50 ${ny + 3.5}Q44 ${ny + 2} 41 ${ny + 6.5}Q46 ${ny + 5.6} 50 ${ny + 5.6}Q54 ${ny + 5.6} 59 ${ny + 6.5}Q56 ${ny + 2} 50 ${ny + 3.5}Z" fill="${hair}"/>`;
+  if (a.fh === 5) s += `<path d="M50 ${ny + 3.5}Q43 ${ny + 1.5} 40 ${ny + 5}Q37 ${ny + 6} 37 ${ny + 3}Q35 ${ny + 8} 41 ${ny + 7.4}Q46 ${ny + 6.6} 50 ${ny + 5.4}Q54 ${ny + 6.6} 59 ${ny + 7.4}Q65 ${ny + 8} 63 ${ny + 3}Q63 ${ny + 6} 60 ${ny + 5}Q57 ${ny + 1.5} 50 ${ny + 3.5}Z" fill="${hair}"/>`;
+  // Mouth
+  const my = 63 + (a.mh - 2) * 1.5, lip = '#8e2f2a';
+  s += `<g transform="translate(50 ${my})">` + [`<path d="M-6 -1Q0 5 6 -1" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round"/>`,
+    `<path d="M-7 -1.4Q0 -.4 7 -1.4Q6 6.6 0 6.6Q-6 6.6 -7 -1.4Z" fill="${lip}"/><path d="M-6.4 -1.2Q0 -.3 6.4 -1.2L6 1.2Q0 2 -6 1.2Z" fill="#fff"/>`,
+    `<path d="M-5 0.4L5 0.4" stroke="${ink}" stroke-width="1.6" stroke-linecap="round"/>`,
+    `<path d="M-5 1.2Q1 2.4 6 -1.6" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round"/>`,
+    `<ellipse cy=".6" rx="2.6" ry="3.2" fill="${lip}"/>`,
+    `<path d="M-6 -1Q0 5 6 -1" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round"/><path d="M-1.6 2Q-2 7.4 1.6 7Q3.4 6.4 2.6 1.8Z" fill="#e0707a"/>`,
+    `<path d="M-5.4 3Q0 -2.4 5.4 3" fill="none" stroke="${ink}" stroke-width="1.6" stroke-linecap="round"/>`,
+    `<path d="M-8 -2.2L8 -2.2Q7 8.4 0 8.4Q-7 8.4 -8 -2.2Z" fill="${lip}"/><path d="M-7.4 -2L7.4 -2L7 .4L-7 .4Z" fill="#fff"/><ellipse cy="5.6" rx="3.4" ry="1.8" fill="#e0707a"/>`][a.mo] + '</g>';
+  // Hair on top of the head
+  const curls = [[27, 40], [28, 31], [33, 24], [40, 19], [48, 17], [56, 18], [63, 21], [69, 27], [72, 35], [73, 43]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6.6"/>`).join('');
+  const FRONT = ['', '<path d="M26 44Q24 18 50 17Q76 18 74 44Q72 30 50 28Q28 30 26 44Z" opacity=".9"/>',
+    '<path d="M25 44Q22 14 50 14Q78 14 75 44Q73 30 64 28Q50 33 36 28Q27 30 25 44Z"/>',
+    '<path d="M25 46Q21 13 52 13Q79 15 75 46Q74 30 68 26Q50 30 34 24Q28 32 25 46Z"/><path d="M34 24Q42 14 56 18Q44 20 34 30Z"/>',
+    '<path d="M25 44Q22 20 38 15Q44 3 63 8Q79 13 75 44Q72 28 60 27Q46 29 34 27Q27 32 25 44Z"/>',
+    '<path d="M24 44L26 24L31 26L33 12L40 20L45 7L51 18L57 6L61 18L68 10L69 24L75 22L76 44Q72 30 50 29Q28 30 24 44Z"/>',
+    curls,
+    '<path d="M26 42Q24 14 50 14Q76 14 74 42Q68 30 50 33Q32 30 26 42Z"/>',
+    '<path d="M25 50Q22 14 50 14Q78 14 75 50Q73 32 60 28Q44 36 30 30Q26 40 25 50Z"/>',
+    '<path d="M25 42Q23 14 50 14Q77 14 75 42Q70 28 50 27Q30 28 25 42Z"/>',
+    '<circle cx="50" cy="11" r="9"/><path d="M25 42Q23 15 50 15Q77 15 75 42Q70 28 50 27Q30 28 25 42Z"/>',
+    '<path d="M23 44Q24 18 50 17Q76 18 77 44Q70 28 50 28Q30 28 23 44Z"/>',
+    '<path d="M26 44Q24 18 50 17Q76 18 74 44Q72 30 50 28Q28 30 26 44Z" opacity=".35"/><path d="M43 30Q41 6 50 3Q59 6 57 30Z"/>',
+    '<path d="M25 50Q22 14 50 14Q78 14 75 50Q72 30 50 24Q28 30 25 50Z"/>',
+    '<path d="M25 44Q22 14 50 14Q78 14 75 44L72 36L68 40L64 33L58 39L53 32L47 39L42 32L36 40L32 34L28 40Z"/>'][a.ha];
+  if (FRONT) s += `<g fill="${hair}">${wide(FRONT)}</g>`;
+  // Hats on top of everything
+  const tc = AV_COL[a.tc], td = avShade(tc, .25);
+  const HAT = ['', `<path d="M23 36Q22 6 50 6Q78 6 77 36Z" fill="${tc}"/><rect x="22" y="30" width="56" height="9" rx="4" fill="${td}"/><circle cx="50" cy="6" r="5" fill="${td}"/>`,
+    `<path d="M25 34Q25 10 50 10Q75 10 75 34Z" fill="${tc}"/><path d="M50 30Q76 28 88 34Q78 38 50 36Z" fill="${td}"/><circle cx="50" cy="11" r="2" fill="${td}"/>`,
+    `<path d="M25 30Q50 22 75 30L75 36Q50 28 25 36Z" fill="${tc}"/>`,
+    `<path d="M24 34Q24 14 52 13Q76 14 77 30Q86 32 84 36L24 36Z" fill="${tc}"/><path d="M60 30Q80 28 86 34L60 36Z" fill="${td}"/>`,
+    `<rect x="31" y="-2" width="38" height="32" rx="2" fill="${tc}"/><rect x="31" y="22" width="38" height="5" fill="${td}"/><rect x="20" y="28" width="60" height="6" rx="3" fill="${tc}"/>`,
+    `<path d="M62 18L52 13L52 23Z M62 18L72 13L72 23Z" fill="${tc}" stroke="${td}" stroke-width="1"/><circle cx="62" cy="18" r="2.6" fill="${td}"/>`,
+    `<path d="M33 30L31 10L40 20L50 6L60 20L69 10L67 30Z" fill="#e9b93a" stroke="#b8862a" stroke-width="1"/><circle cx="50" cy="22" r="2.4" fill="${tc}"/><circle cx="39" cy="25" r="1.6" fill="${tc}"/><circle cx="61" cy="25" r="1.6" fill="${tc}"/>`][a.hat];
+  if (HAT) s += a.hat === 6 ? HAT : wide(HAT);
+  return s + '</svg>';
+}
+// The picture in a round frame, ready to drop into HTML (cached: the scoreboard redraws often)
+const avCache = new Map();
+function avHTML(a, cls) {
+  const k = avKey(a) + (cls || '');
+  let h = avCache.get(k);
+  if (!h) {
+    h = '<span class="av' + (cls ? ' ' + cls : '') + '">' + avatarSVG(a) + '</span>';
+    if (avCache.size > 300) avCache.clear();
+    avCache.set(k, h);
+  }
+  return h;
+}
+// The computer players' own faces, one per level
+const CPU_AV = {
+  easy: avClean({ fa: 0, sk: 2, ha: 6, hc: 5, ey: 4, br: 2, no: 5, mo: 0, mk: 1, sh: 2, bg: 1 }),
+  medium: avClean({ fa: 2, sk: 4, ha: 3, hc: 0, ey: 1, ec: 0, br: 1, no: 1, mo: 3, fh: 2, gl: 2, gc: 11, sh: 5, bg: 2 }),
+  hard: avClean({ fa: 1, sk: 0, ha: 4, hc: 8, ey: 7, br: 4, no: 4, mo: 2, gl: 3, gc: 11, sh: 11, bg: 3 }) };
+// Your own avatar (null until you make one). Kept in this browser; signed in, your account's copy wins (section 17).
+let myAv = null;
+try { myAv = avClean(JSON.parse(localStorage.getItem('pool-avatar') || 'null')); } catch (e) {}
 
 // ================================================================
 // 2. THREE.JS SETUP (the 3D drawing side)
@@ -4340,7 +4580,7 @@ function fullState() {
   const rep = netEl('report');
   return { t: 'sync', seq: net.seq, rules: rulesSel.value, table: tableKey, opts: { ...OPTS }, cloth: clothKey, shotCount, balls: ballState(),
            game: { turn: game.turn, breaker: game.breaker, isBreak: game.isBreak, freeShot: game.freeShot, extraVisit: game.extraVisit,
-                   ballInHand: game.ballInHand, over: game.over, call: game.call, players: game.players.map(p => ({ ...p })), ...matchState(), ...puState() },
+                   ballInHand: game.ballInHand, over: game.over, call: game.call, players: game.players.map((p, i) => ({ ...p, av: plAv(i) })), ...matchState(), ...puState() },
            over, report: rep.innerHTML, foul: rep.classList.contains('foul') };
 }
 function netSend(msg) {
@@ -4407,7 +4647,7 @@ function applySync(s) {
   shotCount = s.shotCount;
   const g = s.game;
   Object.assign(game, { turn: g.turn, breaker: g.breaker, isBreak: g.isBreak, freeShot: g.freeShot, extraVisit: !!g.extraVisit, ballInHand: g.ballInHand, over: g.over, call: cleanCall(g.call) });
-  game.players = g.players.map((p, i) => ({ name: cleanName(p.name, 'Player ' + (i + 1)), group: p.group, frames: p.frames | 0 }));
+  game.players = g.players.map((p, i) => ({ name: cleanName(p.name, 'Player ' + (i + 1)), group: p.group, frames: p.frames | 0, av: avClean(p.av) }));
   if ((g.puSeed | 0) !== game.puSeed) { acct.tainted = false; acctFrameStart(); net.rematch = [false, false]; }   // a new frame (its seed is new): the admin mark and your frame's numbers start clean, as in newFrame
   takeMatch(g); takePU(g);
   shotFx = NO_FX;
@@ -4441,6 +4681,7 @@ function onData(m) {
         if (net.friendSigned !== !!m.signed) { net.friendSigned = !!m.signed; lobbyBroadcast(); lobbyRender(true); }
         net.friendCue = CUES[m.cue] ? m.cue : 'classic';   // their cue (section 16), drawn on their shots
         net.friendFin = m.fin in TIER_IX || m.fin === 'owner' ? m.fin : '';     // and its mastery finish
+        friendAv(m.av);   // and their avatar (section 17)
         break;   // online frames only count when both of you are signed in
       case 'hello': {   // the guest says who they are (host only)
         if (!net.host) break;
@@ -4449,6 +4690,7 @@ function onData(m) {
         // and messages like "Waiting for Player…" can't say who's who
         if (net.friend.toLowerCase() === lobbyMyName().toLowerCase()) net.friend = net.friend.slice(0, 14) + ' 2';
         net.friendSigned = !!m.signed;
+        friendAv(m.av);   // their avatar (section 17)
         netSend({ t: 'ver', v: BUILD, name: lobbyMyName() });               // section 15: which version we're on
         if (m.v !== BUILD) updMismatch(net.friend);      // (pages older than that don't send m.v at all)
         if (!net.started) {
@@ -4569,7 +4811,7 @@ function netTick(now) {
   if (w && w.result && (w.done || now - w.at > 2500)) applyResult(w.result);
   if (net.host) specTick(now);   // section 9e
   if (!net.connected) return;
-  if (now - net.lastPing > 2000) { net.lastPing = now; netSend({ t: 'ping', signed: !!(acct.user && acct.name), cue: cueKey, fin: finOf(cueKey) }); }   // signed: whether you're signed in (section 13)
+  if (now - net.lastPing > 2000) { net.lastPing = now; netSend({ t: 'ping', signed: !!(acct.user && acct.name), cue: cueKey, fin: finOf(cueKey), av: myAv }); }   // signed: whether you're signed in (section 13)
   if (now - net.lastHeard > 9000) { try { net.conn.close(); } catch (e) {} dropped(false); return; }
   if (myTurn() && state === 'aim' && !game.over && now - net.lastAim > 66) {
     net.lastAim = now;
@@ -4598,7 +4840,7 @@ function attach(conn) {
       homeShow(false); lobEl('matchCard').hidden = true;
       showConnected();
     } else if (!net.host) {
-      netSend({ t: 'hello', name: lobbyMyName(), signed: acctSigned(), seq: net.started ? net.seq : -1, v: BUILD });
+      netSend({ t: 'hello', name: lobbyMyName(), signed: acctSigned(), seq: net.started ? net.seq : -1, v: BUILD, av: myAv });
       verWait();
       if (!net.started) { lob = null; lobView = { pending: true, signed: [false, acctSigned()] }; }   // into the host's lobby
       net.started = true;
@@ -5164,6 +5406,11 @@ function lobbyRender() {
     if (signed) tags.push('<b class="acc" title="Signed in: online wins count on the leaderboards when you both are">signed in</b>');
     if (!net.on && CPU_IDS.includes(L.who[i])) tags.push('<b>computer</b>');
     lobEl('lbTag' + i).innerHTML = tags.join('');
+    // Faces (section 17): yours can be clicked to open the avatar maker
+    const av = lobbyAv(i), avBox = lobEl('lbAv' + i), mineAv = net.on ? i === net.me : !L.who[i] && i === (L.who[0] ? 1 : 0);
+    avBox.classList.toggle('mine', mineAv); avBox.title = mineAv ? 'Change your avatar' : '';
+    const avH = avHTML(av);
+    if (avBox.dataset.h !== avH) { avBox.dataset.h = avH; avBox.innerHTML = avH; }
   }
   // Inviting a friend: the code to send them, then who's joined
   const inv = lobEl('lbInvite');
@@ -5439,7 +5686,7 @@ function browseList(state) {
     const code = String(m.code || '');
     if (!/^[A-Z0-9]{5}$/.test(code) || seen.has(code) || (net.on && code === net.code)) continue;
     seen.add(code);
-    out.push({ code, name: cleanName(m.name, 'Player'), signed: !!m.signed, mode: ['blackball', 'powerups'].includes(m.mode) ? m.mode : 'blackball',
+    out.push({ code, name: cleanName(m.name, 'Player'), av: avClean(m.av), vav: avClean(m.vav), signed: !!m.signed, mode: ['blackball', 'powerups'].includes(m.mode) ? m.mode : 'blackball',
                table: TABLES[m.table] ? m.table : 'uk7', cloth: CLOTHS[m.cloth] ? m.cloth : 'green',
                call: m.call !== false, at: +m.at || 0,
                playing: !!m.playing, vs: cleanName(m.vs, 'Player 2'), watching: Math.max(0, Math.min(99, m.watching | 0)) });   // playing: in progress, so Watch (section 9e)
@@ -5457,9 +5704,9 @@ function browseAdvert() {
   browse.t = setTimeout(() => {
     if (!browse.ch || !browse.ready) return;
     const L = lob || lobbyDraft();
-    const ad = want ? { code: net.code, name: lobbyMyName(), signed: acctSigned(), mode: L.mode === 'training' ? 'blackball' : L.mode, table: L.table,
+    const ad = want ? { code: net.code, name: lobbyMyName(), av: myAv, signed: acctSigned(), mode: L.mode === 'training' ? 'blackball' : L.mode, table: L.table,
                         cloth: L.cloth, call: L.call, at: browse.since } : null;
-    if (ad && playing) Object.assign(ad, { playing: true, name: game.players[0].name, vs: game.players[1].name, mode: rulesSel.value === 'powerups' ? 'powerups' : 'blackball',
+    if (ad && playing) Object.assign(ad, { playing: true, name: game.players[0].name, vs: game.players[1].name, vav: plAv(1), mode: rulesSel.value === 'powerups' ? 'powerups' : 'blackball',
                                            table: tableKey, cloth: clothKey, watching: net.watchers.n });
     const key = ad ? JSON.stringify(ad) : '';
     if (key === browse.sent) return;
@@ -5481,7 +5728,7 @@ function browseRender() {
     html = open.length ? open.map(g => {
       const bits = [RULESETS[g.mode].name, TABLES[g.table].name.split(' · ')[0]];
       if (!g.call) bits.push('no calling the black');
-      return `<div class="g"><span class="sw" style="background:${CLOTHS[g.cloth].hex}" title="${CLOTHS[g.cloth].name} cloth"></span>`
+      return `<div class="g">${avHTML(g.av)}<span class="sw" style="background:${CLOTHS[g.cloth].hex}" title="${CLOTHS[g.cloth].name} cloth"></span>`
         + `<div><b>${g.name}</b>${g.signed ? '<i>signed in</i>' : ''}<small>${bits.join(' · ')}</small></div>`
         + `<button data-code="${g.code}" aria-label="Join ${g.name}'s game">Join</button></div>`;
     }).join('') : '<p class="none">No open games right now. Create one and it shows up here for everyone else.</p>';
@@ -5489,7 +5736,7 @@ function browseRender() {
     if (live.length) html += '<h3 class="live">Playing now</h3>' + live.map(g => {
       const bits = [RULESETS[g.mode].name, TABLES[g.table].name.split(' · ')[0]];
       if (g.watching) bits.push(g.watching + ' watching');
-      return `<div class="g"><span class="sw" style="background:${CLOTHS[g.cloth].hex}" title="${CLOTHS[g.cloth].name} cloth"></span>`
+      return `<div class="g">${avHTML(g.av)}${avHTML(g.vav)}<span class="sw" style="background:${CLOTHS[g.cloth].hex}" title="${CLOTHS[g.cloth].name} cloth"></span>`
         + `<div><b>${g.name} v ${g.vs}</b><small>${bits.join(' · ')}</small></div>`
         + `<button data-watch="${g.code}" aria-label="Watch ${g.name} v ${g.vs}">Watch</button></div>`;
     }).join('');
@@ -7490,7 +7737,9 @@ async function acctInit() {
 async function acctLoadMe() {
   if (!acct.sb || !acct.user) return;
   const id = acct.user.id;
-  const { data: p } = await acct.sb.from('profiles').select('name').eq('id', id).maybeSingle();
+  let { data: p, error: pe } = await acct.sb.from('profiles').select('name,avatar').eq('id', id).maybeSingle();
+  if (pe) ({ data: p } = await acct.sb.from('profiles').select('name').eq('id', id).maybeSingle());   // no avatars in the database yet
+  avFromAccount(p);   // section 17: your account's avatar
   if (!p) {
     const want = acct.user.user_metadata && acct.user.user_metadata.name;
     const { error } = want ? await acct.sb.rpc('set_name', { n: want }) : { error: { message: 'Pick a name' } };
@@ -7646,6 +7895,7 @@ function acctMode(m, msg) {
   acctEl('acctMsg').textContent = msg || (m === 'up' ? 'Your username is your name on the leaderboards, and it can\'t be changed later. There\'s no email, so remember your password.'
     : m === 'newpw' ? 'Type a new password for ' + acct.name + '.' : '');
   if (m === 'me') {
+    acctAvShow();   // section 17
     acctEl('acctStats').innerHTML = acctStatsHTML() + '<div style="margin-top:18px">' + acctLogHTML() + '</div>';
   }
 }
@@ -7757,7 +8007,8 @@ async function boardLoad(fetchAgain) {
   if (!acct.sb) { note.textContent = acct.err ? 'Leaderboards are unavailable right now (' + acct.err + ').' : 'Loading…'; tb.tHead.innerHTML = tb.tBodies[0].innerHTML = ''; return; }
   if (!board.rows || fetchAgain) {
     note.textContent = 'Loading…';
-    const { data, error } = await acct.sb.from('stats').select('*,profiles(name)').limit(1000);
+    let { data, error } = await acct.sb.from('stats').select('*,profiles(name,avatar)').limit(1000);
+    if (error) ({ data, error } = await acct.sb.from('stats').select('*,profiles(name)').limit(1000));   // no avatars in the database yet
     if (req !== board.req) return;   // they switched tab while it loaded
     if (error) { note.textContent = "Couldn't load the leaderboards: " + error.message; tb.tHead.innerHTML = tb.tBodies[0].innerHTML = ''; return; }
     board.rows = data;
@@ -7767,7 +8018,7 @@ async function boardLoad(fetchAgain) {
   const rows = board.rows.map(r => {
     const o = tr ? { best: +r[p + '_best'] || 0, made: +r[p + '_made'] || 0, tries: +r[p + '_tries'] || 0 } : frameStats(r, board.k);
     if (tr) o.pct = o.tries ? o.made / o.tries : null;
-    o.id = r.user_id; o.name = (r.profiles && r.profiles.name) || '?';
+    o.id = r.user_id; o.name = (r.profiles && r.profiles.name) || '?'; o.av = r.profiles && avClean(r.profiles.avatar);
     return o;
   }).filter(o => tr ? o.tries > 0 : o.played > 0);
   const tie = tr ? ['made', -1] : ['l', 1];
@@ -7781,6 +8032,7 @@ async function boardLoad(fetchAgain) {
     const row = document.createElement('tr');
     if (o.id === me) row.className = 'me';
     for (const v of [i + 1, o.name, ...cols.map(([k, , f]) => f ? f(o[k]) : o[k])]) { const td = document.createElement('td'); td.textContent = v; row.append(td); }
+    row.children[1].insertAdjacentHTML('afterbegin', avHTML(o.av));   // their avatar (section 17)
     tb.tBodies[0].append(row);
   });
   acctEl('boardWrap').hidden = !rows.length;
@@ -8263,6 +8515,165 @@ addEventListener('keydown', e => {
 }, true);
 chalChanged();
 
+// ================================================================
+// 17. AVATARS: making yours (Main menu → Avatar), saving it, and the faces next to players' names
+// ================================================================
+// The pictures are drawn in section 1d. Yours is kept in this browser (pool-avatar) and, signed in, in your account
+// (profiles.avatar, through set_avatar: supabase/migrations/20261205220000_avatars.sql), which then follows you to
+// any browser. Online, it's sent in the ping, so your opponent (and anyone watching) sees it next to your name.
+// Who has which face: you, your online opponent, a computer level, or an empty silhouette (the second person on one
+// screen, or someone who hasn't made one yet)
+function plAv(i) {
+  if (net.spec) return (game.players[i] && game.players[i].av) || null;
+  if (net.on) return i === net.me ? myAv : net.friendAv || null;
+  if (game.cpu[i]) return CPU_AV[game.cpu[i]] || null;
+  return i === (game.cpu[0] ? 1 : 0) ? myAv : null;
+}
+// The same in the match lobby, from what's picked there so far
+function lobbyAv(i) {
+  if (net.on) return i === net.me ? myAv : net.connected || net.pending ? net.friendAv || null : null;
+  const L = lob || lobbyDraft(), w = L.who[i] || '';
+  if (CPU_AV[w]) return CPU_AV[w];
+  if (w === 'online') return null;
+  return i === (L.who[0] ? 1 : 0) ? myAv : null;
+}
+const avEl = id => document.getElementById(id);
+// The other player's avatar arrived (in their hello or ping): redraw only if it changed
+function friendAv(raw) {
+  const a = avClean(raw);
+  if (avSame(a, net.friendAv)) return;
+  net.friendAv = a;
+  updateUI(); lobbyRender();
+}
+// The editor's tabs. Each row is a part: picked from pictures (opt), colour swatches (col) or a − / + nudge (step).
+const AV_TABS = [
+  { n: 'Face', rows: [['fa', 'opt', 'Shape'], ['sk', 'col', 'Skin', AV_SKIN], ['mk', 'opt', 'Cheeks']] },
+  { n: 'Hair', rows: [['ha', 'opt', 'Style'], ['hc', 'col', 'Colour (brows and beard too)', AV_HAIR]] },
+  { n: 'Eyes', rows: [['ey', 'opt', 'Style'], ['ec', 'col', 'Colour', AV_EYE], ['es', 'step', 'Size'], ['eg', 'step', 'Spacing'], ['eh', 'step', 'Height']] },
+  { n: 'Brows', rows: [['br', 'opt', 'Style']] },
+  { n: 'Nose', rows: [['no', 'opt', 'Style']] },
+  { n: 'Mouth', rows: [['mo', 'opt', 'Style'], ['mh', 'step', 'Height']] },
+  { n: 'Beard', rows: [['fh', 'opt', 'Style']] },
+  { n: 'Glasses', rows: [['gl', 'opt', 'Style'], ['gc', 'col', 'Frame colour', AV_COL]] },
+  { n: 'Hat', rows: [['hat', 'opt', 'Style'], ['tc', 'col', 'Colour', AV_COL]] },
+  { n: 'Top and background', rows: [['sh', 'col', 'Top', AV_COL], ['bg', 'col', 'Background', AV_BG]] }];
+const AV_STEPS = { es: ['Smaller', 'Bigger'], eg: ['Closer', 'Further apart'], eh: ['Higher', 'Lower'], mh: ['Higher', 'Lower'] };
+const AV_FLIP = { eh: true, mh: true };   // "Higher" moves them up the face, which is a smaller number
+const avEd = { a: null, tab: 0, armed: false };
+function avOpen(on) {
+  avEl('avCard').hidden = !on;
+  if (!on) return;
+  setMenu(false);
+  avEd.a = { ...(myAv || avDefault()) };
+  avEd.armed = false;
+  avEl('avNote').textContent = myAv ? '' : 'Make a face to go next to your name. Pick a part from the tabs, then Save.';
+  avEl('avSign').hidden = !acctOn() || !!acct.user;
+  avRender();
+  avEl('avClose').focus({ preventScroll: true });
+}
+function avDirty() { return !avSame(avClean(avEd.a), myAv); }
+function avRender() {
+  const a = avEd.a, t = AV_TABS[avEd.tab];
+  avEl('avPrev').innerHTML = avHTML(a, 'big') + '<b></b>';
+  avEl('avPrev').querySelector('b').textContent = lobbyMyName();
+  avEl('avTabs').innerHTML = AV_TABS.map((x, i) => `<button role="tab" data-t="${i}" aria-selected="${i === avEd.tab}">${x.n}</button>`).join('');
+  avEl('avRows').innerHTML = t.rows.map(([k, kind, label, pal]) => {
+    let body = '';
+    if (kind === 'opt') body = '<div class="avopts">' + Array.from({ length: AV_PARTS[k][0] }, (_, v) =>
+      `<button class="avopt" data-k="${k}" data-v="${v}" aria-pressed="${a[k] === v}" title="${AV_NAMES[k][v]}" aria-label="${AV_NAMES[k][v]}">${avHTML({ ...a, [k]: v })}</button>`).join('') + '</div>';
+    else if (kind === 'col') body = '<div class="avcols">' + pal.map((c, v) =>
+      `<button class="avcol" data-k="${k}" data-v="${v}" aria-pressed="${a[k] === v}" style="background:${c}" aria-label="${label} ${v + 1}"></button>`).join('') + '</div>';
+    else {
+      const [lo, hi] = AV_STEPS[k], n = AV_PARTS[k][0];
+      body = `<div class="avstep"><button data-k="${k}" data-d="-1" ${a[k] <= 0 ? 'disabled' : ''} title="${AV_FLIP[k] ? hi : lo}">−</button><span>`
+        + Array.from({ length: n }, (_, v) => `<i class="${(AV_FLIP[k] ? n - 1 - v : v) === a[k] ? 'on' : ''}"></i>`).join('')
+        + `</span><button data-k="${k}" data-d="1" ${a[k] >= n - 1 ? 'disabled' : ''} title="${AV_FLIP[k] ? lo : hi}">+</button></div>`;
+    }
+    return `<section><h3>${label}</h3>${body}</section>`;
+  }).join('');
+  avEl('avSave').disabled = !avDirty();
+  avEl('avReset').disabled = !avDirty();
+}
+// Steps: + is always "more" (bigger, further apart, higher). For heights that means a smaller number.
+function avStep(k, d) {
+  const n = AV_PARTS[k][0], v = avEd.a[k] + (AV_FLIP[k] ? -d : d);
+  if (v < 0 || v >= n) return;
+  avEd.a[k] = v; avEd.armed = false; avRender();
+}
+async function avSave() {
+  const a = avClean(avEd.a);
+  myAv = a;
+  try { localStorage.setItem('pool-avatar', JSON.stringify(a)); } catch (e) {}
+  avEd.armed = false;
+  avChanged();
+  avRender();
+  avEl('avNote').textContent = 'Saved.';
+  if (!acct.user || !acct.sb) { if (acctOn()) avEl('avNote').textContent = 'Saved in this browser.'; return; }
+  const err = await avPush();
+  if (err) avEl('avNote').textContent = 'Saved in this browser, but not to your account: ' + err;
+  else avEl('avNote').textContent = 'Saved to your account.';
+}
+// Your avatar into your account. Returns an error message, or '' when it worked.
+async function avPush() {
+  if (!acct.sb || !acct.user) return 'not signed in';
+  let { error } = await acct.sb.rpc('set_avatar', { a: myAv });
+  if (error && !/schema cache|function/i.test(error.message)) {   // an expired sign-in: refresh it and try once more
+    try { await acct.sb.auth.refreshSession(); } catch (e) {}
+    ({ error } = await acct.sb.rpc('set_avatar', { a: myAv }));
+  }
+  if (!error) return '';
+  return /schema cache|function/i.test(error.message) ? "accounts can't keep avatars yet (the database needs its update)" : error.message;
+}
+// After signing in: your account's avatar wins. If it hasn't got one, the one from this browser goes up to it.
+function avFromAccount(p) {
+  if (!p || !('avatar' in p)) return;   // the database hasn't had the avatars update: keep this browser's
+  const a = avClean(p.avatar);
+  if (a) {
+    if (avSame(a, myAv)) return;
+    myAv = a;
+    try { localStorage.setItem('pool-avatar', JSON.stringify(a)); } catch (e) {}
+    avChanged();
+  } else if (myAv) avPush();
+}
+// Yours changed: redraw it everywhere, and tell the other player (and the open-games list) straight away
+function avChanged() {
+  homeAv();
+  try { updateUI(); } catch (e) {}
+  if (lobbyIsOpen()) lobbyRender();
+  if (!avEl('acctCard').hidden && acct.mode === 'me') acctAvShow();
+  if (net.on) { net.lastPing = 0; browseAdvert(); }
+}
+// The main menu's Avatar button wears your face
+function homeAv() { avEl('homeAvPic').innerHTML = avHTML(myAv, 'sm'); }
+function acctAvShow() { avEl('acctAv').innerHTML = avHTML(myAv, 'big'); avEl('acctAvBtn').textContent = myAv ? 'Change avatar' : 'Make your avatar'; }
+avEl('avCard').addEventListener('click', e => {
+  const tab = e.target.closest('[data-t]');
+  if (tab) { avEd.tab = +tab.dataset.t; avRender(); return; }
+  const b = e.target.closest('button[data-k]');
+  if (!b) return;
+  if (b.dataset.d) { avStep(b.dataset.k, +b.dataset.d); return; }
+  avEd.a[b.dataset.k] = +b.dataset.v; avEd.armed = false;
+  avEl('avNote').textContent = '';
+  avRender();
+});
+avEl('avRand').addEventListener('click', () => { avEd.a = avRandom(); avEd.armed = false; avEl('avNote').textContent = ''; avRender(); });
+avEl('avReset').addEventListener('click', () => { avEd.a = { ...(myAv || avDefault()) }; avEd.armed = false; avEl('avNote').textContent = ''; avRender(); });
+avEl('avSave').addEventListener('click', avSave);
+// Back with changes not saved: the first press says so, the second leaves without them
+function avBack() {
+  if (avDirty() && !avEd.armed) { avEd.armed = true; avEl('avNote').textContent = "Your changes aren't saved. Press Save to keep them, or Back again to leave without them."; return; }
+  avOpen(false);
+}
+avEl('avClose').addEventListener('click', avBack);
+avEl('avSignBtn').addEventListener('click', () => { avOpen(false); acctOpen('in'); });
+for (const id of ['homeAv', 'acctAvBtn', 'custAvBtn']) avEl(id).addEventListener('click', () => avOpen(true));
+// Your own face in the match lobby opens the maker too
+for (const i of [0, 1]) avEl('lbAv' + i).addEventListener('click', () => { if (avEl('lbAv' + i).classList.contains('mine')) avOpen(true); });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !avEl('avCard').hidden) { e.stopImmediatePropagation(); avBack(); }
+}, true);
+homeAv();
+
 game.breaker = tossBreaker();   // the first match on opening the page gets a coin toss too
 useTable(startKey);
 // The page opens on the main menu (section 9c). Opened from an invite link: straight to the online lobby, code filled in.
@@ -8278,7 +8689,7 @@ requestAnimationFrame(frame);
 addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.escUsed || e.repeat || document.body.classList.contains('menu') || homeOn()) return;
   if (e.target.closest && e.target.closest('input, select, textarea')) return;
-  if (['setCard', 'notesCard', 'fbCard', 'fbInbox', 'matchCard', 'bwCard', 'netCard', 'acctCard', 'boardCard', 'custCard'].some(id => !document.getElementById(id).hidden)) return;
+  if (['setCard', 'notesCard', 'fbCard', 'fbInbox', 'matchCard', 'bwCard', 'netCard', 'acctCard', 'boardCard', 'custCard', 'avCard'].some(id => !document.getElementById(id).hidden)) return;
   setMenu(true);
 });
 }
