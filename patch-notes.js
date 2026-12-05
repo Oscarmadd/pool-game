@@ -2,6 +2,9 @@
 // To add notes: put a new day at the TOP of the list (newest first), or add lines to today's day.
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
+  { date: '2026-12-05', notes: [
+    ['new', 'Emotes in online games: press the Emotes button (or G) to send a quick reaction, like a laugh, a thumbs up or "Nice shot!". It pops up on the table for both players and anyone watching. Tick "Hide their emotes" if you\'d rather not see the other player\'s.'],
+  ] },
   { date: '2026-12-04', notes: [
     ['new', 'Mastery finishes for cues: Gold, Platinum, Diamond and Dark Matter. Every cue has its own Gold challenge; get Gold on every cue to open Platinum, then Diamond, then Dark Matter. Find them in Customise. Online, your opponent sees your finish.'],
     ['fix', 'Pockets no longer show a gap of bare wood beside the jaws (most noticeable on the middle pockets of the US bar box table). The inside of every pocket is now lined.'],
