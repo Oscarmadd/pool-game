@@ -595,6 +595,8 @@ body.home #netCard{z-index:22}
 .emoBub .pic{width:112px;height:112px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 .emoBub .pic svg{width:100%;height:100%;overflow:visible}
 .emoBub .say{position:relative;margin-top:6px;background:#f6efe2;color:#1d1813;font:700 22px/1.1 "Barlow Condensed",sans-serif;padding:9px 16px;border-radius:14px;box-shadow:0 6px 14px rgba(0,0,0,.4);white-space:nowrap}
+.emoBub .say.note{font-size:17px;padding:7px 12px;background:rgba(18,16,14,.9);color:var(--ink);border:1px solid rgba(255,255,255,.16)}
+.emoBub .say.note::before{display:none}
 .emoBub .say::before{content:"";position:absolute;left:18px;top:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#f6efe2}
 @keyframes emoIn{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes emoOut{to{transform:scale(.3);opacity:0}}
@@ -7712,7 +7714,7 @@ addEventListener('keydown', e => {
     if (k === 'r' && !e.repeat && !e.ctrlKey && !e.metaKey && canReplay()) { e.preventDefault(); e.stopImmediatePropagation(); audioInit(); startReplay(); }
     return;
   }
-  if (k === 'm') return;   // the menu still opens
+  if (k === 'm' || k === 'g') return;   // the menu and the emotes still open
   e.stopImmediatePropagation(); e.preventDefault();
   if (e.repeat) return;
   if (k === 'r') restartReplay();
@@ -8341,7 +8343,7 @@ function emoUI() {
   const on = emoOn();
   emoBtn.hidden = !on;
   if (!on && emo.open) emoShow(false);
-  if (!chatOn()) emoClearBubbles();
+  if (!chatOn()) { emoDrop('hi'); if (emo.bub.lo && !emo.bub.lo.note) emoDrop('lo'); }   // (keeps a note from emoNote)
   emoBtn.setAttribute('aria-expanded', emo.open);
   emoBtn.setAttribute('aria-pressed', emo.open);
 }
@@ -8402,6 +8404,18 @@ function emoDrop(side, fade) {
   b.d.classList.add('out');
   setTimeout(() => b.d.remove(), 260);
 }
+// a short note in your bubble's place (no sound), e.g. when G is pressed outside an online game
+function emoNote(text) {
+  emoDrop('lo');
+  const d = document.createElement('div');
+  d.className = 'emoBub lo';
+  d.setAttribute('aria-hidden', 'true');
+  const say = document.createElement('div');
+  say.className = 'say note'; say.textContent = text;
+  d.append(say);
+  document.getElementById('stage').append(d);
+  emo.bub.lo = { d, note: true, t: setTimeout(() => emoDrop('lo', true), 2200) };
+}
 function emoClearBubbles() { if (emo) { emoDrop('hi'); emoDrop('lo'); } }
 function emoClear() {
   if (!emo) return;
@@ -8424,8 +8438,12 @@ addEventListener('pointerdown', e => {
 }, true);
 // G opens and closes it; while it's open, 1-8 send a character and Esc closes it (before Esc does anything else)
 addEventListener('keydown', e => {
-  if (!emoOn() || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target.closest && e.target.closest('input, select, textarea, #netCard, #admin, #menu, #matchCard, #acctCard, #boardCard')) return;
+  if (!emoOn()) {   // G in a local game, vs the computer or while watching: say why nothing opens
+    if ((e.key === 'g' || e.key === 'G') && !e.repeat && !homeOn()) emoNote(net.spec ? 'Only the players can send emotes' : 'Emotes are for online games');
+    return;
+  }
   if (emo.open && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); emoShow(false); return; }
   if ((e.key === 'g' || e.key === 'G') && !e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); emoShow(!emo.open); return; }
   if (emo.open && /^[1-8]$/.test(e.key) && !e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); emoSend(EMOTES[+e.key - 1].id); }
