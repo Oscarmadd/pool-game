@@ -4,6 +4,12 @@
 window.PATCH_NOTES = [
   { date: '2026-12-07', notes: [
     ['change', 'Mastery challenges are easier: Gold is now 8 wins with the cue (was 15), Platinum 2 wins in a row (was 3), Diamond 3 wins against the hard computer or online (was 5), and Dark Matter one clearance (was 2). Progress you already have still counts.'],
+    ['change', 'Emote sounds are much quieter and softer, so they sit well under the game\'s own sounds.'],
+    ['fix', 'Pressing G outside an online game now tells you emotes are for online games, instead of doing nothing. G also opens the emotes while a replay is playing.'],
+  ] },
+  { date: '2026-12-05', notes: [
+    ['new', 'Avatars: make your own face from the Avatar button on the main menu. Pick a face shape, skin, hair, eyes, brows, nose, mouth, beard, glasses, a hat and colours, and nudge your eyes and mouth into place. It shows next to your name in games, in the lobby, on the leaderboards and in the open games list, and online your opponent sees it too. Signed in, it\'s kept with your account.'],
+    ['new', 'Emotes in online games: press the Emotes button (or G) to send a quick reaction, like a laugh, a thumbs up or "Nice shot!". It pops up on the table for both players and anyone watching. Tick "Hide their emotes" if you\'d rather not see the other player\'s.'],
   ] },
   { date: '2026-12-04', notes: [
     ['new', 'Mastery finishes for cues: Gold, Platinum, Diamond and Dark Matter. Every cue has its own Gold challenge; get Gold on every cue to open Platinum, then Diamond, then Dark Matter. Find them in Customise. Online, your opponent sees your finish.'],
