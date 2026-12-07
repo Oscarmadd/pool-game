@@ -812,7 +812,7 @@ body.home #netCard{z-index:22}
       <section><h3>Table</h3><div class="cgrid" id="custCloths"></div></section>
       <section><h3>Cue</h3><div class="cgrid cues" id="custCues"></div></section>
       <section><h3>Mastery finishes</h3>
-        <p class="small">Every cue has its own Gold challenge, played with that cue. Get Gold on every cue to open Platinum, Platinum on every cue to open Diamond, and Diamond on every cue to open Dark Matter. Pick an earned finish to put it on that cue; online, your opponent sees it too.</p>
+        <p class="small">Every cue has its own challenge for each finish, played with that cue. Beat it with any 2 cues and that finish is yours on every cue, and the next one opens: Gold, then Platinum, Diamond and Dark Matter. Pick an earned finish to put it on that cue; online, your opponent sees it too.</p>
         <div id="custTiers"></div><div id="custMast"></div></section>
       <section><h3>Challenges</h3><div id="custChal"></div></section>
     </div></div>
@@ -1195,7 +1195,8 @@ const chalFor = (kind, k) => CHALLENGES.find(c => (c[kind] || []).includes(k));
 const clothOwned = k => k === 'green' || (FESTIVE && k === 'xmas') || (!!CLOTHS[k] && !!chalFor('cloth', k) && chalDone(chalFor('cloth', k)));
 const cueOwned = k => k === 'classic' || (!!CUES[k] && !!chalFor('cue', k) && chalDone(chalFor('cue', k)));
 // Mastery finishes (section 16, painted in section 6): every cue has its own Gold challenge, played with that cue.
-// Gold on every cue opens the Platinum challenges, Platinum on every cue opens Diamond, and Diamond on every cue
+// Beat a tier's challenge on any MAST_CUES cues and that finish is yours on every cue, and the next tier opens:
+// Gold opens the Platinum challenges, Platinum opens Diamond, and Diamond
 // opens Dark Matter. Progress is kept per cue (stats column `mastery`: { cue: { w, s, bs, big, clears } }) from
 // frames against the computer or online, with the same rules as the challenges. f = which number counts.
 //   w: wins   bs: best run of wins in a row   big: wins against the hard computer or online   clears: clearances
@@ -1212,9 +1213,13 @@ function mVal(i, k) {
   const t = TIERS[i], a = acct.user && acct.stats ? mOf(acct.stats, k, t.f) : 0;
   return Math.min(t.need, Math.max(a, mOf(chalLocal, k, t.f)));
 }
-// Is tier i open (every cue has the tier below)? Has cue k earned it?
-const mOpen = i => i === 0 || Object.keys(CUES).every(k => mHas(i - 1, k));
-const mHas = (i, k) => !!CUES[k] && mVal(i, k) >= TIERS[i].need && mOpen(i);
+// How many cues have beaten tier i's challenge; is tier i open (the tier below is won)? Is it won (on MAST_CUES
+// cues), which gives its finish to every cue?
+const MAST_CUES = 2;
+const mBeat = i => Object.keys(CUES).filter(k => mVal(i, k) >= TIERS[i].need).length;
+const mOpen = i => i === 0 || mWon(i - 1);
+const mWon = i => mOpen(i) && mBeat(i) >= MAST_CUES;
+const mHas = (i, k) => !!CUES[k] && mWon(i);
 // The finish picked for each cue (kept in this browser); one you haven't earned (another account) shows as none
 let cueFin = {};
 try { cueFin = JSON.parse(localStorage.getItem('pool-fin') || '{}') || {}; } catch (e) {}
@@ -8578,8 +8583,9 @@ function mDone() {
   });
   return ids;
 }
+// (a finish comes for every cue at once, so its per-cue ids are told as one: 'm:gold' = Gold for every cue)
 const mName = id => { const [w, t, k] = id.split(':'), T = TIERS[TIER_IX[t]];
-  return w === 'o' ? 'the ' + T.name + ' challenges' : T.name + ' finish for the ' + CUES[k].name + ' cue'; };
+  return w === 'o' ? 'the ' + T.name + ' challenges' : T.name + ' finish for ' + (k ? 'the ' + CUES[k].name + ' cue' : 'every cue'); };
 const doneIds = () => [...CHALLENGES.filter(chalDone).map(c => c.id), ...mDone()];
 function chalSeen() { try { return JSON.parse(localStorage.getItem('pool-chal-seen') || '[]'); } catch (e) { return []; } }
 // Progress may have moved: tell you about anything new, and keep the pages up to date
@@ -8589,7 +8595,7 @@ function chalChanged() {
     const fresh = CHALLENGES.filter(c => done.includes(c.id) && !chal.prev.includes(c.id));
     const freshM = done.filter(id => /^[mo]:/.test(id) && !chal.prev.includes(id));
     if ((fresh.length || freshM.length) && !custEl('over').hidden) {
-      const el = custEl('overUnlock'), items = [...fresh.flatMap(c => chalItems(c).map(i => i[2])), ...freshM.map(mName)];
+      const el = custEl('overUnlock'), items = [...fresh.flatMap(c => chalItems(c).map(i => i[2])), ...[...new Set(freshM.map(id => id.split(':').slice(0, 2).join(':')))].map(mName)];
       el.textContent = 'Unlocked: ' + items.join(', ') + (items.length > 1 ? '. Pick them in Customise.' : '. Pick it in Customise.');
       el.hidden = false;
     }
@@ -8711,16 +8717,17 @@ function custRender() {
 }
 // Mastery finishes: the four tiers, then each cue's row of finishes (earned: pick it; open: progress; shut: locked)
 function mastRender() {
-  const tl = custEl('custTiers'), ml = custEl('custMast'), n = Object.keys(CUES).length;
+  const tl = custEl('custTiers'), ml = custEl('custMast');
   tl.textContent = ''; ml.textContent = '';
   TIERS.forEach((t, i) => {
-    const open = mOpen(i), got = Object.keys(CUES).filter(k => mHas(i, k)).length, el = document.createElement('div');
+    const open = mOpen(i), won = mWon(i), got = Math.min(MAST_CUES, mBeat(i)), el = document.createElement('div');
     el.className = 'ctier' + (open ? ' open' : '');
     el.innerHTML = `<span class="fsw ${t.id}${open ? '' : ' off'}"></span><div class="tt"><b></b><i></i></div>`;
     el.querySelector('b').textContent = t.name;
     const sp = el.querySelector('.tt i');
-    if (open) sp.textContent = got + ' / ' + n + ' cues';
-    else { sp.innerHTML = LOCK_SVG; sp.append(TIERS[i - 1].name + ' on every cue first'); }
+    if (won) sp.textContent = 'Yours on every cue';
+    else if (open) sp.textContent = got + ' / ' + MAST_CUES + ' cues';
+    else { sp.innerHTML = LOCK_SVG; sp.append(TIERS[i - 1].name + ' first'); }
     tl.append(el);
   });
   for (const k in CUES) {
@@ -8740,10 +8747,10 @@ function mastRender() {
       if (has) sm.textContent = on ? 'On this cue' : 'Use this';
       else if (open) {
         const v = mVal(i, k);
-        sm.textContent = v + ' / ' + t.need + ' ' + t.unit;
+        sm.textContent = v >= t.need ? 'Done with this cue' : v + ' / ' + t.need + ' ' + t.unit;
         sm.insertAdjacentHTML('afterend', `<div class="trk"><div style="width:${100 * v / t.need}%"></div></div>`);
-        b.title = t.text;
-      } else { sm.innerHTML = LOCK_SVG + 'Locked'; b.title = t.text + ' (opens with ' + TIERS[i - 1].name + ' on every cue)'; }
+        b.title = t.text + ' (do it with any ' + MAST_CUES + ' cues to get ' + t.name + ' on every cue)';
+      } else { sm.innerHTML = LOCK_SVG + 'Locked'; b.title = t.text + ' (opens once you have ' + TIERS[i - 1].name + ')'; }
       row.append(b);
     });
     if (isOwner()) {   // the owner's own finish (only the owner ever sees this chip)
@@ -8767,8 +8774,8 @@ function custPickFin(k, t) {
   }
   const i = TIER_IX[t];
   if (!mHas(i, k)) {
-    custEl('custNote').textContent = !mOpen(i) ? 'Locked. ' + TIERS[i].name + ' opens once every cue has ' + TIERS[i - 1].name + '.'
-      : TIERS[i].name + ' for the ' + CUES[k].name + ' cue: ' + TIERS[i].text.toLowerCase() + '.';
+    custEl('custNote').textContent = !mOpen(i) ? 'Locked. ' + TIERS[i].name + ' opens once you have ' + TIERS[i - 1].name + '.'
+      : TIERS[i].name + ': ' + TIERS[i].text.toLowerCase().replace(/ it\b/, ' this cue') + '. Do it with any ' + MAST_CUES + ' cues to get ' + TIERS[i].name + ' on every cue.';
     return;
   }
   custEl('custNote').textContent = '';
