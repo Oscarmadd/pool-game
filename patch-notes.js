@@ -2,6 +2,9 @@
 // To add notes: put a new day at the TOP of the list (newest first), or add lines to today's day.
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
+  { date: '2026-12-07', notes: [
+    ['change', 'Mastery challenges are easier: Gold is now 8 wins with the cue (was 15), Platinum 2 wins in a row (was 3), Diamond 3 wins against the hard computer or online (was 5), and Dark Matter one clearance (was 2). Progress you already have still counts.'],
+  ] },
   { date: '2026-12-04', notes: [
     ['new', 'Mastery finishes for cues: Gold, Platinum, Diamond and Dark Matter. Every cue has its own Gold challenge; get Gold on every cue to open Platinum, then Diamond, then Dark Matter. Find them in Customise. Online, your opponent sees your finish.'],
     ['fix', 'Pockets no longer show a gap of bare wood beside the jaws (most noticeable on the middle pockets of the US bar box table). The inside of every pocket is now lined.'],
