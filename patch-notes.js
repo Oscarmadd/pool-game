@@ -3,6 +3,7 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-07', notes: [
+    ['change', 'Mastery challenges are easier: Gold is now 8 wins with the cue (was 15), Platinum 2 wins in a row (was 3), Diamond 3 wins against the hard computer or online (was 5), and Dark Matter one clearance (was 2). Progress you already have still counts.'],
     ['change', 'Emote sounds are much quieter and softer, so they sit well under the game\'s own sounds.'],
     ['fix', 'Pressing G outside an online game now tells you emotes are for online games, instead of doing nothing. G also opens the emotes while a replay is playing.'],
   ] },
