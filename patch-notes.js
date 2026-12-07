@@ -3,6 +3,7 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-07', notes: [
+    ['change', 'Emote sounds are much quieter and softer, so they sit well under the game\'s own sounds.'],
     ['fix', 'Pressing G outside an online game now tells you emotes are for online games, instead of doing nothing. G also opens the emotes while a replay is playing.'],
   ] },
   { date: '2026-12-05', notes: [
