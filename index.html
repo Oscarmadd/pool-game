@@ -8280,41 +8280,42 @@ const EMO_BY = new Map([...EMOTES, ...EMO_WORDS].map(e => [e.id, e]));
 const EMO_SHOW = 3000, EMO_GAP = 1500;   // each bubble's time on screen; your own emotes are at most one every 1.5 s
 
 // ---- sounds: short synthesised chirps, through the game's volume ----
+const EMO_VOL = 0.3;   // emotes sit well under the game's own sounds (about a sixth of their first level)
 function emoTone(t, o) {
-  const ctx = sound.ctx, osc = ctx.createOscillator(), g = ctx.createGain();
-  const dur = o.dur, f2 = o.f2 || o.f;
+  // soft and round: sine (or a filtered triangle), an unhurried 25-30 ms swell and a gentle fade, everything above 1.8 kHz rolled off
+  const ctx = sound.ctx, osc = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+  const dur = o.dur, f2 = o.f2 || o.f, vol = (o.vol || 0.12) * EMO_VOL, a = Math.min(0.03, dur * 0.4);
   osc.type = o.type || 'sine';
   osc.frequency.setValueAtTime(o.f, t);
   if (f2 !== o.f) osc.frequency.exponentialRampToValueAtTime(f2, t + dur);
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(o.vol || 0.16, t + 0.012);
-  g.gain.setValueAtTime(o.vol || 0.16, t + Math.max(0.012, dur * 0.55));
+  g.gain.exponentialRampToValueAtTime(vol, t + a);
+  g.gain.exponentialRampToValueAtTime(vol * 0.55, t + dur * 0.6);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  let node = osc;
-  if (o.vib) {   // wobble (crying, grumbling)
+  if (o.vib) {   // a slow wobble (crying, grumbling, snoring)
     const lfo = ctx.createOscillator(), lg = ctx.createGain();
-    lfo.frequency.value = o.vibF || 6; lg.gain.value = o.vib;
+    lfo.frequency.value = o.vibF || 5; lg.gain.value = o.vib;
     lfo.connect(lg).connect(osc.frequency); lfo.start(t); lfo.stop(t + dur + 0.02);
   }
-  if (o.lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; node.connect(f); node = f; }
-  node.connect(g).connect(sound.master);
+  lp.type = 'lowpass'; lp.frequency.value = o.lp || 1800; lp.Q.value = 0.5;
+  osc.connect(lp).connect(g).connect(sound.master);
   osc.start(t); osc.stop(t + dur + 0.02);
 }
 const EMO_SOUNDS = {
-  nice: [{ at: .04, type: 'triangle', f: 660, dur: .12 }, { at: .15, type: 'triangle', f: 990, dur: .24 }],
-  haha: [0, 1, 2, 3, 4].map(i => ({ at: .03 + i * .085, f: 860 - i * 45, f2: 760 - i * 45, dur: .07, vol: .13 })),
-  cry: [{ at: .03, type: 'sawtooth', f: 560, f2: 320, dur: .85, vol: .09, vib: 16, vibF: 7, lp: 1500 }],
-  grr: [{ at: .03, type: 'square', f: 100, f2: 82, dur: .5, vol: .1, vib: 18, vibF: 24, lp: 650 }],
-  wow: [{ at: .03, type: 'triangle', f: 300, f2: 950, dur: .3, vol: .15 }, { at: .33, type: 'triangle', f: 950, f2: 760, dur: .14, vol: .1 }],
-  hmm: [{ at: .03, type: 'triangle', f: 196, f2: 262, dur: .5, vol: .16, vib: 3, vibF: 5, lp: 1000 }],
-  cool: [{ at: .03, f: 392, dur: .1 }, { at: .12, f: 523, dur: .2 }, { at: .14, f: 1568, dur: .3, vol: .05 }],
-  zzz: [{ at: .03, f: 170, f2: 120, dur: .95, vol: .14, vib: 6, vibF: 3 }],
-  word: [{ at: .03, f: 880, dur: .1, vol: .1 }, { at: .11, f: 1320, dur: .2, vol: .09 }],
+  nice: [{ at: .03, f: 523, dur: .18 }, { at: .14, f: 659, dur: .32 }],
+  haha: [0, 1, 2, 3].map(i => ({ at: .03 + i * .1, f: 620 - i * 30, f2: 580 - i * 30, dur: .09, vol: .1 })),
+  cry: [{ at: .03, f: 440, f2: 330, dur: .7, vol: .1, vib: 8, vibF: 5 }],
+  grr: [{ at: .03, type: 'triangle', f: 130, f2: 110, dur: .45, vol: .16, vib: 6, vibF: 9, lp: 420 }],
+  wow: [{ at: .03, f: 330, f2: 660, dur: .38, vol: .11 }],
+  hmm: [{ at: .03, f: 220, f2: 262, dur: .45, vol: .14, vib: 2, vibF: 4 }],
+  cool: [{ at: .03, f: 392, dur: .16 }, { at: .14, f: 494, dur: .3 }],
+  zzz: [{ at: .03, f: 196, f2: 165, dur: .9, vol: .12, vib: 3, vibF: 3 }],
+  word: [{ at: .03, f: 587, dur: .16, vol: .09 }, { at: .13, f: 784, dur: .26, vol: .08 }],
 };
 function emoSound(id) {
   if (!audioReady()) return;
   const t = sound.ctx.currentTime + 0.02;
-  emoTone(t, { f: 480, f2: 1100, dur: .06, vol: .12 });   // the pop of the bubble
+  emoTone(t, { f: 360, f2: 520, dur: .09, vol: .07 });   // a soft bloop as the bubble pops up
   for (const o of EMO_SOUNDS[id] || EMO_SOUNDS.word) emoTone(t + o.at, o);
 }
 
