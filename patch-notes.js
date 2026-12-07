@@ -2,6 +2,9 @@
 // To add notes: put a new day at the TOP of the list (newest first), or add lines to today's day.
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
+  { date: '2026-12-07', notes: [
+    ['fix', 'Pressing G outside an online game now tells you emotes are for online games, instead of doing nothing. G also opens the emotes while a replay is playing.'],
+  ] },
   { date: '2026-12-05', notes: [
     ['new', 'Avatars: make your own face from the Avatar button on the main menu. Pick a face shape, skin, hair, eyes, brows, nose, mouth, beard, glasses, a hat and colours, and nudge your eyes and mouth into place. It shows next to your name in games, in the lobby, on the leaderboards and in the open games list, and online your opponent sees it too. Signed in, it\'s kept with your account.'],
     ['new', 'Emotes in online games: press the Emotes button (or G) to send a quick reaction, like a laugh, a thumbs up or "Nice shot!". It pops up on the table for both players and anyone watching. Tick "Hide their emotes" if you\'d rather not see the other player\'s.'],
