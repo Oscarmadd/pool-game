@@ -3,6 +3,7 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-08', notes: [
+    ['change', 'If you\'re on the black when your opponent fouls, you get the free shot but only one visit, not two.'],
     ['change', 'The Diamond mastery challenge now counts wins against the hard computer only. Online wins you already have still count.'],
   ] },
   { date: '2026-12-07', notes: [

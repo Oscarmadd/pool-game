@@ -1449,10 +1449,13 @@ function applyVerdict(v) {
   if (v.result === 'foul') {
     game.turn = 1 - game.turn;
     game.freeShot = true;
-    game.extraVisit = true;   // two visits: the free shot starts the first; the second follows only if nothing is potted on the first
+    // Two visits: the free shot starts the first; the second follows only if nothing is potted on the first.
+    // A player already on the black gets the free shot but only the one visit.
+    const themOnBlack = !!them.group && ballsLeft(them.group) === 0;
+    game.extraVisit = !themOnBlack;
     game.ballInHand = v.cue === 'baulk' || v.cue === 'baulk-optional' ? v.cue : null;
     if (v.cue === 'baulk' && cue.x > baulkX()) respawnCue();
-    setReport('<strong>Foul – ' + v.foul + '.</strong> ' + them.name + ' gets a free shot + 1 visit.', true);
+    setReport('<strong>Foul – ' + v.foul + '.</strong> ' + them.name + (themOnBlack ? ' is on the black: free shot, one visit only.' : ' gets a free shot + 1 visit.'), true);
   } else if (v.result === 'switch' && game.extraVisit) {
     // The first of the two visits has ended: the same player comes back for the second
     game.extraVisit = false;
@@ -1494,7 +1497,7 @@ function updateUI() {
     const grp = me.group ? (ballsLeft(me.group) ? 'on ' + RULE.groupNames[me.group] : 'on the black') : 'table open';
     t = me.name + (game.isBreak ? ' to break' : ' · ' + grp);
     if (needCall() && game.call >= 0) t += ' · black called: <em>' + pocketName(game.call) + '</em>';
-    if (game.freeShot) t += ' · <em>free shot + 1 visit</em>';
+    if (game.freeShot) t += game.extraVisit ? ' · <em>free shot + 1 visit</em>' : ' · <em>free shot</em>';
     else if (game.extraVisit) t += ' · <em>+1 visit to come</em>';
   }
   if (typeof replay !== 'undefined' && replay && replay.on) t = 'Replay · last shot' + (replay.slow ? ' · <em>slow-mo</em>' : '');
@@ -5315,7 +5318,7 @@ netEl('watchLinkBtn').addEventListener('click', async () => {
 const lobEl = id => document.getElementById(id);
 const LOBBY_MODES = ['blackball', 'powerups', 'training', 'free'];
 const MODE_NOTES = {
-  blackball: 'Reds and yellows, blackball rules: a foul gives the other player a free shot and two visits.',
+  blackball: 'Reds and yellows, blackball rules: a foul gives the other player a free shot and two visits (just one if they\'re on the black).',
   powerups: 'Blackball, plus an attack power-up for the player at the table and a defence one for the other, every visit.',
   training: 'Practice on your own: the white and one ball, set up for a pot. Miss it and you get the same shot again.',
   free: 'No turns and no rules. Just hit balls round.',
