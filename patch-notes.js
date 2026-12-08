@@ -3,6 +3,7 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-08', notes: [
+    ['new', 'Online ratings: every signed-in player now has a rating, starting at 1000. Win an online frame and your rating goes up, lose and it goes down. Beating someone rated higher earns more points, and losing to someone rated lower costs more. It only changes when both players are signed in and both games agree on who won. See it on the Online leaderboard (now sorted by rating) and on your Account page.'],
     ['fix', 'A new online game now always starts on the standard settings (Blackball, 7ft UK table, calling the black on, toss for the break) instead of keeping the last game\'s. After joining or watching someone else\'s game, your next game no longer takes their table and rules.'],
     ['change', 'Computer opponents are better matched to their level: Easy now mostly misses long pots and thin cuts but still pots the simple ones, Medium misses hard pots far more often, and Hard is a touch less deadly.'],
     ['change', 'If you\'re on the black when your opponent fouls, you get the free shot but only one visit, not two.'],

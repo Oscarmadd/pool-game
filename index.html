@@ -248,12 +248,12 @@ body.home #matchCard{background:var(--bg)}
 #boardCard .seg.sub{width:min(520px,100%)}#boardCard .seg.sub button{min-height:34px;font-size:15px}
 #boardWrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.15)}
 #boardTable{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
-#boardTable th{white-space:nowrap;font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);text-align:right;padding:10px 12px;border-bottom:1px solid var(--line)}
+#boardTable th{white-space:nowrap;font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);text-align:right;padding:10px 9px;border-bottom:1px solid var(--line)}
 #boardTable th[data-s]{cursor:pointer}#boardTable th[data-s]:hover{color:var(--ink)}
 #boardTable th.on{color:var(--brass)}#boardTable th.on::after{content:" \25BE"}#boardTable th.on.up::after{content:" \25B4"}
-#boardTable td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+#boardTable td{text-align:right;padding:9px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
 #boardTable tr:last-child td{border-bottom:none}
-#boardTable th:nth-child(2),#boardTable td:nth-child(2){text-align:left;width:100%}
+#boardTable th:nth-child(2),#boardTable td:nth-child(2){text-align:left;width:100%;min-width:130px}
 #boardTable td:nth-child(2){max-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 #boardTable td:first-child{color:var(--dim)}
 #boardTable tr.me td{color:var(--brass)}
@@ -4609,7 +4609,7 @@ const PEERJS_URL = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js
 const netEl = id => document.getElementById(id);
 const cleanName = (s, fallback) => String(s || '').replace(/[<>&"'`]/g, '').trim().slice(0, 16) || fallback;
 Object.assign(net, { peer: null, conn: null, code: '', started: false, lastHeard: 0, lastPing: 0,
-                     lastAim: 0, aimKey: '', retry: null, friend: '', friendSigned: false,
+                     lastAim: 0, aimKey: '', retry: null, friend: '', friendSigned: false, friendUid: '',
                      spec: false, specs: [], lastSpecPing: 0, watchers: { n: 0, names: [], away: false } });
 // Spectating (section 9e): net.spec = this browser is only watching someone else's game (net.me is -1 then);
 // net.specs = the host's list of people watching; net.watchers = how many are watching, for everyone to see.
@@ -4748,6 +4748,7 @@ function onData(m) {
           break;
         }
         if (net.friendSigned !== !!m.signed) { net.friendSigned = !!m.signed; lobbyBroadcast(); lobbyRender(true); }
+        net.friendUid = m.signed ? uidClean(m.uid) : '';   // their account, for the online rating (section 13)
         net.friendCue = CUES[m.cue] ? m.cue : 'classic';   // their cue (section 16), drawn on their shots
         net.friendFin = m.fin in TIER_IX || m.fin === 'owner' ? m.fin : '';     // and its mastery finish
         friendAv(m.av);   // and their avatar (section 17)
@@ -4759,6 +4760,7 @@ function onData(m) {
         // and messages like "Waiting for Player…" can't say who's who
         if (net.friend.toLowerCase() === lobbyMyName().toLowerCase()) net.friend = net.friend.slice(0, 14) + ' 2';
         net.friendSigned = !!m.signed;
+        net.friendUid = m.signed ? uidClean(m.uid) : '';
         friendAv(m.av);   // their avatar (section 17)
         netSend({ t: 'ver', v: BUILD, name: lobbyMyName() });               // section 15: which version we're on
         if (m.v !== BUILD) updMismatch(net.friend);      // (pages older than that don't send m.v at all)
@@ -4882,7 +4884,7 @@ function netTick(now) {
   if (w && w.result && (w.done || now - w.at > 2500)) applyResult(w.result);
   if (net.host) specTick(now);   // section 9e
   if (!net.connected) return;
-  if (now - net.lastPing > 2000) { net.lastPing = now; if (troll.mine) trollSend(); netSend({ t: 'ping', signed: !!(acct.user && acct.name), cue: cueKey, fin: finOf(cueKey), av: myAv }); }   // signed: whether you're signed in (section 13)
+  if (now - net.lastPing > 2000) { net.lastPing = now; if (troll.mine) trollSend(); netSend({ t: 'ping', signed: !!(acct.user && acct.name), uid: acctUid(), cue: cueKey, fin: finOf(cueKey), av: myAv }); }   // signed: whether you're signed in (section 13)
   if (now - net.lastHeard > 9000) { try { net.conn.close(); } catch (e) {} dropped(false); return; }
   if (myTurn() && state === 'aim' && !game.over && now - net.lastAim > 66) {
     net.lastAim = now;
@@ -4911,7 +4913,7 @@ function attach(conn) {
       homeShow(false); lobEl('matchCard').hidden = true;
       showConnected();
     } else if (!net.host) {
-      netSend({ t: 'hello', name: lobbyMyName(), signed: acctSigned(), seq: net.started ? net.seq : -1, v: BUILD, av: myAv });
+      netSend({ t: 'hello', name: lobbyMyName(), signed: acctSigned(), uid: acctUid(), seq: net.started ? net.seq : -1, v: BUILD, av: myAv });
       verWait();
       if (!net.started) { lob = null; lobView = { pending: true, signed: [false, acctSigned()] }; }   // into the host's lobby
       net.started = true;
@@ -5335,6 +5337,9 @@ const MODE_NOTES = {
 };
 const CPU_IDS = ['easy', 'medium', 'hard'];
 const acctSigned = () => !!(acct.user && acct.name);
+// Your account's id, sent online so the two games can report the frame for the rating (section 13: acctRate)
+const acctUid = () => acctSigned() ? acct.user.id : '';
+const uidClean = u => typeof u === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(u) ? u.toLowerCase() : '';
 let lob = null;       // the draft: { mode, table, cloth, brk, call, train, who: [p1, p2], names: [p1, p2] }
 let lobView = null;   // guest only: { pending, signed } from the host's last lobby message
 let lobMsg = '';      // "Getting a game code…" and the like
@@ -8093,6 +8098,35 @@ async function acctFrameEnd() {
   if (error) say("Couldn't save to your stats: " + error.message);
   else if (!data) say('Not saved: that was too quick after the last one.', 'too quick');
   else { say((won ? 'Win' : 'Loss') + ' ' + KIND_NAMES[kind] + ' saved to your stats.', 'saved'); board.k = kind; acctLoadMe(); }   // the leaderboards open on this one next
+  if (kind === 'online') acctRate(won, String(game.puSeed), net.friendUid, note);
+}
+// Online rating (Elo, supabase/migrations/20261208150000_elo.sql). Both games report the frame: its id (puSeed, which
+// both share), the other player's account and whether you won. The rating only moves once both reports are in and
+// agree on the winner, so whichever game reports first asks again a few seconds later to see how it went.
+// Frames that don't count (acctBlocked, opponent not signed in) never get here, so they never touch the rating.
+async function acctRate(won, frame, opp, note) {
+  if (!opp || !acct.user || opp === acct.user.id) return;
+  const shown = note.textContent;
+  for (const wait of [0, 3000, 6000, 12000]) {
+    if (wait) await new Promise(r => setTimeout(r, wait));
+    let res;
+    try { res = await acct.sb.rpc('report_match', { game: frame, opp, won }); } catch (e) { res = { error: e }; }
+    if (res.error) {
+      if (!wait && /report_match|function|schema cache/i.test(res.error.message || '')) return;   // the database hasn't had the rating update yet
+      console.warn('rating:', res.error.message || res.error); return;
+    }
+    const d = res.data || {};
+    if (d.status === 'rated') {
+      const line = 'Rating ' + d.elo + ' (' + (d.delta > 0 ? '+' : '') + d.delta + ').';
+      if (note.textContent === shown) note.textContent = shown + ' ' + line;   // still on this frame's card
+      acctLog('online', won, 'rating ' + d.elo + ' (' + (d.delta > 0 ? '+' : '') + d.delta + ')');
+      if (acct.stats) { acct.stats.elo = d.elo; acct.stats.elo_games = (+acct.stats.elo_games || 0) + 1; }
+      board.rows = null;
+      return;
+    }
+    if (d.status !== 'pending') { acctLog('online', won, d.status === 'disputed' ? 'rating unchanged (results didn\'t match)' : 'rating unchanged'); return; }
+  }
+  acctLog('online', won, 'rating waiting for opponent');   // their game reports later (or never); it's applied then
 }
 // The last 40 results (frames and training shots) and what happened to each, kept in this browser and listed on the Account card,
 // so if a result ever goes missing we can see why
@@ -8174,6 +8208,7 @@ function frameStats(r, k) {
   o.potPct = o.shots ? o.potshots / o.shots : null;
   o.foulsPer = o.played && o.shots ? o.fouls / o.played : null;
   o.potsPer = o.played && o.shots ? o.pots / o.played : null;
+  if (k === 'online') { o.elo = +r.elo_games > 0 ? +r.elo : null; o.eloGames = +r.elo_games || 0; }   // the rating, once they've had a rated frame
   return o;
 }
 const fmtPct = x => x == null ? '–' : Math.round(100 * x) + '%';
@@ -8186,7 +8221,7 @@ function acctStatsHTML() {
   const frameCard = (k, title, wide) => {
     const o = frameStats(s, k);
     if (!o.played) return '<div class="scard' + (wide ? ' wide' : '') + '"><h3>' + title + '</h3><p class="none">' + (k === 'online' ? 'No online frames yet (both players need to be signed in).' : 'Not played yet.') + '</p></div>';
-    const rows = [['Played', o.played], ['Win %', fmtPct(o.winPct)], ['Pot %', fmtPct(o.potPct)], ['Balls per frame', fmtNum(o.potsPer)],
+    const rows = [...(k === 'online' ? [['Rating', o.elo == null ? '1000 (no rated frames yet)' : o.elo + ' (' + o.eloGames + ' rated)']] : []), ['Played', o.played], ['Win %', fmtPct(o.winPct)], ['Pot %', fmtPct(o.potPct)], ['Balls per frame', fmtNum(o.potsPer)],
       ['Fouls per frame', fmtNum(o.foulsPer)], ['Best visit', o.best_visit ? o.best_visit + ' balls' : '–'], ['Clearances', o.clears],
       ['Win streak', o.streak + ' now · best ' + o.best_streak], ['Time played', fmtTime(o.secs)]];
     const body = wide ? '<dl>' + rows.map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('') + '</dl>' : dl(rows);
@@ -8256,10 +8291,13 @@ acctEl('acctOut').addEventListener('click', async () => { await acct.sb.auth.sig
 
 // ---- Leaderboards: everyone with a result on that board, sorted by any column (click a heading) ----
 // Frame boards sort by wins (then fewest losses) to start with; training by best run (then most pots).
-const board = { k: 'online', lv: 'medium', req: 0, rows: null, sort: { frames: ['w', -1], train: ['best', -1] } };
+const board = { k: 'online', lv: 'medium', req: 0, rows: null, sort: { online: ['elo', -1], frames: ['w', -1], train: ['best', -1] } };
+const boardSortKey = () => board.k === 'train' ? 'train' : board.k === 'online' ? 'online' : 'frames';
 const BOARD_FRAME_COLS = [['played', 'Played'], ['w', 'Won'], ['l', 'Lost'], ['winPct', 'Win %', fmtPct], ['potPct', 'Pot %', fmtPct, 'Share of shots that potted a ball'],
   ['potsPer', 'Balls/frame', fmtNum], ['foulsPer', 'Fouls/frame', fmtNum], ['best_visit', 'Best visit', null, 'Most balls in one visit'],
   ['clears', 'Clears', null, 'Frames won with 8+ balls in the last visit'], ['best_streak', 'Best streak', null, 'Most frames won in a row']];
+// The online board leads with the rating (Elo: everyone starts at 1000, beating a higher-rated player earns more)
+const BOARD_ONLINE_COLS = [['elo', 'Rating', x => x == null ? '–' : x, 'Elo rating: everyone starts at 1000. Beating a higher-rated player earns more points, losing to a lower-rated one costs more'], ...BOARD_FRAME_COLS];
 const BOARD_TRAIN_COLS = [['best', 'Best run', null, 'Most pots in a row'], ['made', 'Pots'], ['tries', 'Shots'], ['pct', 'Pot %', fmtPct]];
 async function boardLoad(fetchAgain) {
   const tb = acctEl('boardTable'), note = acctEl('boardNote'), req = ++board.req;
@@ -8275,14 +8313,14 @@ async function boardLoad(fetchAgain) {
     if (error) { note.textContent = "Couldn't load the leaderboards: " + error.message; tb.tHead.innerHTML = tb.tBodies[0].innerHTML = ''; return; }
     board.rows = data;
   }
-  const tr = board.k === 'train', cols = tr ? BOARD_TRAIN_COLS : BOARD_FRAME_COLS, [sk, dir] = board.sort[tr ? 'train' : 'frames'];
+  const tr = board.k === 'train', cols = tr ? BOARD_TRAIN_COLS : board.k === 'online' ? BOARD_ONLINE_COLS : BOARD_FRAME_COLS, [sk, dir] = board.sort[boardSortKey()];
   const p = 'train_' + board.lv;
   const rows = board.rows.map(r => {
     const o = tr ? { best: +r[p + '_best'] || 0, made: +r[p + '_made'] || 0, tries: +r[p + '_tries'] || 0 } : frameStats(r, board.k);
     if (tr) o.pct = o.tries ? o.made / o.tries : null;
     o.id = r.user_id; o.name = (r.profiles && r.profiles.name) || '?'; o.av = r.profiles && avClean(r.profiles.avatar);
     return o;
-  }).filter(o => tr ? o.tries > 0 : o.played > 0);
+  }).filter(o => tr ? o.tries > 0 : o.played > 0 || o.elo != null);
   const tie = tr ? ['made', -1] : ['l', 1];
   const val = (o, k) => o[k] == null ? -Infinity : o[k];
   rows.sort((a, b) => (val(a, sk) - val(b, sk)) * dir || (sk !== tie[0] ? (val(a, tie[0]) - val(b, tie[0])) * tie[1] : 0) || a.name.localeCompare(b.name));
@@ -8306,7 +8344,7 @@ async function boardLoad(fetchAgain) {
 acctEl('boardTable').addEventListener('click', e => {
   const th = e.target.closest('th[data-s]');
   if (!th) return;
-  const key = board.k === 'train' ? 'train' : 'frames', cur = board.sort[key];
+  const key = boardSortKey(), cur = board.sort[key];
   board.sort[key] = [th.dataset.s, cur[0] === th.dataset.s ? -cur[1] : -1];
   boardLoad();
 });
