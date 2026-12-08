@@ -2,6 +2,9 @@
 // To add notes: put a new day at the TOP of the list (newest first), or add lines to today's day.
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
+  { date: '2026-12-08', notes: [
+    ['change', 'The Diamond mastery challenge now counts wins against the hard computer only. Online wins you already have still count.'],
+  ] },
   { date: '2026-12-07', notes: [
     ['change', 'Mastery finishes now come for every cue at once: beat a finish\'s challenge with any 2 cues and that finish is yours on all of them, and the next finish opens.'],
     ['change', 'Mastery challenges are easier: Gold is now 8 wins with the cue (was 15), Platinum 2 wins in a row (was 3), Diamond 3 wins against the hard computer or online (was 5), and Dark Matter one clearance (was 2). Progress you already have still counts.'],
