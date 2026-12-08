@@ -5,6 +5,7 @@ window.PATCH_NOTES = [
   { date: '2026-12-08', notes: [
     ['change', 'If you\'re on the black when your opponent fouls, you get the free shot but only one visit, not two.'],
     ['change', 'The Diamond mastery challenge now counts wins against the hard computer only. Online wins you already have still count.'],
+    ['fix', 'Spectators now see each player\'s own cue and mastery finish, instead of the classic cue for everyone.'],
   ] },
   { date: '2026-12-07', notes: [
     ['change', 'Mastery finishes now come for every cue at once: beat a finish\'s challenge with any 2 cues and that finish is yours on all of them, and the next finish opens.'],
