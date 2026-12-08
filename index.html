@@ -141,6 +141,9 @@ body.notips #hint.tip{display:none}
 #home .tile span{font:400 14px/1.35 Barlow,sans-serif;color:var(--dim)}
 #home .hrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #home .hrow button{min-width:140px}
+/* Signed out: the Sign in buttons glow yellow so new players see they can make an account */
+button.signup{background:#f2c230;border-color:#ffd95a;color:#1b1610;box-shadow:0 0 14px rgba(242,194,48,.45)}
+button.signup:hover{background:#ffd447}
 @media(max-width:1000px){#home .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:820px){#home .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#home .tile{min-height:140px}}
 body.home #matchCard,body.home #setCard,body.home #netCard,body.home #notesCard,body.home #fbCard{position:fixed;z-index:21}
@@ -878,6 +881,9 @@ body.home #netCard{z-index:22}
           <div class="seg" id="lbBreak" role="group" aria-label="Who breaks first (rematches take turns)"><button data-b="toss">Coin toss</button><button data-b="0"></button><button data-b="1"></button></div>
           <button class="tog" id="lbCall" aria-pressed="true"><i></i><span>Call the pocket for the black<small>Pick a pocket before each shot at the black. In any other pocket, it loses the frame.</small></span></button>
         </section>
+        <section id="lbTroll" hidden><h3>Owner</h3>
+          <button class="tog" id="lbTrollBtn" aria-pressed="false"><i></i><span>Troll mode<small>Only you can see this. Their pots just miss, yours go in. Frames played with it on don't count for either of you.</small></span></button>
+        </section>
       </div>
     </div>
     <div id="lbPreview" hidden aria-hidden="true"></div>
@@ -1199,11 +1205,12 @@ const cueOwned = k => k === 'classic' || (!!CUES[k] && !!chalFor('cue', k) && ch
 // Gold opens the Platinum challenges, Platinum opens Diamond, and Diamond
 // opens Dark Matter. Progress is kept per cue (stats column `mastery`: { cue: { w, s, bs, big, clears } }) from
 // frames against the computer or online, with the same rules as the challenges. f = which number counts.
-//   w: wins   bs: best run of wins in a row   big: wins against the hard computer or online   clears: clearances
+//   w: wins   bs: best run of wins in a row   big: wins against the hard computer (online wins counted too before
+//   2026-12-08, and those stay)   clears: clearances
 const TIERS = [
   { id: 'gold',    name: 'Gold',        need: 8, f: 'w',      text: 'Win 8 frames with it',                                    unit: 'wins' },
   { id: 'plat',    name: 'Platinum',    need: 2, f: 'bs',     text: 'Win 2 frames in a row with it',                          unit: 'in a row' },
-  { id: 'diamond', name: 'Diamond',     need: 3, f: 'big',    text: 'Win 3 frames with it against the hard computer or online', unit: 'wins' },
+  { id: 'diamond', name: 'Diamond',     need: 3, f: 'big',    text: 'Win 3 frames with it against the hard computer', unit: 'wins' },
   { id: 'dark',    name: 'Dark Matter', need: 1, f: 'clears', text: 'Win a frame with it by clearing the table in one visit', unit: 'clears' },
 ];
 const TIER_IX = { gold: 0, plat: 1, diamond: 2, dark: 3 };
@@ -1366,17 +1373,18 @@ addEventListener('keydown', e => lobbyKey(e), true);
 // Accounts (section 13): the sign-in client, who's signed in, and whether the admin panel was opened this frame
 const acct = { sb: null, user: null, name: '', stats: null, fs: null, ready: false, err: '', tainted: false, recovering: false, mode: '', lastKey: '' };
 // Computer opponent levels (section 11). aim = how far its cueing wanders (radians, one standard deviation),
-// pow / spinErr = the same for weight and spin. The rest is how hard it thinks: how many pots it looks at
+// plus cut x (1 - cos of the cut) and far x (metres of white-to-ball-to-pocket past 0.8 m), so thin cuts and
+// long pots go wrong much more often than short straight ones, the way they do for people. pow / spinErr = the same for weight and spin. The rest is how hard it thinks: how many pots it looks at
 // (pairs), other weights and spin to try on its best ones (variants: power x, side, top/screw), how much it
 // cares where the white ends up (pos), whether it plays safe, and how many spots it tries with ball in hand.
 const CPU_LEVELS = {
-  easy:   { name: 'Easy', aim: 0.011, pow: 0.15, spinErr: 0.15, think: 1400, pairs: 4, variants: [], seeds: 0, wobble: 0, robust: 0,
+  easy:   { name: 'Easy', aim: 0.009, cut: 0.04, far: 0.012, pow: 0.15, spinErr: 0.15, think: 1400, pairs: 4, variants: [], seeds: 0, wobble: 0, robust: 0,
             safety: false, spots: 1, pos: 0, wide: 16, spin: false, sloppy: 0.3, usePU: 0.5, breakPower: 0.8, breakSide: 0 },
-  medium: { name: 'Medium', aim: 0.0042, pow: 0.06, spinErr: 0.08, think: 1600, pairs: 8, seeds: 3, wobble: 0.0045, robust: 6,
+  medium: { name: 'Medium', aim: 0.004, cut: 0.02, far: 0.006, pow: 0.06, spinErr: 0.08, think: 1600, pairs: 8, seeds: 3, wobble: 0.0045, robust: 6,
             variants: [[1, 0, 0.5], [1, 0, -0.5], [1.4, 0, 0], [0.75, 0, 0]],
             safety: true, safeBalls: 3, safeCuts: [-0.5, 0, 0.5], safePowers: [0.2, 0.32, 0.48],
             spots: 3, pos: 0.5, wide: 40, spin: false, sloppy: 0, usePU: 0.8, breakPower: 0.92, breakSide: 0.5 },
-  hard:   { name: 'Hard', aim: 0.0013, pow: 0.025, spinErr: 0.03, think: 1800, pairs: 16, seeds: 6, wobble: 0.003, robust: 14,
+  hard:   { name: 'Hard', aim: 0.0014, cut: 0.002, far: 0.0005, pow: 0.025, spinErr: 0.03, think: 1800, pairs: 16, seeds: 6, wobble: 0.003, robust: 14,
             variants: [[1, 0, 0.6], [1, 0, -0.6], [1.4, 0, 0], [0.75, 0, 0], [1.3, 0, -0.7], [0.8, 0, 0.5], [1, 0.5, 0], [1, -0.5, 0]],
             safety: true, safeBalls: 6, safeCuts: [-0.7, -0.35, 0, 0.35, 0.7], safePowers: [0.15, 0.24, 0.36, 0.52],
             spots: 6, pos: 1, wide: 100, spin: true, sloppy: 0, usePU: 1, breakPower: 1, breakSide: 1 },
@@ -1395,6 +1403,7 @@ function newFrame(breaker) {
   game.breaker = breaker; game.turn = breaker; game.call = -1;
   game.isBreak = !RULE.training; game.freeShot = false; game.extraVisit = false; game.over = false;
   acct.tainted = false;   // section 13: results only count from frames the admin panel stayed shut for
+  acct.troll = trollOn();   // section 10b
   acctFrameStart();
   for (const p of game.players) p.group = null;
   game.ballInHand = RULE.training ? null : RULE.baulk ? 'baulk' : 'anywhere';
@@ -1444,10 +1453,13 @@ function applyVerdict(v) {
   if (v.result === 'foul') {
     game.turn = 1 - game.turn;
     game.freeShot = true;
-    game.extraVisit = true;   // two visits: the free shot starts the first; the second follows only if nothing is potted on the first
+    // Two visits: the free shot starts the first; the second follows only if nothing is potted on the first.
+    // A player already on the black gets the free shot but only the one visit.
+    const themOnBlack = !!them.group && ballsLeft(them.group) === 0;
+    game.extraVisit = !themOnBlack;
     game.ballInHand = v.cue === 'baulk' || v.cue === 'baulk-optional' ? v.cue : null;
     if (v.cue === 'baulk' && cue.x > baulkX()) respawnCue();
-    setReport('<strong>Foul – ' + v.foul + '.</strong> ' + them.name + ' gets a free shot + 1 visit.', true);
+    setReport('<strong>Foul – ' + v.foul + '.</strong> ' + them.name + (themOnBlack ? ' is on the black: free shot, one visit only.' : ' gets a free shot + 1 visit.'), true);
   } else if (v.result === 'switch' && game.extraVisit) {
     // The first of the two visits has ended: the same player comes back for the second
     game.extraVisit = false;
@@ -1489,7 +1501,7 @@ function updateUI() {
     const grp = me.group ? (ballsLeft(me.group) ? 'on ' + RULE.groupNames[me.group] : 'on the black') : 'table open';
     t = me.name + (game.isBreak ? ' to break' : ' · ' + grp);
     if (needCall() && game.call >= 0) t += ' · black called: <em>' + pocketName(game.call) + '</em>';
-    if (game.freeShot) t += ' · <em>free shot + 1 visit</em>';
+    if (game.freeShot) t += game.extraVisit ? ' · <em>free shot + 1 visit</em>' : ' · <em>free shot</em>';
     else if (game.extraVisit) t += ' · <em>+1 visit to come</em>';
   }
   if (typeof replay !== 'undefined' && replay && replay.on) t = 'Replay · last shot' + (replay.slow ? ' · <em>slow-mo</em>' : '');
@@ -2488,6 +2500,7 @@ function shoot() {
     if (game.walls.length) p.walls = cleanWalls(game.walls);
     if (p.fx.includes('ghost')) p.ghost = balls.filter(b => b !== cue && !b.potted && RULE.isOn && !RULE.isOn(b.n, game)).map(b => b.n);
   }
+  trollShot(p);   // section 10b (owner only, online)
   netSendShot(p);
   strike(p);
   frozen = true; startChase();
@@ -2499,7 +2512,7 @@ function shoot() {
 // Hit the white: p = aim direction (ax, az), power 0..1, and where the tip hits (sx, sy, -1..1)
 function strike(p) {
   adminSnapshot();   // admin panel: lets you undo this shot (yours, or your friend's when you're watching it)
-  startFollow(p);    // the cue carries on through the white after it hits (just for looks)
+  startFollow(Array.isArray(p.va) ? { ...p, ax: +p.va[0] || p.ax, az: +p.va[1] || p.az } : p);    // the cue carries on through the white after it hits (just for looks; va = the aim the player lined up)
   const mis = isMiscue(p);
   recStart();   // last shot replay: start recording this shot
   recSounds = true;
@@ -3043,8 +3056,9 @@ const stick = (() => {
 // A mastery finish is a material of its own (metal, gloss and a glow that moves, see finMat).
 function cueLook() {
   const mine = net.on && !net.spec ? game.turn === net.me : !net.spec && !game.cpu[game.turn];
-  const k = mine ? cueKey : net.on && !net.spec ? net.friendCue || 'classic' : 'classic';
-  const fin = mine ? finOf(k) : net.on && !net.spec ? net.friendFin || '' : '';
+  const sp = net.spec && game.players[game.turn] || {};   // spectators: the host sends both players' cues (section 9e)
+  const k = mine ? cueKey : net.spec ? sp.cue || 'classic' : net.on ? net.friendCue || 'classic' : 'classic';
+  const fin = mine ? finOf(k) : net.spec ? sp.fin || '' : net.on ? net.friendFin || '' : '';
   const t = cueTexFor(k, fin);
   if (fin) { const m = finMat(t, fin); if (stick.material !== m) stick.material = m; return; }
   const p = stick.userData.plain;
@@ -4634,7 +4648,7 @@ function fullState() {
   const rep = netEl('report');
   return { t: 'sync', seq: net.seq, rules: rulesSel.value, table: tableKey, opts: { ...OPTS }, cloth: clothKey, shotCount, balls: ballState(),
            game: { turn: game.turn, breaker: game.breaker, isBreak: game.isBreak, freeShot: game.freeShot, extraVisit: game.extraVisit,
-                   ballInHand: game.ballInHand, over: game.over, call: game.call, players: game.players.map((p, i) => ({ ...p, av: plAv(i) })), ...matchState(), ...puState() },
+                   ballInHand: game.ballInHand, over: game.over, call: game.call, players: game.players.map((p, i) => ({ ...p, av: plAv(i), ...plCue(i) })), ...matchState(), ...puState() },
            over, report: rep.innerHTML, foul: rep.classList.contains('foul') };
 }
 function netSend(msg) {
@@ -4701,8 +4715,8 @@ function applySync(s) {
   shotCount = s.shotCount;
   const g = s.game;
   Object.assign(game, { turn: g.turn, breaker: g.breaker, isBreak: g.isBreak, freeShot: g.freeShot, extraVisit: !!g.extraVisit, ballInHand: g.ballInHand, over: g.over, call: cleanCall(g.call) });
-  game.players = g.players.map((p, i) => ({ name: cleanName(p.name, 'Player ' + (i + 1)), group: p.group, frames: p.frames | 0, av: avClean(p.av) }));
-  if ((g.puSeed | 0) !== game.puSeed) { acct.tainted = false; acctFrameStart(); net.rematch = [false, false]; }   // a new frame (its seed is new): the admin mark and your frame's numbers start clean, as in newFrame
+  game.players = g.players.map((p, i) => ({ name: cleanName(p.name, 'Player ' + (i + 1)), group: p.group, frames: p.frames | 0, av: avClean(p.av), ...cueClean(p) }));
+  if ((g.puSeed | 0) !== game.puSeed) { acct.tainted = false; acct.troll = trollOn(); acctFrameStart(); net.rematch = [false, false]; }   // a new frame (its seed is new): the admin mark and your frame's numbers start clean, as in newFrame
   takeMatch(g); takePU(g);
   shotFx = NO_FX;
   net.seq = s.seq;
@@ -4730,6 +4744,7 @@ function onData(m) {
       case 'ping':
         if (net.spec) {   // the host's ping says whether the other player is there right now (section 9e)
           if (typeof m.away === 'boolean' && m.away !== net.watchers.away) { net.watchers.away = m.away; updateUI(); }
+          if (Array.isArray(m.cues)) game.players.forEach((p, i) => Object.assign(p, cueClean(m.cues[i])));   // and both players' cues
           break;
         }
         if (net.friendSigned !== !!m.signed) { net.friendSigned = !!m.signed; lobbyBroadcast(); lobbyRender(true); }
@@ -4802,7 +4817,7 @@ function onData(m) {
         // Their shot decides which power-ups made it in: one we switched on too late (after they'd struck) doesn't count
         if (m.pu) game.pu = clonePU(m.pu);
         game.fx = cleanFx(m.p.fx); game.walls = cleanWalls(m.p.walls);
-        aim = { x: m.p.ax, z: m.p.az };
+        aim = Array.isArray(m.p.va) && isFinite(m.p.va[0]) && isFinite(m.p.va[1]) ? { x: +m.p.va[0], z: +m.p.va[1] } : { x: m.p.ax, z: m.p.az };   // va: the aim they lined up (section 10b)
         chasing = false; frozen = false;
         strike(m.p);
         setSpin(0, 0);
@@ -4825,6 +4840,7 @@ function onData(m) {
         rematchCheck();
         updateUI();
         break;
+      case 'tz': trollGot(m); break;   // section 10b
       case 'chat': chatGot(m); break;
       case 'emote': emoGot(m); break;   // a quick reaction from the other player (section 14b)   // a chat message from the other player (or, passed on by the host, a spectator)
       case 'watchers': watchersGot(m); break;   // who's watching (section 9e)
@@ -4866,7 +4882,7 @@ function netTick(now) {
   if (w && w.result && (w.done || now - w.at > 2500)) applyResult(w.result);
   if (net.host) specTick(now);   // section 9e
   if (!net.connected) return;
-  if (now - net.lastPing > 2000) { net.lastPing = now; netSend({ t: 'ping', signed: !!(acct.user && acct.name), cue: cueKey, fin: finOf(cueKey), av: myAv }); }   // signed: whether you're signed in (section 13)
+  if (now - net.lastPing > 2000) { net.lastPing = now; if (troll.mine) trollSend(); netSend({ t: 'ping', signed: !!(acct.user && acct.name), cue: cueKey, fin: finOf(cueKey), av: myAv }); }   // signed: whether you're signed in (section 13)
   if (now - net.lastHeard > 9000) { try { net.conn.close(); } catch (e) {} dropped(false); return; }
   if (myTurn() && state === 'aim' && !game.over && now - net.lastAim > 66) {
     net.lastAim = now;
@@ -5009,6 +5025,7 @@ function leaveOnline(tell) {
   if (peer) setTimeout(() => { try { peer.destroy(); } catch (e) {} }, 200);
   // A shot we were watching just finishes here and gets judged locally
   Object.assign(net, { on: false, host: false, connected: false, watch: null, started: false, pending: false, friend: '', spec: false, me: 0 });
+  troll.mine = troll.theirs = false;   // section 10b: only lasts for the one online game
   net.watchers = { n: 0, names: [], away: false };
   if (typeof chatClear !== 'undefined') chatClear();
   hideCard();
@@ -5209,9 +5226,13 @@ function specTick(now) {
   net.lastSpecPing = now;
   for (const s of [...net.specs]) {
     if (now - s.heard > 12000) { specDrop(s); continue; }
-    if (s.ready && s.conn.open) { try { s.conn.send({ t: 'ping', away: specAway() }); } catch (e) {} }
+    if (s.ready && s.conn.open) { try { s.conn.send({ t: 'ping', away: specAway(), cues: [0, 1].map(plCue) }); } catch (e) {} }
   }
 }
+// Host: which cue (and mastery finish) each player is using, so spectators see them on each shot (cueLook)
+const plCue = i => i === net.me ? { cue: cueKey, fin: finOf(cueKey) } : { cue: net.friendCue || 'classic', fin: net.friendFin || '' };
+// Spectator: only cues and finishes this page knows
+const cueClean = c => ({ cue: c && CUES[c.cue] ? c.cue : 'classic', fin: c && (c.fin in TIER_IX || c.fin === 'owner') ? c.fin : '' });
 // Host: is the other player gone right now? (sent with every ping too, so spectators never keep a stale answer)
 const specAway = () => !!(net.started && !net.pending && !net.connected);
 // Host: tell everyone who's watching (and the spectators whether the other player is still there)
@@ -5307,7 +5328,7 @@ netEl('watchLinkBtn').addEventListener('click', async () => {
 const lobEl = id => document.getElementById(id);
 const LOBBY_MODES = ['blackball', 'powerups', 'training', 'free'];
 const MODE_NOTES = {
-  blackball: 'Reds and yellows, blackball rules: a foul gives the other player a free shot and two visits.',
+  blackball: 'Reds and yellows, blackball rules: a foul gives the other player a free shot and two visits (just one if they\'re on the black).',
   powerups: 'Blackball, plus an attack power-up for the player at the table and a defence one for the other, every visit.',
   training: 'Practice on your own: the white and one ball, set up for a pot. Miss it and you get the same shot again.',
   free: 'No turns and no rules. Just hit balls round.',
@@ -5519,6 +5540,10 @@ function lobbyRender() {
   press(lobEl('lbCall'), L.call); lobEl('lbCall').disabled = ro;
   for (const b of lobEl('lbTrainLv').children) { press(b, b.dataset.l === L.train); b.disabled = ro; }
 
+  // Owner only (section 10b)
+  lobEl('lbTroll').hidden = !(isOwner() && (lobKind === 'online' || net.on) && !net.spec);
+  press(lobEl('lbTrollBtn'), !!(troll && troll.mine));
+
   // Bottom row: join a game, start, cancel / leave
   lobEl('lbJoin').hidden = net.on || !!net.peer || lobKind !== 'online';
   const start = lobEl('matchStart');
@@ -5673,6 +5698,7 @@ lobbyPick('lbCloth', b => {
 lobbyPick('lbBreak', b => { lob.brk = b.dataset.b === 'toss' ? 'toss' : +b.dataset.b; });
 lobbyPick('lbTrainLv', b => { lob.train = b.dataset.l; });
 lobEl('lbCall').addEventListener('click', () => { if (lob && !lobbyGuest()) { lob.call = !lob.call; lobbyChanged(); } });
+lobEl('lbTrollBtn').addEventListener('click', () => trollSet(!troll.mine));   // section 10b (host or guest)
 // Person, computer or (player 2) a friend online. A computer gets a name to match unless you've named it yourself.
 for (const i of [0, 1]) lobbyPick('mWho' + i, b => {
   const l = b.dataset.l, was = lob.who[i], nm = String(lob.names[i] || ''), auto = /^(Player \d|CPU( \w+)?|)$/.test(nm.trim());
@@ -5911,6 +5937,7 @@ function homeAcct() {
   document.getElementById('homeAcct').hidden = document.getElementById('homeBoard').hidden = sec.hidden;
   document.getElementById('homeAcct').textContent = ab.textContent;
   document.getElementById('homeAcct').disabled = ab.disabled;
+  document.getElementById('homeAcct').classList.toggle('signup', ab.classList.contains('signup'));
 }
 document.getElementById('homeAcct').addEventListener('click', () => document.getElementById('acctBtn').click());
 document.getElementById('homeBoard').addEventListener('click', () => document.getElementById('boardBtn').click());
@@ -6106,7 +6133,7 @@ try { admSaveOn = localStorage.getItem('pool-admin-save') !== 'off'; } catch (e)
 admEl('admSave').checked = admSaveOn;
 admEl('admSave').addEventListener('change', e => { admSaveOn = e.target.checked; try { localStorage.setItem('pool-admin-save', admSaveOn ? 'on' : 'off'); } catch (e2) {} });
 // Is this frame or shot left out of the stats? (the admin panel was opened, or the computer changed mid-frame)
-const acctBlocked = () => acct.tainted && !(admSaveOn && isAdmin());
+const acctBlocked = () => (acct.tainted && !(admSaveOn && isAdmin())) || !!acct.troll;   // acct.troll: section 10b, never counts
 const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a', 'Enter'];
 
 // Listens before the game's own keys. Once ↑ ↑ ↓ ↓ has been typed, the rest of the code (← → ← → B A Enter)
@@ -6681,6 +6708,166 @@ function adminTick(now) {
 requestAnimationFrame(adminTick);
 
 // ================================================================
+// 10b. TROLL MODE (owner only, online games)
+// ================================================================
+// The owner (OWNER_IDS) can switch it on in the online lobby; nobody else ever sees the switch. While it's on:
+//   - the other player's shots that would pot something are nudged a hair off line, so they just miss;
+//   - the owner's shots get a quiet aim assist onto the pot he's lined up (same power and spin).
+// Each shooter's own table decides the shot (section 9), so the other player's browser does its own nudging: the
+// owner's browser tells it the mode is on with a 'tz' message, sent only to the other player (never to spectators).
+// Any frame that had it on counts for nobody: no stats, leaderboards, challenges or mastery (acct.troll, acctBlocked).
+// Never mention this anywhere players can see (patch notes included).
+var troll = { mine: false, theirs: false };   // mine: you're the owner and switched it on; theirs: the owner switched it on against you
+function trollOn() { return !!(troll && net.on && !net.spec && (troll.mine || troll.theirs)); }
+function trollSend() {   // straight to the other player only (netSend would pass it on to spectators too)
+  if (!net.on || net.spec || !net.connected || !net.conn || !net.conn.open) return;
+  try { net.conn.send({ t: 'tz', on: !!troll.mine }); } catch (e) {}
+}
+function trollSet(on) {
+  if (!isOwner() || !net.on && lobKind !== 'online' || net.spec) return;
+  troll.mine = !!on;
+  if (trollOn()) acct.troll = true;   // a frame it touched never counts, even if it's switched off again
+  trollSend();
+  lobbyRender();
+}
+function trollGot(m) {
+  if (net.spec) return;
+  troll.theirs = !!m.on;
+  if (trollOn()) acct.troll = true;
+}
+// Play shot p silently to the end and see what happened (like cpuSim). quick: stop as soon as an object ball drops.
+function trollSim(p, quick) {
+  const saved = balls.map(b => [b.x, b.z, b.vx, b.vz, b.ux, b.uz, b.side, b.potted]);
+  const savedShot = shot, savedFalling = falling, savedFx = shotFx;
+  admin.sim = true; falling = [];
+  try {
+    shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cuePotted: false,
+             isBreak: game.isBreak, freeShot: game.freeShot, crossed: new Set(), cueFirst: 0, call: cleanCall(p.call), blackPocket: -1 };
+    shotFx = makeFx(p);
+    launchCue(p);
+    for (let i = 0; i < 12 / PHYS_H; i++) {
+      step(PHYS_H);
+      if (quick && shot.potted.length) break;
+      if (i % 10 === 0 && !anyMoving()) break;
+    }
+    return { first: shot.firstHit, potted: [...shot.potted], cueIn: shot.cuePotted };
+  } finally {
+    balls.forEach((b, i) => { [b.x, b.z, b.vx, b.vz, b.ux, b.uz, b.side, b.potted] = saved[i]; });
+    shot = savedShot; falling = savedFalling; shotFx = savedFx; admin.sim = false;
+  }
+}
+const TROLL_ASSIST = 0.045;   // most the owner's aim is moved (radians, about 2.5°): further off than that, he isn't aiming at a pot
+const TROLL_TIME = 260;       // ms: the most the search may hold up the shot
+const withAim = (p, a) => ({ ...p, ax: Math.cos(a), az: Math.sin(a) });
+// Called by shoot() just before the shot is sent: changes p in place
+function trollShot(p) {
+  if (!trollOn() || game.isBreak || RULE.training || !RULE.groupNames || game.over) return;
+  const va = [p.ax, p.az];
+  let q = null;
+  try { q = troll.mine && game.turn === net.me ? trollAssist(p) : troll.theirs && game.turn === net.me ? trollMiss(p) : null; }
+  catch (e) { console.warn(e); q = null; }
+  if (!q) return;
+  p.ax = q.ax; p.az = q.az; if (q.power !== p.power) p.power = q.power;
+  p.va = va;   // the cue's follow-through still goes where they aimed
+}
+// The other player's shot: if it pots anything, find the smallest nudge that pots nothing (ideally still hitting the
+// same ball first, so it looks like a fine miss: a thin cut, a rattle in the jaws)
+function trollMiss(p) {
+  const t0 = performance.now(), r0 = trollSim(p, true);
+  if (!r0.potted.length) return null;
+  const a0 = Math.atan2(p.az, p.ax), side = Math.random() < 0.5 ? 1 : -1;
+  let fallback = null;
+  for (const d of [0.004, 0.007, 0.01, 0.014, 0.019, 0.025, 0.032, 0.04]) {
+    for (const sg of [side, -side]) {
+      const q = withAim(p, a0 + sg * d), r = trollSim(q, true);
+      if (!r.potted.length) { if (r.first === r0.first) return q; if (!fallback) fallback = q; }
+      if (performance.now() - t0 > TROLL_TIME) return fallback;
+    }
+  }
+  return fallback;
+}
+// The owner's shot: work out which ball and pocket he's lining up (the ghost-ball line closest to his aim), and
+// find the nearest aim that pots it cleanly (that ball first, it drops, the white stays up), at his power and spin
+function trollAssist(p) {
+  const t0 = performance.now(), r0 = trollSim(p);
+  if (r0.first !== null && r0.potted.includes(r0.first) && !r0.cueIn) return null;   // going in already
+  const a0 = Math.atan2(p.az, p.ax), cands = [];
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  for (const b of balls) {
+    if (b === cue || b.potted) continue;
+    for (const pk of POCKETS) {
+      const ux = pk.x - b.x, uz = pk.z - b.z, d = Math.hypot(ux, uz);
+      const gx = b.x - ux / d * (b.r + cue.r), gz = b.z - uz / d * (b.r + cue.r);
+      const ga = Math.atan2(gz - cue.z, gx - cue.x), off = Math.abs(wrap(ga - a0));
+      // the cut can't be past 80° (the object ball has to be sent towards the pocket)
+      const cut = Math.abs(wrap(Math.atan2(uz, ux) - ga));
+      if (off < TROLL_ASSIST + 0.01 && cut < 1.4) cands.push({ b, pk, ga, want: Math.atan2(uz, ux), off: off - (b.n === r0.first ? 0.01 : 0) });
+    }
+  }
+  cands.sort((x, y) => x.off - y.off);
+  const inReach = a => Math.abs(wrap(a - a0)) <= TROLL_ASSIST;
+  const late = () => performance.now() - t0 > TROLL_TIME;
+  for (const c of cands.slice(0, 3)) {
+    // Which way does the object ball leave for aim a, compared with straight at the pocket? Solve that to 0 with a
+    // couple of secant steps from the ghost-ball line (throw and squirt move the real line a little off it)
+    const err = a => { const o = trollObj(withAim(p, a), c.b); return o === null ? null : wrap(o - c.want); };
+    let a1 = c.ga, e1 = err(a1), a2 = c.ga + (wrap(a0 - c.ga) >= 0 ? 0.004 : -0.004), e2 = err(a2);
+    for (let k = 0; k < 5 && e1 !== null && e2 !== null && Math.abs(e2) > 1e-4 && e1 !== e2 && !late(); k++) {
+      const a3 = a2 - e2 * (a2 - a1) / (e2 - e1);
+      a1 = a2; e1 = e2; a2 = a3; e2 = err(a2);
+    }
+    const best = e2 !== null ? a2 : e1 !== null ? a1 : c.ga;
+    // then check it really goes in (and the white stays up), with a hair either side, nearest his aim first
+    const tries = [0, 0.0015, -0.0015, 0.003, -0.003].map(d => wrap(best + d)).filter(inReach)
+      .sort((x, y) => Math.abs(wrap(x - a0)) - Math.abs(wrap(y - a0)));
+    for (const pw of [p.power, Math.min(1, p.power + 0.1)]) {
+      for (const a of tries) {
+        const q = { ...withAim(p, a), power: pw };
+        const r = trollSim(q);
+        if (r.first === c.b.n && r.potted.includes(c.b.n) && !r.cueIn) return q;
+        if (late()) return null;
+      }
+    }
+  }
+  // Nothing on the straight lines (a jaw or a ball in the way of the middle of the pocket): walk out from his own aim
+  // and take the first angle that pots the ball he'd have hit first
+  const tgt = balls.find(b => b.n === r0.first);
+  if (!tgt) return null;
+  for (let d = 0.002; d <= TROLL_ASSIST; d += 0.002) for (const sg of [1, -1]) {
+    const q = withAim(p, a0 + sg * d);
+    if (trollObj(q, tgt) !== null) {
+      const r = trollSim(q);
+      if (r.first === tgt.n && r.potted.includes(tgt.n) && !r.cueIn) return q;
+    }
+    if (late()) return null;
+  }
+  return null;
+}
+// Which way ball b sets off when the white hits it first (null if the white hits something else first, or nothing)
+function trollObj(p, b) {
+  const saved = balls.map(o => [o.x, o.z, o.vx, o.vz, o.ux, o.uz, o.side, o.potted]);
+  const savedShot = shot, savedFalling = falling, savedFx = shotFx;
+  admin.sim = true; falling = [];
+  try {
+    shot = { number: 0, power: 0, firstHit: null, potted: [], cushions: 0, cuePotted: false,
+             isBreak: game.isBreak, freeShot: game.freeShot, crossed: new Set(), cueFirst: 0, call: cleanCall(p.call), blackPocket: -1 };
+    shotFx = makeFx(p);
+    launchCue(p);
+    let at = -1;
+    for (let i = 0; i < 8 / PHYS_H; i++) {
+      step(PHYS_H);
+      if (at < 0 && shot.firstHit !== null) { if (shot.firstHit !== b.n) return null; at = i; }
+      if (at >= 0 && i - at >= 25) return Math.hypot(b.vx, b.vz) > 0.005 ? Math.atan2(b.vz, b.vx) : null;
+      if (i % 10 === 0 && !anyMoving()) break;
+    }
+    return null;
+  } finally {
+    balls.forEach((o, i) => { [o.x, o.z, o.vx, o.vz, o.ux, o.uz, o.side, o.potted] = saved[i]; });
+    shot = savedShot; falling = savedFalling; shotFx = savedFx; admin.sim = false;
+  }
+}
+
+// ================================================================
 // 11. COMPUTER OPPONENT (local play only)
 // ================================================================
 // The computer plays its turn the same way the admin panel's shot finder works: it tries shots out silently
@@ -7043,11 +7230,16 @@ function cpuWallSpot() {
 
 // Play the chosen shot like a person would: put the white down (ball in hand), turn the cue onto the line,
 // a couple of practice strokes, a slow draw back, a pause, then through. The cueing has the level's error in it.
-function cpuPlay(c, lv) {
-  const ang = Math.atan2(c.p.az, c.p.ax) + gauss() * lv.aim;
+// The shot as its cueing actually delivers it: the planned one plus the level's error (bigger on cuts and long pots)
+function cpuNoisy(c, lv) {
+  const cut = c.pr ? 1 - c.pr.cos : 0, far = c.pr ? Math.max(0, c.pr.ad + c.pr.td - 0.8) : 0;
+  const ang = Math.atan2(c.p.az, c.p.ax) + gauss() * (lv.aim + (lv.cut || 0) * cut + (lv.far || 0) * far);
   const pw = Math.max(0.05, Math.min(1, c.p.power * (1 + gauss() * lv.pow)));
   const wob = c.p.sx || c.p.sy ? lv.spinErr : lv.spinErr * 0.3;
-  const sx = c.p.sx + gauss() * wob, sy = c.p.sy + gauss() * wob;
+  return { ang, pw, sx: c.p.sx + gauss() * wob, sy: c.p.sy + gauss() * wob };
+}
+function cpuPlay(c, lv) {
+  const { ang, pw, sx, sy } = cpuNoisy(c, lv);
   if (c.spot && game.ballInHand) { cue.x = c.spot.x; cue.z = c.spot.z; }   // the white glides over (see updateHand)
   // On the black it calls its pocket as it gets down on the shot: the one it's going for, or on a safety the
   // black's easiest pocket (a safety it chose is one it doesn't expect to pot the black with anyway)
@@ -7832,8 +8024,9 @@ function acctShow() {
   setTimeout(homeAcct);   // the main menu's account button follows this one (section 9c)   // signed out (or someone else signed in): the admin panel closes
   if (!acctOn()) return;
   const line = acctEl('acctLine'), btn = acctEl('acctBtn');
-  if (acct.err && !acct.sb) { line.textContent = 'Accounts are unavailable right now (' + acct.err + ').'; btn.disabled = true; return; }
+  if (acct.err && !acct.sb) { line.textContent = 'Accounts are unavailable right now (' + acct.err + ').'; btn.disabled = true; btn.classList.remove('signup'); return; }
   btn.disabled = !acct.ready;
+  btn.classList.toggle('signup', !acct.user && acct.ready);   // new players: Sign in shows in yellow
   if (acct.user) {
     line.innerHTML = 'Signed in as <b></b>. Wins against the computer, online frames and training pots are saved.';
     line.querySelector('b').textContent = acct.name || acct.user.email || 'you';
@@ -8573,7 +8766,7 @@ function chalFrame(kind, won) {
   const M = L.mastery = L.mastery && typeof L.mastery === 'object' ? L.mastery : {};
   const m = M[cueKey] = M[cueKey] || {}, mi = (c, n) => { m[c] = (+m[c] || 0) + n; };
   mi('w', won ? 1 : 0); m.s = won ? (+m.s || 0) + 1 : 0; m.bs = Math.max(+m.bs || 0, m.s);
-  if (won && (kind === 'cpu_hard' || kind === 'online')) mi('big', 1);
+  if (won && kind === 'cpu_hard') mi('big', 1);
   if (won && f.visit >= 8) mi('clears', 1);
   chalSave(); chalChanged();
 }

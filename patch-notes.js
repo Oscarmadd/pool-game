@@ -4,6 +4,11 @@
 window.PATCH_NOTES = [
   { date: '2026-12-08', notes: [
     ['fix', 'A new online game now always starts on the standard settings (Blackball, 7ft UK table, calling the black on, toss for the break) instead of keeping the last game\'s. After joining or watching someone else\'s game, your next game no longer takes their table and rules.'],
+    ['change', 'Computer opponents are better matched to their level: Easy now mostly misses long pots and thin cuts but still pots the simple ones, Medium misses hard pots far more often, and Hard is a touch less deadly.'],
+    ['change', 'If you\'re on the black when your opponent fouls, you get the free shot but only one visit, not two.'],
+    ['change', 'The Diamond mastery challenge now counts wins against the hard computer only. Online wins you already have still count.'],
+    ['change', 'If you\'re not signed in, the Sign in button now shows in yellow, so it\'s easy to find and make an account.'],
+    ['fix', 'Spectators now see each player\'s own cue and mastery finish, instead of the classic cue for everyone.'],
   ] },
   { date: '2026-12-07', notes: [
     ['change', 'Mastery finishes now come for every cue at once: beat a finish\'s challenge with any 2 cues and that finish is yours on all of them, and the next finish opens.'],
