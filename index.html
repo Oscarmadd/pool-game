@@ -5358,8 +5358,21 @@ const lobbyGuest = () => net.on && !net.host;
 // The host has a friend in the lobby and hasn't started yet: neither of you can close it, only start or leave
 const lobbyPending = () => net.on && (net.host ? !!net.pending : !!(lobView && lobView.pending));
 
+// Your own settings, as you last started a game here (lobbyStart saves them), not whatever the table has now: a game
+// you joined or watched online plays on the host's table, rules and cloth, and those mustn't carry over to your next one.
+function lobbyPrefs() {
+  let o = {}, t = null, m = null;
+  try { o = JSON.parse(localStorage.getItem('pool-lobby') || '{}') || {}; t = localStorage.getItem('pool-table'); m = localStorage.getItem('pool-rules'); } catch (e) {}
+  return { mode: LOBBY_MODES.includes(m) ? m : 'blackball', table: TABLES[t] ? t : 'uk7',
+           cloth: FESTIVE ? 'xmas' : CLOTHS[o.cloth] && clothOwned(o.cloth) ? o.cloth : defaultCloth(),
+           call: o.call !== false, brk: ['toss', 0, 1].includes(o.brk) ? o.brk : 'toss' };
+}
+// A new online game always starts from the standard settings (Oscar, 2026-12-08): blackball, 7ft UK table, call the
+// black on, toss for the break. Only the cloth is yours (your Customise pick). Rematches keep the game's settings.
+const ONLINE_DEFAULTS = { mode: 'blackball', table: 'uk7', call: true, brk: 'toss' };
 function lobbyDraft() {
-  return { mode: rulesSel.value, table: tableKey, cloth: FESTIVE ? 'xmas' : clothKey, brk: OPTS.brk, call: OPTS.call, train: train.level,
+  const P = lobbyPrefs();
+  return { mode: P.mode, table: P.table, cloth: P.cloth, brk: P.brk, call: P.call, train: train.level,
            who: net.on ? ['', 'online'] : [game.cpu[0] || '', game.cpu[1] || ''],
            names: game.players.map(p => p.name) };
 }
@@ -5909,6 +5922,7 @@ function homePick(kind, direct) {
     if (/^(Player \d|CPU( \w+)?|)$/.test(String(lob.names[1] || '').trim())) lob.names[1] = 'Player 2';
   } else if (kind === 'online') {
     lob.mode = keepMode;
+    if (!net.on && !net.peer) Object.assign(lob, ONLINE_DEFAULTS, { cloth: lobbyPrefs().cloth });   // setting up a new game
     lob.who = ['', 'online']; lob.names[1] = '';
     if (/^(Player \d|CPU( \w+)?|)$/.test(String(lob.names[0] || '').trim())) lob.names[0] = lobbyMyName();
   }
