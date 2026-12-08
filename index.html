@@ -2247,6 +2247,7 @@ function step(h) {
     }
     // Side spin (spinning like a top) slowly wears off on the cloth
     if (b.side) b.side = Math.sign(b.side) * Math.max(0, Math.abs(b.side) - SIDE_DECAY * h);
+    pocketLip(b, h);
   }
 
   // The break: once the white has hit the pack, the hit spreads through the whole pack at once (see packImpact)
@@ -2336,6 +2337,25 @@ function step(h) {
         || shotFx.bucket && Math.hypot(b.x - p.mx, b.z - p.mz) < p.half + PU_BUCKET * b.r)   // Bucket Pockets
       || Math.abs(b.x) > CA + 0.05 || Math.abs(b.z) > CB + 0.05;   // safety net: anything that escapes counts as potted
     if (dropped) potBall(b);
+  }
+}
+
+// THE POCKET LIP. The cloth doesn't stop in a sharp edge at the hole: it's wrapped round a rounded edge
+// (about LIP_ROUND wide) that curves down into the pocket. A ball creeping up to the hole ends up resting on
+// that curve, leaning in, and once its weight is far enough over the edge it beats the cloth's drag and
+// tips in, like on a real table. Rolling down a slope tilted by angle a speeds a ball up by 5/7 x g x sin(a);
+// on the curve, sin(a) = how far the ball's centre is past where the curve starts / (ball radius + LIP_ROUND).
+// Only the last few millimetres matter: a ball that stops more than about 1 mm short of the curve stays put.
+const LIP_ROUND = 0.004;
+function pocketLip(b, h) {
+  for (const p of POCKETS) {
+    const dx = p.x - b.x, dz = p.z - b.z, edge = p.drop + LIP_ROUND, d2 = dx * dx + dz * dz;
+    if (d2 >= edge * edge) continue;
+    const d = Math.sqrt(d2);
+    if (d === 0) return;
+    const push = 5 / 7 * G * Math.min(1, (edge - d) / (b.r + LIP_ROUND)) * h;   // speed gained this step, towards the hole
+    b.vx += dx / d * push; b.vz += dz / d * push; b.ux += dx / d * push; b.uz += dz / d * push;
+    return;
   }
 }
 
