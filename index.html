@@ -8208,7 +8208,7 @@ function frameStats(r, k) {
   o.potPct = o.shots ? o.potshots / o.shots : null;
   o.foulsPer = o.played && o.shots ? o.fouls / o.played : null;
   o.potsPer = o.played && o.shots ? o.pots / o.played : null;
-  if (k === 'online') { o.elo = +r.elo_games > 0 ? +r.elo : null; o.eloGames = +r.elo_games || 0; }   // the rating, once they've had a rated frame
+  if (k === 'online') { o.elo = r.elo == null ? null : +r.elo; o.eloGames = +r.elo_games || 0; }   // the rating (1000 until their first rated frame; null if the database hasn't got ratings yet)
   return o;
 }
 const fmtPct = x => x == null ? '–' : Math.round(100 * x) + '%';
@@ -8221,7 +8221,7 @@ function acctStatsHTML() {
   const frameCard = (k, title, wide) => {
     const o = frameStats(s, k);
     if (!o.played) return '<div class="scard' + (wide ? ' wide' : '') + '"><h3>' + title + '</h3><p class="none">' + (k === 'online' ? 'No online frames yet (both players need to be signed in).' : 'Not played yet.') + '</p></div>';
-    const rows = [...(k === 'online' ? [['Rating', o.elo == null ? '1000 (no rated frames yet)' : o.elo + ' (' + o.eloGames + ' rated)']] : []), ['Played', o.played], ['Win %', fmtPct(o.winPct)], ['Pot %', fmtPct(o.potPct)], ['Balls per frame', fmtNum(o.potsPer)],
+    const rows = [...(k === 'online' ? [['Rating', !o.eloGames ? '1000 (no rated frames yet)' : o.elo + ' (' + o.eloGames + ' rated)']] : []), ['Played', o.played], ['Win %', fmtPct(o.winPct)], ['Pot %', fmtPct(o.potPct)], ['Balls per frame', fmtNum(o.potsPer)],
       ['Fouls per frame', fmtNum(o.foulsPer)], ['Best visit', o.best_visit ? o.best_visit + ' balls' : '–'], ['Clearances', o.clears],
       ['Win streak', o.streak + ' now · best ' + o.best_streak], ['Time played', fmtTime(o.secs)]];
     const body = wide ? '<dl>' + rows.map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('') + '</dl>' : dl(rows);
@@ -8320,7 +8320,7 @@ async function boardLoad(fetchAgain) {
     if (tr) o.pct = o.tries ? o.made / o.tries : null;
     o.id = r.user_id; o.name = (r.profiles && r.profiles.name) || '?'; o.av = r.profiles && avClean(r.profiles.avatar);
     return o;
-  }).filter(o => tr ? o.tries > 0 : o.played > 0 || o.elo != null);
+  }).filter(o => tr ? o.tries > 0 : o.played > 0 || o.eloGames > 0);
   const tie = tr ? ['made', -1] : ['l', 1];
   const val = (o, k) => o[k] == null ? -Infinity : o[k];
   rows.sort((a, b) => (val(a, sk) - val(b, sk)) * dir || (sk !== tie[0] ? (val(a, tie[0]) - val(b, tie[0])) * tie[1] : 0) || a.name.localeCompare(b.name));
