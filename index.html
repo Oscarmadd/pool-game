@@ -141,6 +141,9 @@ body.notips #hint.tip{display:none}
 #home .tile span{font:400 14px/1.35 Barlow,sans-serif;color:var(--dim)}
 #home .hrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #home .hrow button{min-width:140px}
+/* Signed out: the Sign in buttons glow yellow so new players see they can make an account */
+button.signup{background:#f2c230;border-color:#ffd95a;color:#1b1610;box-shadow:0 0 14px rgba(242,194,48,.45)}
+button.signup:hover{background:#ffd447}
 @media(max-width:1000px){#home .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:820px){#home .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#home .tile{min-height:140px}}
 body.home #matchCard,body.home #setCard,body.home #netCard,body.home #notesCard,body.home #fbCard{position:fixed;z-index:21}
@@ -5920,6 +5923,7 @@ function homeAcct() {
   document.getElementById('homeAcct').hidden = document.getElementById('homeBoard').hidden = sec.hidden;
   document.getElementById('homeAcct').textContent = ab.textContent;
   document.getElementById('homeAcct').disabled = ab.disabled;
+  document.getElementById('homeAcct').classList.toggle('signup', ab.classList.contains('signup'));
 }
 document.getElementById('homeAcct').addEventListener('click', () => document.getElementById('acctBtn').click());
 document.getElementById('homeBoard').addEventListener('click', () => document.getElementById('boardBtn').click());
@@ -8006,8 +8010,9 @@ function acctShow() {
   setTimeout(homeAcct);   // the main menu's account button follows this one (section 9c)   // signed out (or someone else signed in): the admin panel closes
   if (!acctOn()) return;
   const line = acctEl('acctLine'), btn = acctEl('acctBtn');
-  if (acct.err && !acct.sb) { line.textContent = 'Accounts are unavailable right now (' + acct.err + ').'; btn.disabled = true; return; }
+  if (acct.err && !acct.sb) { line.textContent = 'Accounts are unavailable right now (' + acct.err + ').'; btn.disabled = true; btn.classList.remove('signup'); return; }
   btn.disabled = !acct.ready;
+  btn.classList.toggle('signup', !acct.user && acct.ready);   // new players: Sign in shows in yellow
   if (acct.user) {
     line.innerHTML = 'Signed in as <b></b>. Wins against the computer, online frames and training pots are saved.';
     line.querySelector('b').textContent = acct.name || acct.user.email || 'you';
