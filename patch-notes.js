@@ -3,6 +3,7 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-08', notes: [
+    ['change', 'Computer opponents are better matched to their level: Easy now mostly misses long pots and thin cuts but still pots the simple ones, Medium misses hard pots far more often, and Hard is a touch less deadly.'],
     ['change', 'If you\'re on the black when your opponent fouls, you get the free shot but only one visit, not two.'],
     ['change', 'The Diamond mastery challenge now counts wins against the hard computer only. Online wins you already have still count.'],
     ['fix', 'Spectators now see each player\'s own cue and mastery finish, instead of the classic cue for everyone.'],
