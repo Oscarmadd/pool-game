@@ -1370,17 +1370,18 @@ addEventListener('keydown', e => lobbyKey(e), true);
 // Accounts (section 13): the sign-in client, who's signed in, and whether the admin panel was opened this frame
 const acct = { sb: null, user: null, name: '', stats: null, fs: null, ready: false, err: '', tainted: false, recovering: false, mode: '', lastKey: '' };
 // Computer opponent levels (section 11). aim = how far its cueing wanders (radians, one standard deviation),
-// pow / spinErr = the same for weight and spin. The rest is how hard it thinks: how many pots it looks at
+// plus cut x (1 - cos of the cut) and far x (metres of white-to-ball-to-pocket past 0.8 m), so thin cuts and
+// long pots go wrong much more often than short straight ones, the way they do for people. pow / spinErr = the same for weight and spin. The rest is how hard it thinks: how many pots it looks at
 // (pairs), other weights and spin to try on its best ones (variants: power x, side, top/screw), how much it
 // cares where the white ends up (pos), whether it plays safe, and how many spots it tries with ball in hand.
 const CPU_LEVELS = {
-  easy:   { name: 'Easy', aim: 0.011, pow: 0.15, spinErr: 0.15, think: 1400, pairs: 4, variants: [], seeds: 0, wobble: 0, robust: 0,
+  easy:   { name: 'Easy', aim: 0.009, cut: 0.04, far: 0.012, pow: 0.15, spinErr: 0.15, think: 1400, pairs: 4, variants: [], seeds: 0, wobble: 0, robust: 0,
             safety: false, spots: 1, pos: 0, wide: 16, spin: false, sloppy: 0.3, usePU: 0.5, breakPower: 0.8, breakSide: 0 },
-  medium: { name: 'Medium', aim: 0.0042, pow: 0.06, spinErr: 0.08, think: 1600, pairs: 8, seeds: 3, wobble: 0.0045, robust: 6,
+  medium: { name: 'Medium', aim: 0.004, cut: 0.02, far: 0.006, pow: 0.06, spinErr: 0.08, think: 1600, pairs: 8, seeds: 3, wobble: 0.0045, robust: 6,
             variants: [[1, 0, 0.5], [1, 0, -0.5], [1.4, 0, 0], [0.75, 0, 0]],
             safety: true, safeBalls: 3, safeCuts: [-0.5, 0, 0.5], safePowers: [0.2, 0.32, 0.48],
             spots: 3, pos: 0.5, wide: 40, spin: false, sloppy: 0, usePU: 0.8, breakPower: 0.92, breakSide: 0.5 },
-  hard:   { name: 'Hard', aim: 0.0013, pow: 0.025, spinErr: 0.03, think: 1800, pairs: 16, seeds: 6, wobble: 0.003, robust: 14,
+  hard:   { name: 'Hard', aim: 0.0014, cut: 0.002, far: 0.0005, pow: 0.025, spinErr: 0.03, think: 1800, pairs: 16, seeds: 6, wobble: 0.003, robust: 14,
             variants: [[1, 0, 0.6], [1, 0, -0.6], [1.4, 0, 0], [0.75, 0, 0], [1.3, 0, -0.7], [0.8, 0, 0.5], [1, 0.5, 0], [1, -0.5, 0]],
             safety: true, safeBalls: 6, safeCuts: [-0.7, -0.35, 0, 0.35, 0.7], safePowers: [0.15, 0.24, 0.36, 0.52],
             spots: 6, pos: 1, wide: 100, spin: true, sloppy: 0, usePU: 1, breakPower: 1, breakSide: 1 },
@@ -7202,11 +7203,16 @@ function cpuWallSpot() {
 
 // Play the chosen shot like a person would: put the white down (ball in hand), turn the cue onto the line,
 // a couple of practice strokes, a slow draw back, a pause, then through. The cueing has the level's error in it.
-function cpuPlay(c, lv) {
-  const ang = Math.atan2(c.p.az, c.p.ax) + gauss() * lv.aim;
+// The shot as its cueing actually delivers it: the planned one plus the level's error (bigger on cuts and long pots)
+function cpuNoisy(c, lv) {
+  const cut = c.pr ? 1 - c.pr.cos : 0, far = c.pr ? Math.max(0, c.pr.ad + c.pr.td - 0.8) : 0;
+  const ang = Math.atan2(c.p.az, c.p.ax) + gauss() * (lv.aim + (lv.cut || 0) * cut + (lv.far || 0) * far);
   const pw = Math.max(0.05, Math.min(1, c.p.power * (1 + gauss() * lv.pow)));
   const wob = c.p.sx || c.p.sy ? lv.spinErr : lv.spinErr * 0.3;
-  const sx = c.p.sx + gauss() * wob, sy = c.p.sy + gauss() * wob;
+  return { ang, pw, sx: c.p.sx + gauss() * wob, sy: c.p.sy + gauss() * wob };
+}
+function cpuPlay(c, lv) {
+  const { ang, pw, sx, sy } = cpuNoisy(c, lv);
   if (c.spot && game.ballInHand) { cue.x = c.spot.x; cue.z = c.spot.z; }   // the white glides over (see updateHand)
   // On the black it calls its pocket as it gets down on the shot: the one it's going for, or on a safety the
   // black's easiest pocket (a safety it chose is one it doesn't expect to pot the black with anyway)
