@@ -1199,11 +1199,12 @@ const cueOwned = k => k === 'classic' || (!!CUES[k] && !!chalFor('cue', k) && ch
 // Gold opens the Platinum challenges, Platinum opens Diamond, and Diamond
 // opens Dark Matter. Progress is kept per cue (stats column `mastery`: { cue: { w, s, bs, big, clears } }) from
 // frames against the computer or online, with the same rules as the challenges. f = which number counts.
-//   w: wins   bs: best run of wins in a row   big: wins against the hard computer or online   clears: clearances
+//   w: wins   bs: best run of wins in a row   big: wins against the hard computer (online wins counted too before
+//   2026-12-08, and those stay)   clears: clearances
 const TIERS = [
   { id: 'gold',    name: 'Gold',        need: 8, f: 'w',      text: 'Win 8 frames with it',                                    unit: 'wins' },
   { id: 'plat',    name: 'Platinum',    need: 2, f: 'bs',     text: 'Win 2 frames in a row with it',                          unit: 'in a row' },
-  { id: 'diamond', name: 'Diamond',     need: 3, f: 'big',    text: 'Win 3 frames with it against the hard computer or online', unit: 'wins' },
+  { id: 'diamond', name: 'Diamond',     need: 3, f: 'big',    text: 'Win 3 frames with it against the hard computer', unit: 'wins' },
   { id: 'dark',    name: 'Dark Matter', need: 1, f: 'clears', text: 'Win a frame with it by clearing the table in one visit', unit: 'clears' },
 ];
 const TIER_IX = { gold: 0, plat: 1, diamond: 2, dark: 3 };
@@ -8559,7 +8560,7 @@ function chalFrame(kind, won) {
   const M = L.mastery = L.mastery && typeof L.mastery === 'object' ? L.mastery : {};
   const m = M[cueKey] = M[cueKey] || {}, mi = (c, n) => { m[c] = (+m[c] || 0) + n; };
   mi('w', won ? 1 : 0); m.s = won ? (+m.s || 0) + 1 : 0; m.bs = Math.max(+m.bs || 0, m.s);
-  if (won && (kind === 'cpu_hard' || kind === 'online')) mi('big', 1);
+  if (won && kind === 'cpu_hard') mi('big', 1);
   if (won && f.visit >= 8) mi('clears', 1);
   chalSave(); chalChanged();
 }
