@@ -3052,8 +3052,9 @@ const stick = (() => {
 // A mastery finish is a material of its own (metal, gloss and a glow that moves, see finMat).
 function cueLook() {
   const mine = net.on && !net.spec ? game.turn === net.me : !net.spec && !game.cpu[game.turn];
-  const k = mine ? cueKey : net.on && !net.spec ? net.friendCue || 'classic' : 'classic';
-  const fin = mine ? finOf(k) : net.on && !net.spec ? net.friendFin || '' : '';
+  const sp = net.spec && game.players[game.turn] || {};   // spectators: the host sends both players' cues (section 9e)
+  const k = mine ? cueKey : net.spec ? sp.cue || 'classic' : net.on ? net.friendCue || 'classic' : 'classic';
+  const fin = mine ? finOf(k) : net.spec ? sp.fin || '' : net.on ? net.friendFin || '' : '';
   const t = cueTexFor(k, fin);
   if (fin) { const m = finMat(t, fin); if (stick.material !== m) stick.material = m; return; }
   const p = stick.userData.plain;
@@ -4643,7 +4644,7 @@ function fullState() {
   const rep = netEl('report');
   return { t: 'sync', seq: net.seq, rules: rulesSel.value, table: tableKey, opts: { ...OPTS }, cloth: clothKey, shotCount, balls: ballState(),
            game: { turn: game.turn, breaker: game.breaker, isBreak: game.isBreak, freeShot: game.freeShot, extraVisit: game.extraVisit,
-                   ballInHand: game.ballInHand, over: game.over, call: game.call, players: game.players.map((p, i) => ({ ...p, av: plAv(i) })), ...matchState(), ...puState() },
+                   ballInHand: game.ballInHand, over: game.over, call: game.call, players: game.players.map((p, i) => ({ ...p, av: plAv(i), ...plCue(i) })), ...matchState(), ...puState() },
            over, report: rep.innerHTML, foul: rep.classList.contains('foul') };
 }
 function netSend(msg) {
@@ -4710,7 +4711,7 @@ function applySync(s) {
   shotCount = s.shotCount;
   const g = s.game;
   Object.assign(game, { turn: g.turn, breaker: g.breaker, isBreak: g.isBreak, freeShot: g.freeShot, extraVisit: !!g.extraVisit, ballInHand: g.ballInHand, over: g.over, call: cleanCall(g.call) });
-  game.players = g.players.map((p, i) => ({ name: cleanName(p.name, 'Player ' + (i + 1)), group: p.group, frames: p.frames | 0, av: avClean(p.av) }));
+  game.players = g.players.map((p, i) => ({ name: cleanName(p.name, 'Player ' + (i + 1)), group: p.group, frames: p.frames | 0, av: avClean(p.av), ...cueClean(p) }));
   if ((g.puSeed | 0) !== game.puSeed) { acct.tainted = false; acct.troll = trollOn(); acctFrameStart(); net.rematch = [false, false]; }   // a new frame (its seed is new): the admin mark and your frame's numbers start clean, as in newFrame
   takeMatch(g); takePU(g);
   shotFx = NO_FX;
@@ -4739,6 +4740,7 @@ function onData(m) {
       case 'ping':
         if (net.spec) {   // the host's ping says whether the other player is there right now (section 9e)
           if (typeof m.away === 'boolean' && m.away !== net.watchers.away) { net.watchers.away = m.away; updateUI(); }
+          if (Array.isArray(m.cues)) game.players.forEach((p, i) => Object.assign(p, cueClean(m.cues[i])));   // and both players' cues
           break;
         }
         if (net.friendSigned !== !!m.signed) { net.friendSigned = !!m.signed; lobbyBroadcast(); lobbyRender(true); }
@@ -5220,9 +5222,13 @@ function specTick(now) {
   net.lastSpecPing = now;
   for (const s of [...net.specs]) {
     if (now - s.heard > 12000) { specDrop(s); continue; }
-    if (s.ready && s.conn.open) { try { s.conn.send({ t: 'ping', away: specAway() }); } catch (e) {} }
+    if (s.ready && s.conn.open) { try { s.conn.send({ t: 'ping', away: specAway(), cues: [0, 1].map(plCue) }); } catch (e) {} }
   }
 }
+// Host: which cue (and mastery finish) each player is using, so spectators see them on each shot (cueLook)
+const plCue = i => i === net.me ? { cue: cueKey, fin: finOf(cueKey) } : { cue: net.friendCue || 'classic', fin: net.friendFin || '' };
+// Spectator: only cues and finishes this page knows
+const cueClean = c => ({ cue: c && CUES[c.cue] ? c.cue : 'classic', fin: c && (c.fin in TIER_IX || c.fin === 'owner') ? c.fin : '' });
 // Host: is the other player gone right now? (sent with every ping too, so spectators never keep a stale answer)
 const specAway = () => !!(net.started && !net.pending && !net.connected);
 // Host: tell everyone who's watching (and the spectators whether the other player is still there)
