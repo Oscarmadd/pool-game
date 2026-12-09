@@ -8125,15 +8125,18 @@ async function acctFrameEnd() {
 // agree on the winner, so whichever game reports first asks again a few seconds later to see how it went.
 // Frames that don't count (acctBlocked, opponent not signed in) never get here, so they never touch the rating.
 async function acctRate(won, frame, opp, note) {
-  if (!opp || !acct.user || opp === acct.user.id) return;
+  if (!opp || !acct.user || opp === acct.user.id) { acctLog('online', won, 'rating not sent (no opponent account)'); return; }
   const shown = note.textContent;
   for (const wait of [0, 3000, 6000, 12000]) {
     if (wait) await new Promise(r => setTimeout(r, wait));
     let res;
     try { res = await acct.sb.rpc('report_match', { game: frame, opp, won }); } catch (e) { res = { error: e }; }
     if (res.error) {
-      if (!wait && /report_match|function|schema cache/i.test(res.error.message || '')) return;   // the database hasn't had the rating update yet
-      console.warn('rating:', res.error.message || res.error); return;
+      // Most often the database hasn't had the rating update yet (supabase/migrations/20261208150000_elo.sql)
+      const msg = res.error.message || String(res.error);
+      console.warn('rating:', msg);
+      acctLog('online', won, /report_match|schema cache|could not find the function/i.test(msg) ? 'rating not saved: ratings aren\'t set up in the database yet' : 'rating not saved: ' + msg);
+      return;
     }
     const d = res.data || {};
     if (d.status === 'rated') {
