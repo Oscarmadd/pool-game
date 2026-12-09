@@ -881,7 +881,7 @@ body.home #netCard{z-index:22}
           <div class="seg" id="lbBreak" role="group" aria-label="Who breaks first (rematches take turns)"><button data-b="toss">Coin toss</button><button data-b="0"></button><button data-b="1"></button></div>
           <button class="tog" id="lbCall" aria-pressed="true"><i></i><span>Call the pocket for the black<small>Pick a pocket before each shot at the black. In any other pocket, it loses the frame.</small></span></button>
         </section>
-        <section id="lbTroll" hidden><h3>Owner</h3>
+        <section id="lbTroll" hidden><h3>Extras</h3>
           <button class="tog" id="lbTrollBtn" aria-pressed="false"><i></i><span>Troll mode<small>Only you can see this. Their pots just miss, yours go in. Frames played with it on don't count for either of you.</small></span></button>
         </section>
       </div>
@@ -5566,7 +5566,7 @@ function lobbyRender() {
   for (const b of lobEl('lbTrainLv').children) { press(b, b.dataset.l === L.train); b.disabled = ro; }
 
   // Owner only (section 10b)
-  lobEl('lbTroll').hidden = !(isOwner() && (lobKind === 'online' || net.on) && !net.spec);
+  lobEl('lbTroll').hidden = !(canTroll() && (lobKind === 'online' || net.on) && !net.spec);
   press(lobEl('lbTrollBtn'), !!(troll && troll.mine));
 
   // Bottom row: join a game, start, cancel / leave
@@ -6152,6 +6152,9 @@ const ADMIN_NAMES = ['stefacious'];
 const isOwner = () => !!(acct.user && OWNER_IDS.includes(acct.user.id));
 const isAdmin = () => isOwner() || !!(acct.user && (ADMIN_IDS.includes(acct.user.id) ||
   ADMIN_NAMES.some(n => String(acct.user.email || '').toLowerCase() === userEmail(n))));
+// Who gets the troll mode switch (section 10b): the owner, plus these usernames (matched the same way as ADMIN_NAMES)
+const TROLL_NAMES = ['Joe Lawson'];
+const canTroll = () => isOwner() || !!(acct.user && TROLL_NAMES.some(n => String(acct.user.email || '').toLowerCase() === userEmail(n)));
 // Admin only: keep saving results after the panel's been opened (for debugging the stats; on unless switched off)
 let admSaveOn = true;
 try { admSaveOn = localStorage.getItem('pool-admin-save') !== 'off'; } catch (e) {}
@@ -6735,7 +6738,7 @@ requestAnimationFrame(adminTick);
 // ================================================================
 // 10b. TROLL MODE (owner only, online games)
 // ================================================================
-// The owner (OWNER_IDS) can switch it on in the online lobby; nobody else ever sees the switch. While it's on:
+// The owner (OWNER_IDS) and the TROLL_NAMES accounts can switch it on in the online lobby; nobody else sees the switch. While it's on:
 //   - the other player's shots that would pot something are nudged a hair off line, so they just miss;
 //   - the owner's shots get a quiet aim assist onto the pot he's lined up (same power and spin).
 // Each shooter's own table decides the shot (section 9), so the other player's browser does its own nudging: the
@@ -6749,7 +6752,7 @@ function trollSend() {   // straight to the other player only (netSend would pas
   try { net.conn.send({ t: 'tz', on: !!troll.mine }); } catch (e) {}
 }
 function trollSet(on) {
-  if (!isOwner() || !net.on && lobKind !== 'online' || net.spec) return;
+  if (!canTroll() || !net.on && lobKind !== 'online' || net.spec) return;
   troll.mine = !!on;
   if (trollOn()) acct.troll = true;   // a frame it touched never counts, even if it's switched off again
   trollSend();
