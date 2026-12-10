@@ -3,6 +3,8 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-10', notes: [
+    ['change', 'Ball in hand after a foul is now your choice: put the white behind the baulk line and you get a free shot plus a second visit, or put it anywhere on the table and you get just the one shot. The table shows which part gives you what, and the banner says which you\'re getting as you move it.'],
+    ['change', 'Ball in hand is easier to spot: the view goes overhead whenever you can move the white, and a "Ball in hand · drag me" tag points at it. The white lifts off the cloth while you hold it and drops back down with a little bounce when you let go.'],
     ['change', 'Balls drop into pockets more naturally: a ball keeps the speed it went in with, so a soft pot tips over the edge and a firm one slams into the back of the pocket, then it drops, knocks against the sides and bounces on the bottom before it disappears.'],
     ['change', 'The table looks better: the balls are glossier and reflect the lamp above the table, the cloth has a fine nap you can see up close, each ball sits in a soft shadow on the cloth, and the wooden rails have a richer grain and a light varnish shine.'],
   ] },
