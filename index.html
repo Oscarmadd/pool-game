@@ -2124,7 +2124,8 @@ const netTex = canvasTexture(128, 128, (g, w, h) => {
 // Cushion cross-section, from the cloth up: [how far back from the nose line (m), height (m)]. The rubber is
 // undercut at the bottom and comes out to a rounded nose a little above the middle of a ball, then rolls
 // back over onto the flat top, like a real cushion. Visual only: the physics still uses the nose line.
-const CUSHION_PROFILE = [[0.0095, 0], [0.0062, 0.011], [0.0028, 0.021], [0.0006, 0.0275], [0, 0.0305], [0.0005, 0.0333], [0.0019, 0.0352], [0.0042, 0.036]];
+// The top comes up level with the top of the wooden rail, so no edge of wood shows above the cushion.
+const CUSHION_PROFILE = [[0.0095, 0], [0.0062, 0.011], [0.0028, 0.021], [0.0006, 0.0275], [0, 0.0305], [0.0005, 0.0338], [0.0019, 0.0368], [0.0042, 0.0392]];
 function cushionGeo(poly) {
   const P = poly.slice(); if (Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < 1e-7) P.pop();
   const n = P.length;
