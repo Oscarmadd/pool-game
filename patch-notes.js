@@ -3,6 +3,7 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-10', notes: [
+    ['new', 'The table now stands in a proper pool hall: wood-panelled walls with wall lamps, a bar with stools at one end, cue racks and a scoreboard at the other, windows, pictures, a wooden floor, turned legs under the table and a long lamp hanging over it. From the cue view you see the room behind the table instead of darkness.'],
     ['change', 'After you take a shot, the camera now stays at your cue angle for a moment so you can watch the white leave the cue, then gently starts following the balls.'],
     ['change', 'The cue no longer pops in and out: after the follow-through it draws back and fades away, and when it\'s time for the next shot it slides in from behind the white.'],
     ['change', 'The banner at the top is easier to follow: when it changes, the new line fades into place, a brass bar under the scoreboard slides across to whoever\'s turn it is, and a foul flashes the banner red for a moment so you can\'t miss it.'],

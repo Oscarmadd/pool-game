@@ -2129,6 +2129,325 @@ const apronMat = new THREE.MeshPhysicalMaterial({ map: woodTex, color: new THREE
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: new THREE.Color(0x1c1512).convertSRGBToLinear(), roughness: 1 }));
 floor.rotation.x = -Math.PI / 2; floor.position.y = -0.78; floor.receiveShadow = true;
 scene.add(floor);
+
+// ================================================================
+// THE ROOM: a dim pool hall round the table, so from the cue view you're standing somewhere rather than
+// looking into a black void. Everything here is still: it's drawn once into canvas textures, the walls are
+// unlit (their light is painted in), nothing casts a shadow, so it adds almost nothing to a frame. The long
+// lamp over the table fades out whenever the camera is above it (overhead view), so it never blocks the table.
+// ================================================================
+const ROOM_X = 4.3, ROOM_Z = 3.3, FLOOR_Y = -0.78, CEIL_Y = 1.95, ROOM_H = CEIL_Y - FLOOR_Y;
+const roomGroup = new THREE.Group();
+scene.add(roomGroup);
+{
+  // A little random generator with a fixed seed, so the room looks the same every time
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const tex = (w, h, draw) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+    return t;
+  };
+  // --- Floor: dark varnished boards (lit by the lamp, so the table's pool of light and its shadow land on it) ---
+  floor.material.map = tex(512, 512, (g, w, h) => {
+    const rows = 8, ph = h / rows;
+    for (let r = 0; r < rows; r++) {
+      let x = -rnd() * w;
+      while (x < w) {
+        const len = w * (0.45 + rnd() * 0.5), v = 44 + rnd() * 22;
+        for (const ox of [0, w]) {   // wrap so the tile repeats cleanly
+          g.fillStyle = `rgb(${v},${v * 0.66},${v * 0.42})`; g.fillRect(x - ox, r * ph, len, ph);
+          for (let k = 0; k < 10; k++) {   // grain along the board
+            g.fillStyle = `rgba(${rnd() < 0.5 ? '20,10,4' : '110,70,40'},${0.06 + rnd() * 0.08})`;
+            g.fillRect(x - ox, r * ph + rnd() * ph, len, 1 + rnd() * 2);
+          }
+          g.fillStyle = 'rgba(8,4,2,0.9)'; g.fillRect(x - ox, r * ph, 2, ph);   // board ends
+        }
+        x += len;
+      }
+      g.fillStyle = 'rgba(8,4,2,0.9)'; g.fillRect(0, r * ph, w, 2);   // gaps between boards
+    }
+  });
+  floor.material.map.wrapS = floor.material.map.wrapT = THREE.RepeatWrapping;
+  floor.material.map.repeat.set(12, 12);   // 30 m floor, so each board is about 2.5 m long and 30 cm wide
+  floor.material.color.set(0x8a7a70).convertSRGBToLinear();
+  floor.material.roughness = 0.75;
+  floor.material.needsUpdate = true;
+
+  // --- Walls. Each is one canvas, painted with: dark wood panelling up to waist height, a dark green
+  // patterned paper above, the warm pools of light from the wall lamps, and whatever hangs on that wall.
+  // px per metre is the same on every wall so things are the same size wherever they are.
+  const PPM = 150;
+  const WAIN = 1.0;                 // panelling height (m from the floor)
+  const SCONCE_Y = 1.75;            // wall lights, m from the floor
+  const wallTex = (len, decorate, sconces) => tex(Math.round(len * PPM), Math.round(ROOM_H * PPM), (g, w, h) => {
+    const Y = m => h - m * PPM;     // metres above the floor -> canvas y
+    // wallpaper: deep green with a faint stripe and diamond pattern
+    g.fillStyle = '#16231c'; g.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += 24) { g.fillStyle = 'rgba(255,230,180,0.025)'; g.fillRect(x, 0, 10, h); }
+    g.fillStyle = 'rgba(200,170,110,0.05)';
+    for (let y = 12; y < Y(WAIN); y += 42) for (let x = (y / 42 % 2) * 21; x < w; x += 42) {
+      g.beginPath(); g.moveTo(x, y - 5); g.lineTo(x + 4, y); g.lineTo(x, y + 5); g.lineTo(x - 4, y); g.fill();
+    }
+    // wood panelling below, with raised panels and a rail along the top
+    g.fillStyle = '#2e1a0e'; g.fillRect(0, Y(WAIN), w, h - Y(WAIN));
+    for (let i = 0; i < w * 0.6; i++) {
+      g.fillStyle = `rgba(${rnd() < 0.5 ? '10,4,1' : '90,52,26'},${0.05 + rnd() * 0.08})`;
+      g.fillRect(rnd() * w, Y(WAIN) + rnd() * (h - Y(WAIN)), 1, 8 + rnd() * 30);
+    }
+    const pw = 0.75 * PPM;
+    for (let x = 0.12 * PPM; x + pw <= w; x += pw + 0.12 * PPM) {
+      g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = 3; g.strokeRect(x, Y(WAIN - 0.14), pw, (WAIN - 0.32) * PPM);
+      g.strokeStyle = 'rgba(150,95,55,0.18)'; g.lineWidth = 2; g.strokeRect(x + 3, Y(WAIN - 0.14) + 3, pw - 6, (WAIN - 0.32) * PPM - 6);
+    }
+    g.fillStyle = '#4a2c16'; g.fillRect(0, Y(WAIN) - 6, w, 10);              // dado rail
+    g.fillStyle = 'rgba(255,210,150,0.12)'; g.fillRect(0, Y(WAIN) - 6, w, 2);
+    g.fillStyle = '#1a0f08'; g.fillRect(0, Y(0.12), w, 0.12 * PPM);          // skirting
+    g.fillStyle = '#3a2414'; g.fillRect(0, 0, w, 0.08 * PPM);                // cornice
+    decorate(g, w, h, Y);
+    // the wall lamps' light: a soft pool on the paper round each one, spilling up and down
+    g.globalCompositeOperation = 'lighter';
+    for (const sx of sconces) {
+      const x = sx * PPM, y = Y(SCONCE_Y);
+      for (const [r, a, dy] of [[0.9, 0.16, -0.25], [0.6, 0.18, 0.3], [0.25, 0.35, 0]]) {
+        const gr = g.createRadialGradient(x, y + dy * PPM, 0, x, y + dy * PPM, r * PPM);
+        gr.addColorStop(0, `rgba(255,170,90,${a})`); gr.addColorStop(1, 'rgba(255,170,90,0)');
+        g.fillStyle = gr; g.fillRect(x - r * PPM, y + (dy - r) * PPM, 2 * r * PPM, 2 * r * PPM);
+      }
+    }
+    g.globalCompositeOperation = 'source-over';
+    // the room gets darker towards the ceiling and the corners, and a little lighter low down near the table
+    let gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, 'rgba(0,0,0,0.6)'); gr.addColorStop(0.45, 'rgba(0,0,0,0.22)'); gr.addColorStop(1, 'rgba(0,0,0,0.35)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    gr = g.createLinearGradient(0, 0, w, 0);
+    gr.addColorStop(0, 'rgba(0,0,0,0.5)'); gr.addColorStop(0.25, 'rgba(0,0,0,0)'); gr.addColorStop(0.75, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.5)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+  // Things on the walls, painted flat
+  const frame = (g, x, y, fw, fh, inner) => {   // a picture in a gilt frame (x, y, sizes in px)
+    g.fillStyle = '#5a4020'; g.fillRect(x - 8, y - 8, fw + 16, fh + 16);
+    g.fillStyle = 'rgba(255,220,150,0.15)'; g.fillRect(x - 8, y - 8, fw + 16, 3);
+    g.fillStyle = '#100c08'; g.fillRect(x, y, fw, fh);
+    inner(g, x, y, fw, fh);
+  };
+  const landscape = (g, x, y, fw, fh) => {      // a murky old painting: sky, hills, a lighter horizon
+    const gr = g.createLinearGradient(0, y, 0, y + fh);
+    gr.addColorStop(0, '#3a3a30'); gr.addColorStop(0.55, '#6a5a3a'); gr.addColorStop(0.6, '#2c3020'); gr.addColorStop(1, '#1a1c12');
+    g.fillStyle = gr; g.fillRect(x, y, fw, fh);
+    g.fillStyle = '#20241a'; g.beginPath(); g.moveTo(x, y + fh * 0.62);
+    for (let i = 0; i <= 8; i++) g.lineTo(x + fw * i / 8, y + fh * (0.5 + 0.12 * Math.sin(i * 1.7)));
+    g.lineTo(x + fw, y + fh); g.lineTo(x, y + fh); g.fill();
+  };
+  const portraitPic = (g, x, y, fw, fh) => {    // a dark portrait: just a head-and-shoulders shape
+    g.fillStyle = '#2a2016'; g.fillRect(x, y, fw, fh);
+    g.fillStyle = '#5a4630'; g.beginPath(); g.ellipse(x + fw / 2, y + fh * 0.38, fw * 0.17, fh * 0.15, 0, 0, 7); g.fill();
+    g.fillStyle = '#16100a'; g.beginPath(); g.ellipse(x + fw / 2, y + fh * 0.95, fw * 0.4, fh * 0.35, 0, Math.PI, 0); g.fill();
+  };
+  const ballsPic = (g, x, y, fw, fh) => {       // a print of a racked set of balls
+    g.fillStyle = '#163a26'; g.fillRect(x, y, fw, fh);
+    const cols = ['#c8a030', '#2a3a90', '#a02020', '#4a2a70', '#c05020', '#205a30', '#701a1a', '#111'];
+    let k = 0;
+    for (let row = 0; row < 4; row++) for (let i = 0; i <= row; i++) {
+      g.fillStyle = cols[k++ % cols.length]; g.beginPath();
+      g.arc(x + fw / 2 + (i - row / 2) * fw * 0.14, y + fh * 0.3 + row * fw * 0.12, fw * 0.065, 0, 7); g.fill();
+    }
+  };
+  // a cue rack: a wooden board with cues standing in it
+  const cueRack = (g, x, Y) => {
+    const w = 0.9 * PPM;
+    g.fillStyle = '#3c2210'; g.fillRect(x, Y(0.55), w, 0.07 * PPM); g.fillRect(x, Y(1.62), w, 0.06 * PPM);
+    for (let i = 0; i < 8; i++) {
+      const cx = x + (i + 0.5) * w / 8;
+      g.strokeStyle = i % 3 ? '#b8935a' : '#8a5a30'; g.lineWidth = 6;   // butt
+      g.beginPath(); g.moveTo(cx, Y(0.56)); g.lineTo(cx, Y(1.0)); g.stroke();
+      g.strokeStyle = '#d8c090'; g.lineWidth = 3.5;                     // shaft
+      g.beginPath(); g.moveTo(cx, Y(1.0)); g.lineTo(cx, Y(1.68)); g.stroke();
+      g.fillStyle = '#ddd'; g.fillRect(cx - 2, Y(1.7), 4, 4);           // ferrule
+    }
+  };
+  // a chalkboard for scores
+  const chalkboard = (g, x, Y) => {
+    g.fillStyle = '#4a2c16'; g.fillRect(x - 8, Y(1.95) - 8, 0.8 * PPM + 16, 0.55 * PPM + 16);
+    g.fillStyle = '#1c2220'; g.fillRect(x, Y(1.95), 0.8 * PPM, 0.55 * PPM);
+    g.strokeStyle = 'rgba(230,230,220,0.35)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(x + 0.4 * PPM, Y(1.9)); g.lineTo(x + 0.4 * PPM, Y(1.46)); g.stroke();
+    for (let r = 0; r < 4; r++) for (const side of [0, 1]) {   // tally marks
+      const n = 1 + Math.floor(rnd() * 5), bx = x + 0.07 * PPM + side * 0.4 * PPM, by = Y(1.8) + r * 0.08 * PPM;
+      for (let i = 0; i < n; i++) { g.beginPath(); g.moveTo(bx + i * 7, by); g.lineTo(bx + i * 7, by + 0.05 * PPM); g.stroke(); }
+      if (n === 5) { g.beginPath(); g.moveTo(bx - 3, by + 0.045 * PPM); g.lineTo(bx + 32, by + 0.005 * PPM); g.stroke(); }
+    }
+  };
+  // the back bar: shelves of bottles lit from behind
+  const backBar = (g, x, Y, bw) => {
+    const gr = g.createLinearGradient(0, Y(2.2), 0, Y(1.0));
+    gr.addColorStop(0, '#2a1608'); gr.addColorStop(1, '#5a3010');
+    g.fillStyle = gr; g.fillRect(x, Y(2.2), bw, 1.2 * PPM);
+    g.globalCompositeOperation = 'lighter';
+    const glow = g.createLinearGradient(0, Y(2.1), 0, Y(1.1));
+    glow.addColorStop(0, 'rgba(255,150,60,0.03)'); glow.addColorStop(1, 'rgba(255,170,80,0.22)');
+    g.fillStyle = glow; g.fillRect(x, Y(2.2), bw, 1.2 * PPM);
+    g.globalCompositeOperation = 'source-over';
+    const cols = ['#5a2a0a', '#2a4a1a', '#7a5010', '#3a1a1a', '#8a7a50', '#1a3030', '#6a3a10'];
+    for (const sh of [1.12, 1.52, 1.92]) {
+      g.fillStyle = '#2a1608'; g.fillRect(x, Y(sh), bw, 6);   // shelf
+      for (let bx = x + 6; bx < x + bw - 14; bx += 13 + rnd() * 9) {
+        const bh = (0.2 + rnd() * 0.12) * PPM, bwid = 8 + rnd() * 5;
+        g.fillStyle = cols[Math.floor(rnd() * cols.length)];
+        g.fillRect(bx, Y(sh) - bh, bwid, bh * 0.7);                       // body
+        g.fillRect(bx + bwid * 0.3, Y(sh) - bh, bwid * 0.4, bh * 0.35);    // neck
+        g.fillStyle = 'rgba(255,220,160,0.35)'; g.fillRect(bx + 1.5, Y(sh) - bh * 0.68, 1.5, bh * 0.5);   // glint
+      }
+    }
+    g.strokeStyle = '#2a1608'; g.lineWidth = 10; g.strokeRect(x, Y(2.2), bw, 1.2 * PPM);
+  };
+  // a window at night: dark blue panes with a faint street glow
+  const nightWindow = (g, x, Y) => {
+    const ww = 0.9 * PPM, wh = 1.1 * PPM, y = Y(2.15);
+    const gr = g.createLinearGradient(0, y, 0, y + wh);
+    gr.addColorStop(0, '#0a0f1c'); gr.addColorStop(1, '#1c2236');
+    g.fillStyle = gr; g.fillRect(x, y, ww, wh);
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {   // distant street lights, blurry through the glass
+      const lx = x + ww * (0.2 + 0.3 * i + rnd() * 0.1), ly = y + wh * (0.65 + rnd() * 0.2), r = 12 + rnd() * 10;
+      const lg = g.createRadialGradient(lx, ly, 0, lx, ly, r);
+      lg.addColorStop(0, 'rgba(255,190,110,0.5)'); lg.addColorStop(1, 'rgba(255,190,110,0)');
+      g.fillStyle = lg; g.fillRect(lx - r, ly - r, 2 * r, 2 * r);
+    }
+    g.globalCompositeOperation = 'source-over';
+    g.strokeStyle = '#2a1a0e'; g.lineWidth = 10; g.strokeRect(x, y, ww, wh);
+    g.lineWidth = 5; g.beginPath(); g.moveTo(x + ww / 2, y); g.lineTo(x + ww / 2, y + wh); g.moveTo(x, y + wh / 2); g.lineTo(x + ww, y + wh / 2); g.stroke();
+    g.fillStyle = '#3a2414'; g.fillRect(x - 10, y + wh, ww + 20, 10);   // sill
+  };
+  const door = (g, x, Y) => {
+    g.fillStyle = '#24140a'; g.fillRect(x, Y(2.05), 0.9 * PPM, 2.05 * PPM);
+    g.strokeStyle = 'rgba(0,0,0,0.6)'; g.lineWidth = 3;
+    for (const [py, ph] of [[1.95, 0.8], [1.05, 0.9]]) for (const px of [0.08, 0.48]) g.strokeRect(x + px * PPM, Y(py), 0.34 * PPM, ph * PPM);
+    g.fillStyle = '#a08040'; g.beginPath(); g.arc(x + 0.8 * PPM, Y(1.0), 5, 0, 7); g.fill();
+    g.strokeStyle = '#3a2414'; g.lineWidth = 8; g.strokeRect(x - 4, Y(2.05) - 4, 0.9 * PPM + 8, 2.05 * PPM + 4);
+  };
+  const LX = 2 * ROOM_X, LZ = 2 * ROOM_Z, upAxisRoom = new THREE.Vector3(0, 1, 0);
+  // Each wall: its length, what's on it (positions in m along the wall, seen from inside the room), and its lamps
+  const walls = [
+    // the end wall past the foot of the table (x = +ROOM_X): the bar
+    { len: LZ, at: [ROOM_X, 0], ry: -Math.PI / 2, sconces: [0.7, LZ - 0.7],
+      draw: (g, w, h, Y) => backBar(g, 1.5 * PPM, Y, (LZ - 3.0) * PPM) },
+    // the end wall behind the head of the table (x = -ROOM_X): cue racks, the chalkboard, pictures
+    { len: LZ, at: [-ROOM_X, 0], ry: Math.PI / 2, sconces: [1.2, LZ - 1.2],
+      draw: (g, w, h, Y) => {
+        cueRack(g, 1.6 * PPM, Y); cueRack(g, (LZ - 2.5) * PPM, Y);
+        chalkboard(g, (LZ / 2 - 0.4) * PPM, Y);
+        frame(g, 0.35 * PPM, Y(2.0), 0.5 * PPM, 0.62 * PPM, portraitPic);
+        frame(g, (LZ - 0.85) * PPM, Y(2.0), 0.5 * PPM, 0.62 * PPM, ballsPic);
+      } },
+    // the long walls
+    { len: LX, at: [0, -ROOM_Z], ry: 0, sconces: [1.6, LX / 2, LX - 1.6],
+      draw: (g, w, h, Y) => {
+        nightWindow(g, (LX / 2 - 2.0) * PPM, Y); nightWindow(g, (LX / 2 + 1.1) * PPM, Y);
+        frame(g, 0.7 * PPM, Y(2.05), 0.8 * PPM, 0.55 * PPM, landscape);
+        frame(g, (LX - 1.5) * PPM, Y(2.05), 0.8 * PPM, 0.55 * PPM, landscape);
+      } },
+    { len: LX, at: [0, ROOM_Z], ry: Math.PI, sconces: [1.6, LX / 2, LX - 1.6],
+      draw: (g, w, h, Y) => {
+        door(g, (LX - 1.8) * PPM, Y);
+        frame(g, 2.4 * PPM, Y(2.0), 0.5 * PPM, 0.62 * PPM, portraitPic);
+        frame(g, (LX / 2 - 0.4) * PPM, Y(2.05), 0.8 * PPM, 0.55 * PPM, landscape);
+        frame(g, 0.8 * PPM, Y(2.0), 0.45 * PPM, 0.55 * PPM, ballsPic);
+      } },
+  ];
+  // wall lamps: a small brass bracket with a cream shade, and a glow round it
+  const glowTex = tex(64, 64, (g, w, h) => {
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,200,130,0.9)'); gr.addColorStop(0.25, 'rgba(255,170,90,0.35)'); gr.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+  const glowMat = new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const sconceShade = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 1.15, 0.7) });
+  const sconceGeo = new THREE.CylinderGeometry(0.05, 0.075, 0.11, 16, 1, true);
+  const bracketMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x3a2a14).convertSRGBToLinear() });
+  const bracketGeo = new THREE.BoxGeometry(0.02, 0.02, 0.12);
+  for (const wl of walls) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(wl.len, ROOM_H), new THREE.MeshBasicMaterial({ map: wallTex(wl.len, wl.draw, wl.sconces) }));
+    m.position.set(wl.at[0], FLOOR_Y + ROOM_H / 2, wl.at[1]); m.rotation.y = wl.ry;
+    roomGroup.add(m);
+    for (const s of wl.sconces) {
+      // the point on the wall, s metres from its left end as seen from inside, pulled 10 cm into the room
+      const along = new THREE.Vector3(1, 0, 0).applyAxisAngle(upAxisRoom, wl.ry), inward = new THREE.Vector3(0, 0, 1).applyAxisAngle(upAxisRoom, wl.ry);
+      const p = new THREE.Vector3(wl.at[0], FLOOR_Y + SCONCE_Y, wl.at[1]).addScaledVector(along, s - wl.len / 2);
+      const b = new THREE.Mesh(bracketGeo, bracketMat); b.position.copy(p).addScaledVector(inward, 0.06); b.rotation.y = wl.ry; roomGroup.add(b);
+      const sh = new THREE.Mesh(sconceGeo, sconceShade); sh.position.copy(p).addScaledVector(inward, 0.12); sh.position.y += 0.04; roomGroup.add(sh);
+      const gl = new THREE.Sprite(glowMat); gl.position.copy(sh.position).addScaledVector(inward, 0.02); gl.scale.set(0.7, 0.7, 1); roomGroup.add(gl);
+    }
+  }
+  // --- Ceiling: dark boards with beams. Faces down only, so from the overhead view (above it) it isn't drawn at all.
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(LX, LZ), new THREE.MeshBasicMaterial({ map: tex(512, 384, (g, w, h) => {
+    g.fillStyle = '#120c08'; g.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += w / 6) { g.fillStyle = '#1e140c'; g.fillRect(x, 0, 18, h); g.fillStyle = '#080503'; g.fillRect(x + 18, 0, 4, h); }
+    const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w * 0.35);   // a little light thrown up by the lamp
+    gr.addColorStop(0, 'rgba(255,190,120,0.18)'); gr.addColorStop(1, 'rgba(255,190,120,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  }) }));
+  ceil.rotation.x = Math.PI / 2; ceil.position.y = CEIL_Y;
+  roomGroup.add(ceil);
+  // --- The bar counter in front of the back bar, and a couple of stools ---
+  const counterMat = new THREE.MeshStandardMaterial({ map: woodTex, color: new THREE.Color(0x6a4a38).convertSRGBToLinear(), roughness: 0.5, envMap: roomEnv, envMapIntensity: 0.5 });
+  const topMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x2a160a).convertSRGBToLinear(), roughness: 0.3, envMap: roomEnv, envMapIntensity: 1.0 });
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.05, LZ - 3.2), counterMat);
+  counter.position.set(ROOM_X - 0.95, FLOOR_Y + 0.525, 0); roomGroup.add(counter);
+  const ctop = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.05, LZ - 3.0), topMat);
+  ctop.position.set(ROOM_X - 0.98, FLOOR_Y + 1.075, 0); roomGroup.add(ctop);
+  const brass = new THREE.MeshStandardMaterial({ color: new THREE.Color(0xb08a40).convertSRGBToLinear(), metalness: 1, roughness: 0.35, envMap: roomEnv, envMapIntensity: 1.2 });
+  const seatMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x3a1410).convertSRGBToLinear(), roughness: 0.6, envMap: roomEnv, envMapIntensity: 0.4 });
+  for (const z of [-0.7, 0, 0.7]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.72, 10), brass); post.position.set(ROOM_X - 1.55, FLOOR_Y + 0.36, z);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.03, 20), brass); base.position.set(ROOM_X - 1.55, FLOOR_Y + 0.015, z);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.01, 6, 24), brass); ring.rotation.x = Math.PI / 2; ring.position.set(ROOM_X - 1.55, FLOOR_Y + 0.3, z);
+    const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.17, 0.08, 24), seatMat); seat.position.set(ROOM_X - 1.55, FLOOR_Y + 0.76, z);
+    roomGroup.add(post, base, ring, seat);
+  }
+  // nothing in the room casts or catches the lamp's shadow, so the shadow map never has to include it
+  roomGroup.traverse(o => { o.castShadow = false; o.receiveShadow = false; });
+}
+// --- The lamp over the table: a long shade on two rods, glowing underneath. Built per table (see buildTable),
+// it fades out whenever the camera rises above it, so the overhead view always sees the whole table.
+const LAMP_Y = 0.75;   // bottom of the shade, m above the cloth
+const lampShellMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x10261a).convertSRGBToLinear(), metalness: 0.6, roughness: 0.35,
+                                                       envMap: roomEnv, envMapIntensity: 1.3, side: THREE.DoubleSide });
+const lampGlowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.0, 3.3, 2.4) });   // brighter than white: the tone mapping turns it into a warm glare
+const lampTrimMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0xb08a40).convertSRGBToLinear(), metalness: 1, roughness: 0.3, envMap: roomEnv, envMapIntensity: 1.2 });
+const lampMats = [lampShellMat, lampGlowMat, lampTrimMat];
+let lampGroup = null;
+function buildLamp(len) {
+  const g = new THREE.Group(), wid = 0.36, h = 0.13;
+  // a four-sided shade, narrower at the top: a 4-sided cylinder turned 45 degrees, then stretched to length
+  const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.5 * 0.62, 0.5, h, 4, 1, true), lampShellMat);
+  shell.rotation.y = Math.PI / 4; shell.position.y = LAMP_Y + h / 2;
+  const sGroup = new THREE.Group(); sGroup.add(shell); sGroup.scale.set(len * Math.SQRT2, 1, wid * Math.SQRT2);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(len * 0.62, 0.012, wid * 0.62), lampShellMat); top.position.y = LAMP_Y + h;
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(len - 0.03, wid - 0.03), lampGlowMat);
+  glow.rotation.x = Math.PI / 2; glow.position.y = LAMP_Y - 0.003;   // faces down: seen from below, not from above
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(len + 0.012, 0.012, wid + 0.012), lampTrimMat); trim.position.y = LAMP_Y + 0.004;   // brass band round the bottom edge (the glow sits just under it)
+  g.add(sGroup, top, glow, trim);
+  for (const x of [-len * 0.3, len * 0.3]) {   // rods up to the ceiling, with a little cap where they meet it
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, CEIL_Y - LAMP_Y - h, 6), lampTrimMat);
+    rod.position.set(x, (CEIL_Y + LAMP_Y + h) / 2, 0);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.03, 16), lampTrimMat); cap.position.set(x, CEIL_Y - 0.015, 0);
+    g.add(rod, cap);
+  }
+  return g;
+}
+// Called every frame before drawing: how much of the lamp to show for where the camera is
+function roomTick() {
+  if (!lampGroup) return;
+  const o = Math.min(1, Math.max(0, (LAMP_Y + 0.08 - camera.position.y) / 0.25));
+  lampGroup.visible = o > 0;
+  for (const m of lampMats) {
+    m.opacity = o;
+    const t = o < 1;
+    if (m.transparent !== t) { m.transparent = t; m.depthWrite = !t; m.needsUpdate = true; }
+  }
+}
 const holeMat = new THREE.MeshBasicMaterial({ color: 0x000000 });   // the bottom of the pocket, deep in shadow
 const POCKET_DEPTH = 0.13;   // how deep the pocket hole goes, so potted balls have somewhere to fall
 // inside wall of the hole: dark leather just below the cloth, fading to black further down, so you can see a
@@ -2182,6 +2501,20 @@ function buildTable() {
   apronShape.holes.push(new THREE.Path(pocketedOutline(CA, CB, 0).map(p => V2(...p))));   // hollow, so the pockets stay open
   const apron = layFlat(new THREE.ExtrudeGeometry(apronShape, { depth: 0.2, bevelEnabled: false, curveSegments: 16 }), apronMat, -0.205);
   apron.position.y = -0.205;
+  // --- Legs: turned wooden legs down to the floor (six on the long table) ---
+  const legH = -0.205 - FLOOR_Y;
+  const legProfile = [[0, 0], [0.075, 0], [0.08, 0.025], [0.062, 0.045], [0.05, 0.08], [0.066, 0.14], [0.07, 0.175], [0.05, 0.215],
+                      [0.041, 0.3], [0.05, 0.41], [0.06, 0.45], [0.075, 0.49], [0.075, legH], [0, legH]].map(([r, y]) => new THREE.Vector2(r, y));
+  const legGeo = new THREE.LatheGeometry(legProfile, 20);
+  const legXs = OA > 1.3 ? [-(OA - 0.16), 0, OA - 0.16] : [-(OA - 0.16), OA - 0.16];
+  for (const x of legXs) for (const z of [-(OB - 0.13), OB - 0.13]) {
+    const leg = new THREE.Mesh(legGeo, apronMat);
+    leg.position.set(x, FLOOR_Y, z); leg.castShadow = true; leg.receiveShadow = true;
+    tableGroup.add(leg);
+  }
+  // --- The lamp over it, sized to the table ---
+  lampGroup = buildLamp(Math.min(1.9, L * 0.72));
+  tableGroup.add(lampGroup);
 
   // --- Pockets: a dark hole you can see into, and a black leather liner wrapped round the cut-out ---
   for (const p of POCKETS) {
@@ -4935,6 +5268,7 @@ function frame(now) {
   updateFxVisuals(dt);
   callDraw(now);
   replayTick(dt);   // during a replay the balls show the recording, not the table
+  roomTick();       // the lamp over the table fades out when the camera is above it
   // Only draw when the picture would change (see viewChanged): lining up a shot, waiting for the computer
   // or reading the menu, the table often sits still for seconds and redrawing it 60 times a second kept the
   // graphics side of Chrome busy for nothing. The canvas keeps showing the last picture meanwhile.
