@@ -4475,9 +4475,17 @@ let frozen = false;        // while true the normal cue-view pose is left alone 
 // has dropped. It keeps facing the way you shot and only drifts round very slowly (capped at a few
 // degrees a second) if the balls all head off somewhere else, so it never swings about.
 // It stays down for at least CHASE_MIN, until everything has (nearly) stopped, but never past CHASE_MAX.
-// It first stays put at the shot angle for CHASE_STAY (long enough to watch the cue push through, draw
-// back and fade), then eases into following over CHASE_EASE so it never lurches off.
-const CHASE_STAY = 0.9, CHASE_EASE = 0.7;   // seconds
+// It first stays put at the shot angle, watching from where you shot, until the white or the ball it hit
+// is about to go off screen (past CHASE_EDGE of the way to the edge), then eases into following over
+// CHASE_EASE so it never lurches off. If they stop in view, the camera never moves at all.
+const CHASE_EDGE = 0.8, CHASE_EASE = 0.5;   // fraction of the way from screen centre to edge; seconds
+let chaseWakeAt = -1;                       // chaseTime when it started following (-1 = still holding the shot view)
+const chaseProj = new THREE.Vector3();
+function chaseNearEdge(b) {
+  if (!b || b.potted) return false;   // a ball dropping into a pocket can be watched from here
+  chaseProj.set(b.x, b.r, b.z).project(camera);
+  return chaseProj.z > 1 || Math.abs(chaseProj.x) > CHASE_EDGE || Math.abs(chaseProj.y) > CHASE_EDGE;
+}
 const CHASE_MIN = 1.2, CHASE_MAX = 7;   // seconds: always follow at least this long, never longer than that
 const CHASE_STOP = 0.12;                // a ball slower than this (m/s) counts as stopped and leaves the frame
 const POT_WATCH = 0.9;                  // seconds a potted ball stays in the frame while it drops
@@ -4486,7 +4494,7 @@ let chasing = false, chaseTime = 0, chaseR = 0;
 const chaseMoved = new Set(), chasePotAt = new Map();
 const chaseDir = new THREE.Vector3(), chaseWant = new THREE.Vector3(), chaseC = new THREE.Vector3(), chaseFlow = new THREE.Vector3();
 function startChase() {
-  chasing = true; chaseTime = 0; chaseR = 0;
+  chasing = true; chaseTime = 0; chaseR = 0; chaseWakeAt = -1;
   chaseMoved.clear(); chasePotAt.clear();
   chaseDir.set(aim.x, 0, aim.z);
   chaseC.set(cue.x, 0, cue.z);
@@ -4548,8 +4556,11 @@ function updateChase(dt) {
   const back = dist * Math.cos(elev), up = dist * Math.sin(elev);
   const ahead = 0.3 / (1 + chaseR * 6);           // look a little ahead of a lone ball, straight at a group
   // Hold the shot angle at first, then ease the follow in (0 = stay where you shot from, 1 = full follow)
-  const wake = smooth(CHASE_STAY, CHASE_STAY + CHASE_EASE, chaseTime);
-  if (wake === 0) return;
+  if (chaseWakeAt < 0) {
+    if (!chaseNearEdge(cue) && !chaseNearEdge(shot && shot.firstBall) && chaseTime < CHASE_MAX) return;
+    chaseWakeAt = chaseTime;
+  }
+  const wake = smooth(chaseWakeAt, chaseWakeAt + CHASE_EASE, chaseTime);
   const follow = 1 - Math.exp(-dt * 5 * wake);    // bigger number = camera sticks closer to the action (lower = calmer)
   chaseWant.set(chaseC.x - chaseDir.x * back, cue.r + up, chaseC.z - chaseDir.z * back);
   cuePose.pos.lerp(chaseWant, follow);
