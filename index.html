@@ -25,6 +25,9 @@ button[aria-pressed=true]{border-color:var(--brass);color:var(--brass)}
 select{font:600 16px "Barlow Condensed",sans-serif;color:var(--ink);background:#2a2520;border:1px solid #3d352d;border-radius:8px;min-height:44px;padding:0 10px}
 select:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 #stage{position:relative;flex:1;touch-action:none;cursor:crosshair}
+#handTag{position:absolute;left:0;top:0;z-index:3;pointer-events:none;white-space:nowrap;font:600 12px/1 system-ui,sans-serif;color:#fff;
+  background:rgba(10,20,15,.78);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 9px;opacity:0;transition:opacity .25s}
+#handTag::after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:rgba(10,20,15,.78)}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(18,16,14,.86);padding:7px 16px;border-radius:8px;pointer-events:none;text-align:center;max-width:calc(100% - 136px);display:flex;flex-direction:column;gap:1px}
 #turnText{font:700 18px/1.2 "Barlow Condensed",sans-serif;color:var(--ink);letter-spacing:.01em}
@@ -1023,13 +1026,19 @@ function applySpec(key) {
 //
 // judge() returns { result, msg, foul?, cue? } where result is one of:
 //   'continue' – same player shoots again      'switch' – other player's turn
-//   'foul'     – other player's turn with a free shot and a second visit to follow (cue: 'baulk' = must play from baulk,
-//                'baulk-optional' = play from where it lies or move it into baulk)
+//   'foul'     – other player's turn with a free shot and a second visit to follow (cue: 'baulk' = the white comes out,
+//                'baulk-optional' = it may be played from where it lies). Either way they get ball in hand with a choice:
+//                behind the baulk line keeps the free shot + 1 visit, anywhere else gives the free shot only (see handPick)
 //   'win' / 'lose' – the shooter wins or loses the frame      'rerack' – set up again, same player breaks
 
 const groupOf = n => n === 8 ? 'black' : n < 8 ? 'A' : 'B';      // A = 1-7 (reds/spots), B = 9-15 (yellows/stripes)
 const ballsLeft = grp => balls.filter(b => !b.potted && b.n !== 0 && groupOf(b.n) === grp).length;
 const baulkX = () => -HX + L / 5;   // the baulk line: a fifth of the way up from the bottom cushion
+// Ball in hand after a foul: put the white behind the baulk line for the free shot + 1 visit, or anywhere on the
+// table for the free shot only. game.ballInHand is 'pick' while that choice is open, or 'pick-lies' when the white
+// may also be played from where it lies and hasn't been touched yet (that keeps the second visit too).
+const handPick = () => game.ballInHand === 'pick' || game.ballInHand === 'pick-lies';
+const handOne = () => game.ballInHand === 'pick' && cue.x > baulkX();   // placed past the line: one shot only
 
 const RULESETS = {
   blackball: {
@@ -1395,7 +1404,7 @@ const myTurn = () => net.on ? !net.spec && net.connected && game.turn === net.me
 // Where the camera should be for the next shot: overhead if the white has to be placed, or if it's
 // your friend's turn online or the computer's (you watch from above while they play); otherwise down on the shot.
 // On the black with no pocket called yet it's overhead too, so the pocket can be picked (it goes down once one is called).
-const nextView = () => (net.on && game.turn !== net.me) || cpuAt(game.turn) || (game.ballInHand && game.ballInHand !== 'baulk-optional')
+const nextView = () => (net.on && game.turn !== net.me) || cpuAt(game.turn) || game.ballInHand
   || (needCall() && game.call < 0) ? 'top' : 'cue';
 
 function newFrame(breaker) {
@@ -1426,6 +1435,7 @@ function applyVerdict(v) {
   game.isBreak = false;
   game.freeShot = false;
   game.ballInHand = null;
+  if (shot && shot.one) game.extraVisit = false;   // they took ball in hand anywhere: that was their only shot
   if (cue.potted) {
     respawnCue();
     if (!RULE.baulk) game.ballInHand = 'anywhere';   // free play: after a scratch, put the white where you like
@@ -1457,9 +1467,14 @@ function applyVerdict(v) {
     // A player already on the black gets the free shot but only the one visit.
     const themOnBlack = !!them.group && ballsLeft(them.group) === 0;
     game.extraVisit = !themOnBlack;
-    game.ballInHand = v.cue === 'baulk' || v.cue === 'baulk-optional' ? v.cue : null;
+    // Ball in hand. On the black there's only one shot either way, so it's simply anywhere. Otherwise it's a choice:
+    // behind the baulk line for the free shot + 1 visit, or anywhere for the free shot only (handPick).
+    const hand = v.cue === 'baulk' || v.cue === 'baulk-optional';
     if (v.cue === 'baulk' && cue.x > baulkX()) respawnCue();
-    setReport('<strong>Foul – ' + v.foul + '.</strong> ' + them.name + (themOnBlack ? ' is on the black: free shot, one visit only.' : ' gets a free shot + 1 visit.'), true);
+    game.ballInHand = !hand ? null : themOnBlack ? 'anywhere'
+      : v.cue === 'baulk-optional' && cue.x > baulkX() ? 'pick-lies' : 'pick';
+    setReport('<strong>Foul – ' + v.foul + '.</strong> ' + them.name + (themOnBlack ? ' is on the black: ball in hand anywhere, one shot.'
+      : hand ? ' has ball in hand: behind the line for a free shot + 1 visit, or anywhere for one shot.' : ' gets a free shot + 1 visit.'), true);
   } else if (v.result === 'switch' && game.extraVisit) {
     // The first of the two visits has ended: the same player comes back for the second
     game.extraVisit = false;
@@ -1472,8 +1487,7 @@ function applyVerdict(v) {
   }
   if (v.result === 'continue') { game.fx = []; game.walls = []; }
   else dealPowerups();   // a new visit (or the second of two): fresh power-ups all round
-  // Next view: overhead only if the white has to be placed (or it's your friend's turn online). If moving
-  // it is optional (it can be played from where it lies) stay down on the shot; V still pops up to move it.
+  // Next view: overhead whenever you've got ball in hand (or it's your friend's turn online), so it's clear you can move it.
   pendingView = nextView();
   updateUI();
 }
@@ -1501,7 +1515,9 @@ function updateUI() {
     const grp = me.group ? (ballsLeft(me.group) ? 'on ' + RULE.groupNames[me.group] : 'on the black') : 'table open';
     t = me.name + (game.isBreak ? ' to break' : ' · ' + grp);
     if (needCall() && game.call >= 0) t += ' · black called: <em>' + pocketName(game.call) + '</em>';
-    if (game.freeShot) t += game.extraVisit ? ' · <em>free shot + 1 visit</em>' : ' · <em>free shot</em>';
+    if (game.freeShot && game.extraVisit && handOne()) t += ' · <em>ball in hand anywhere: one shot</em>';
+    else if (game.freeShot && game.extraVisit && handPick()) t += ' · <em>ball in hand: free shot + 1 visit</em>';
+    else if (game.freeShot) t += game.extraVisit ? ' · <em>free shot + 1 visit</em>' : ' · <em>free shot</em>';
     else if (game.extraVisit) t += ' · <em>+1 visit to come</em>';
   }
   if (typeof replay !== 'undefined' && replay && replay.on) t = 'Replay · last shot' + (replay.slow ? ' · <em>slow-mo</em>' : '');
@@ -1542,9 +1558,11 @@ function updateUI() {
     if (net.spec && net.watchers.away && state === 'aim') h.textContent = game.players[1].name + ' lost connection · waiting for them to come back';
   } else if (look) h.textContent = 'Just looking, no shooting · press T or Overview to get back down on your shot';
   else if (v === 'cue') h.textContent = 'Drag sideways to aim · drag down and let go to shoot · spin: tap the ball (W A S D) · ↑ ↓ or scroll: view height' + (game.ballInHand ? ' · V moves the white' : '');
-  else if (game.ballInHand) h.textContent = game.ballInHand === 'baulk-optional'
-      ? 'Drag the white back into baulk if you want · press anywhere else to get down on the shot'
-      : 'Drag the white to place it' + (game.ballInHand === 'baulk' ? ' behind the baulk line' : '') + ' · press anywhere else to get down on the shot';
+  else if (game.ballInHand) h.textContent = handPick() && game.extraVisit
+      ? 'Ball in hand: drag the white · behind the line = free shot + 1 visit, past it = one shot · press anywhere else to get down on the shot'
+      : game.ballInHand === 'baulk-optional'
+      ? 'Ball in hand: drag the white back into baulk if you want · press anywhere else to get down on the shot'
+      : 'Ball in hand: drag the white to place it' + (game.ballInHand === 'baulk' ? ' behind the baulk line' : ' anywhere') + ' · press anywhere else to get down on the shot';
   else h.hidden = true;
   if (typeof replay !== 'undefined' && replay) replayUI(h);
   if (typeof trainUI !== 'undefined') trainUI(h, v, look);
@@ -2622,6 +2640,7 @@ function shoot() {
   // ps = the admin panel's max power setting; it's sent with the shot so your friend's table plays it the same
   const p = { ax: aim.x, az: aim.z, power, sx: spin.x, sy: spin.y, ps: admin.powerScale, brk: game.isBreak ? 1 : 0 };
   if (needCall()) p.call = game.call;   // on the black: the called pocket goes with the shot (section 12b)
+  if (handOne() && game.extraVisit) p.one = 1;   // ball in hand taken past the baulk line: this is their only shot
   // Power-ups switched on for this shot travel with it, so both tables play it the same way
   if (game.fx.length) {
     p.fx = [...game.fx];
@@ -2658,7 +2677,7 @@ function strike(p) {
   seedAim(p);   // decides where the cue points for the next shot
   shot = { number: ++shotCount, power: Math.round(p.power * 100), firstHit: null, potted: [], cushions: 0,
            cuePotted: false, isBreak: game.isBreak, freeShot: game.freeShot, crossed: new Set(),
-           call: cleanCall(p.call), blackPocket: -1 };
+           call: cleanCall(p.call), blackPocket: -1, one: !!p.one };
   state = 'moving'; power = 0; updatePower();
   physTime = 0; physShown = 0;
   game.ballInHand = null;
@@ -3475,7 +3494,7 @@ el.addEventListener('pointerdown', e => {
     // offset from the pointer as when you picked it up, so it never jumps under your finger.
     if (p && canPlace() && nearCue(e)) {
       placing = true; el.style.cursor = 'grabbing';
-      hand.dx = cue.x - p.x; hand.dz = cue.z - p.z;
+      hand.dx = cue.x - p.x; hand.dz = cue.z - p.z; hand.ox = cue.x; hand.oz = cue.z; hand.grabbed = true;
       el.setPointerCapture(e.pointerId);
       placeCue(p);
       return;
@@ -3556,7 +3575,7 @@ const canPlace = () => !!game.ballInHand;
 // hand: the ball-in-hand drag. dx/dz = offset from the pointer to the white when it was picked up,
 // ghost = where the pointer is asking for (shown faintly when the white can't go exactly there),
 // hover = the pointer is over the white (it glows a little brighter).
-const hand = { dx: 0, dz: 0, ghost: null, hover: false };
+const hand = { dx: 0, dz: 0, ox: 0, oz: 0, ghost: null, hover: false, grabbed: false, lift: 0, lv: 0 };
 // Is the pointer close enough on screen to pick up the white? Measured in pixels so it's as easy on a
 // small phone as on a big monitor, and a bit more forgiving for a finger than for a mouse.
 const cueScreen = new THREE.Vector3();
@@ -3572,7 +3591,7 @@ function nearCue(e) {
 // The part of the bed the white may go in: behind the baulk line, or anywhere
 function handArea() {
   const r = cue.r;
-  return { x0: -HX + r, x1: game.ballInHand === 'anywhere' ? HX - r : baulkX(), z0: -HZ + r, z1: HZ - r };
+  return { x0: -HX + r, x1: game.ballInHand === 'anywhere' || handPick() ? HX - r : baulkX(), z0: -HZ + r, z1: HZ - r };
 }
 // Nearest legal spot to (x, z): inside the area and not touching another ball. Overlaps are pushed
 // straight out from the ball in the way, so the white slides round balls instead of sticking.
@@ -3611,7 +3630,11 @@ function placeCue(p) {
   const want = { x: p.x + hand.dx, z: p.z + hand.dz };
   const q = freeSpot(want.x, want.z);
   if (!q) return;
+  const one = handOne(), pick = game.ballInHand;
   cue.x = q.x; cue.z = q.z;
+  // Played from where it lay until now: once it's really moved it's an ordinary choice (past the line = one shot)
+  if (pick === 'pick-lies' && Math.hypot(q.x - hand.ox, q.z - hand.oz) > cue.r * 0.3) game.ballInHand = 'pick';
+  if (handOne() !== one || game.ballInHand !== pick) updateUI();   // the banner says which you're getting
   // the ghost shows where you're pointing when the white has had to stop short or slide round a ball
   hand.ghost = Math.hypot(want.x - q.x, want.z - q.z) > cue.r * 0.6 ? want : null;
 }
@@ -3631,33 +3654,105 @@ handRing.rotation.x = -Math.PI / 2; handRing.renderOrder = 1; scene.add(handRing
 const handGhost = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16),
   new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.28, depthWrite: false }));
 handGhost.renderOrder = 2; scene.add(handGhost);
-let handFade = 0;
+// With the baulk-or-anywhere choice (handPick) the rest of the bed gets its own wash, and each part is labelled
+// on the cloth with what you'd get for putting the white there
+const handGlow2 = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+  new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
+handGlow2.rotation.x = -Math.PI / 2; handGlow2.renderOrder = 1; scene.add(handGlow2);
+function handLabel(big, small) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 200;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '800 92px system-ui, sans-serif'; g.fillText(big, 256, 70);
+  g.font = '600 44px system-ui, sans-serif'; g.fillText(small, 256, 158);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 200 / 512),
+    new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.renderOrder = 1; m.visible = false; scene.add(m);
+  return m;
+}
+const handLabels = [handLabel('2 SHOTS', 'behind the line'), handLabel('1 SHOT', 'anywhere')];
+// "Ball in hand" tag over the white, until you first pick it up
+const handTag = document.createElement('div');
+handTag.id = 'handTag'; handTag.textContent = 'Ball in hand · drag me';
+stage.appendChild(handTag);
+const tagPos = new THREE.Vector3();
+let handFade = 0, handTurn = '';
 const handAxis = new THREE.Vector3(), handQ = new THREE.Quaternion();
+const HAND_LIFT = 0.75;   // how high the white is held, in ball radii
 function updateHand(dt) {
+  dt = Math.max(0, dt);   // (the frame clock can step back a touch when the frame cap resets it)
   const on = !!game.ballInHand && state === 'aim' && !game.over && !cue.potted && view === 'top' && !looking && !pendingView && !(replay && replay.on);
   handFade += Math.sign((on ? 1 : 0) - handFade) * Math.min(Math.abs((on ? 1 : 0) - handFade), dt * 5);
+  // A new ball in hand (another shot or another player): show the tag again
+  const turnKey = game.ballInHand ? shotCount + ':' + game.turn : '';
+  if (turnKey !== handTurn) { handTurn = turnKey; hand.grabbed = false; }
   if (game.ballInHand && state === 'aim' && !cue.potted) {
     // glide the white's mesh to its spot (quick, so it never feels laggy), rolling it as it moves
     const m = cue.mesh.position, dx = cue.x - m.x, dz = cue.z - m.z, d = Math.hypot(dx, dz);
+    // Held up off the cloth while it's being moved (yours, your friend's or the computer's), then dropped
+    // with a little bounce when it's let go
+    const held = placing || d > cue.r * 0.4;
+    if (held) { hand.lift += (1 - hand.lift) * (1 - Math.exp(-dt * 16)); hand.lv = 0; }
+    else if (hand.lift > 0 || hand.lv !== 0) {
+      hand.lv -= 90 * dt; hand.lift += hand.lv * dt / HAND_LIFT;
+      if (hand.lift <= 0) {
+        hand.lift = 0;
+        if (hand.lv < -2.5) { if (hand.lv < -6) play('knock', 0.15, Math.min(0.14, -hand.lv * 0.008), cue.x, cue.z); hand.lv = -hand.lv * 0.38; }
+        else hand.lv = 0;
+      }
+    }
     if (d > 1e-5) {
       const k = d > 0.5 ? 1 : 1 - Math.exp(-dt * (placing ? 30 : 14));
       const mx = dx * k, mz = dz * k;
-      handAxis.set(mz, 0, -mx).normalize();
-      handQ.setFromAxisAngle(handAxis, Math.hypot(mx, mz) / cue.r);
-      cue.mesh.quaternion.premultiply(handQ);
-      m.set(m.x + mx, cue.r, m.z + mz);
+      // a ball in the air doesn't roll: only turn it while it's near the cloth
+      if (hand.lift < 0.3) {
+        handAxis.set(mz, 0, -mx).normalize();
+        handQ.setFromAxisAngle(handAxis, Math.hypot(mx, mz) / cue.r);
+        cue.mesh.quaternion.premultiply(handQ);
+      }
+      m.x += mx; m.z += mz;
     }
-  }
+    m.y = cue.r * (1 + HAND_LIFT * hand.lift);
+  } else if (hand.lift || hand.lv) { hand.lift = hand.lv = 0; if (!cue.potted) cue.mesh.position.y = cue.r; }
   const vis = handFade > 0.001;
+  const pick = vis && handPick() && game.extraVisit;
   handGlow.visible = handEdge.visible = handRing.visible = vis;
+  handGlow2.visible = handLabels[0].visible = handLabels[1].visible = pick;
   handGhost.visible = vis && placing && !!hand.ghost;
+  // the tag: only for the player who can move it, and only until they've picked it up once
+  const tagOn = vis && myTurn() && !hand.grabbed && !placing;
+  if (tagOn) {
+    const r = el.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    tagPos.set(cue.mesh.position.x, cue.r * 2, cue.mesh.position.z).project(camera);
+    const sx = r.left - sr.left + (tagPos.x + 1) / 2 * r.width, sy = r.top - sr.top + (1 - tagPos.y) / 2 * r.height;
+    handTag.style.transform = `translate(${Math.round(sx)}px, ${Math.round(sy)}px) translate(-50%, calc(-100% - 16px))`;
+  }
+  const tagOp = tagOn ? String(Math.min(1, handFade)) : '0';
+  if (handTag.style.opacity !== tagOp) handTag.style.opacity = tagOp;
   if (!vis) return;
   const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 420);
   // Allowed area: a light wash over the part of the bed you can use (just the baulk end, or all of it)
-  const a = handArea(), x0 = a.x0 - cue.r, x1 = a.x1 + (game.ballInHand === 'anywhere' ? cue.r : 0);
+  const a = handArea(), all = game.ballInHand === 'anywhere' || handPick();
+  const x0 = a.x0 - cue.r, x1 = pick ? baulkX() : a.x1 + (all ? cue.r : 0);
   handGlow.scale.set(x1 - x0, 2 * HZ, 1);
   handGlow.position.set((x0 + x1) / 2, 0.0006, 0);
-  handGlow.material.opacity = handFade * (placing ? 0.11 : 0.06 + 0.03 * pulse);
+  const wash = placing ? 0.11 : 0.06 + 0.03 * pulse, one = handOne();
+  handGlow.material.opacity = handFade * wash * (pick && one ? 0.45 : 1);
+  if (pick) {
+    // the rest of the bed: one shot only. Whichever part the white is in is the brighter one.
+    const y0 = baulkX(), y1 = HX;
+    handGlow2.scale.set(y1 - y0, 2 * HZ, 1);
+    handGlow2.position.set((y0 + y1) / 2, 0.0006, 0);
+    handGlow2.material.opacity = handFade * wash * (one ? 0.8 : 0.35);
+    const w = Math.min(0.26, (baulkX() + HX) * 0.8);
+    handLabels[0].scale.setScalar(w);
+    handLabels[0].position.set((-HX + baulkX()) / 2, 0.0009, -HZ * 0.62);
+    handLabels[1].scale.setScalar(w);
+    handLabels[1].position.set((baulkX() + HX) / 2, 0.0009, -HZ * 0.62);
+    handLabels[0].material.opacity = handFade * (one ? 0.22 : 0.5);
+    handLabels[1].material.opacity = handFade * (one ? 0.5 : 0.22);
+  }
   // and a brighter edge along the baulk line, so it's clear where the white has to stay behind
   handEdge.visible = game.ballInHand !== 'anywhere';
   handEdge.scale.set(0.006, 2 * HZ, 1);
@@ -5002,7 +5097,12 @@ function onData(m) {
         if (myTurn() || state !== 'aim') break;
         aim = { x: m.ax, z: m.az }; power = m.power; updatePower(); setSpin(m.sx, m.sy);
         if (cleanCall(m.call) !== game.call) { game.call = cleanCall(m.call); updateUI(); }   // the pocket they've called for the black
-        if (game.ballInHand && !cue.potted) { cue.x = m.cx; cue.z = m.cz; }   // the mesh glides there (updateHand)
+        if (game.ballInHand && !cue.potted) {   // the mesh glides there (updateHand)
+          const one = handOne(), pick = game.ballInHand;
+          if (pick === 'pick-lies' && Math.hypot(m.cx - cue.x, m.cz - cue.z) > cue.r * 0.3) game.ballInHand = 'pick';
+          cue.x = m.cx; cue.z = m.cz;
+          if (handOne() !== one || game.ballInHand !== pick) updateUI();
+        }
         break;
       case 'shot':   // they've hit it: play the same shot on our table
         if (m.base !== net.seq || myTurn()) break;
@@ -6844,7 +6944,7 @@ function adminRefresh() {
   admEl('admBreak').checked = game.isBreak; admEl('admBreak').disabled = !edit;
   admEl('admFree').checked = game.freeShot; admEl('admFree').disabled = !edit;
   const hs = admEl('admHand');
-  const hands = RULE.baulk ? [['', 'None'], ['baulk', 'Behind baulk line'], ['baulk-optional', 'Optional (baulk)'], ['anywhere', 'Anywhere']] : [['', 'None'], ['anywhere', 'Anywhere']];
+  const hands = RULE.baulk ? [['', 'None'], ['baulk', 'Behind baulk line'], ['pick', 'Choice (baulk 2 / anywhere 1)'], ['pick-lies', 'Choice, or where it lies'], ['anywhere', 'Anywhere']] : [['', 'None'], ['anywhere', 'Anywhere']];
   if (hs.options.length !== hands.length) hs.innerHTML = hands.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
   hs.value = game.ballInHand || ''; hs.disabled = !edit;
   if (admEl('admBalls').children.length !== balls.length || admEl('admBalls').dataset.set !== RULE.ballSet) { adminBuildBalls(); admEl('admBalls').dataset.set = RULE.ballSet; }
@@ -7196,7 +7296,10 @@ function cpuSim(p, spot, lv, tgt, quick) {
     const g = { ...game, players: game.players.map(q => ({ ...q })) };
     const v = RULE.judge(s, g);   // on a copy of the game: judge() decides groups by changing it
     res.result = v.result;
-    res.v = cpuValue(v, s, g, lv);
+    // Ball in hand past the baulk line gives up the second visit (handPick), so value it without one
+    const ev = game.extraVisit;
+    if (spot && handPick() && spot.x > baulkX()) game.extraVisit = false;
+    try { res.v = cpuValue(v, s, g, lv); } finally { game.extraVisit = ev; }
     return res;
   } finally {
     balls.forEach((b, i) => { [b.x, b.z, b.vx, b.vz, b.ux, b.uz, b.side, b.potted] = saved[i]; });
@@ -7274,8 +7377,16 @@ function cpuSpots(lv) {
     const x = a.x0 + 0.01 + (a.x1 - a.x0 - 0.02) * i / 6, z = a.z0 + 0.01 + (a.z1 - a.z0 - 0.02) * j / 4;
     if (fits(x, z)) cands.push({ x, z, e: rate(x, z) * 0.95 });
   }
+  // With the choice of baulk (two visits) or anywhere (one), look round the baulk end properly too, and lean towards it
+  if (handPick() && game.extraVisit) {
+    for (let i = 0; i <= 3; i++) for (let j = 0; j <= 4; j++) {
+      const x = a.x0 + 0.01 + (baulkX() - a.x0 - 0.02) * i / 3, z = a.z0 + 0.01 + (a.z1 - a.z0 - 0.02) * j / 4;
+      if (fits(x, z)) cands.push({ x, z, e: rate(x, z) * 0.95 });
+    }
+    for (const c of cands) if (c.x > baulkX()) c.e *= 0.8;
+  }
   cands.sort((p, q) => q.e - p.e);
-  const out = game.ballInHand === 'baulk-optional' ? [null] : [];   // it may also be played from where it lies
+  const out = game.ballInHand === 'baulk-optional' || game.ballInHand === 'pick-lies' ? [null] : [];   // it may also be played from where it lies
   for (const c of cands) {
     if (out.length >= lv.spots) break;
     if (out.every(o => !o || Math.hypot(o.x - c.x, o.z - c.z) > 0.06)) out.push({ x: c.x, z: c.z });
@@ -7439,7 +7550,11 @@ function cpuNoisy(c, lv) {
 }
 function cpuPlay(c, lv) {
   const { ang, pw, sx, sy } = cpuNoisy(c, lv);
-  if (c.spot && game.ballInHand) { cue.x = c.spot.x; cue.z = c.spot.z; }   // the white glides over (see updateHand)
+  if (c.spot && game.ballInHand) {   // the white glides over (see updateHand)
+    if (game.ballInHand === 'pick-lies') game.ballInHand = 'pick';
+    cue.x = c.spot.x; cue.z = c.spot.z;
+    updateUI();
+  }
   // On the black it calls its pocket as it gets down on the shot: the one it's going for, or on a safety the
   // black's easiest pocket (a safety it chose is one it doesn't expect to pot the black with anyway)
   if (needCall()) { game.call = cleanCall(c.p.call) >= 0 ? c.p.call : cpuBlackPocket(); updateUI(); }
