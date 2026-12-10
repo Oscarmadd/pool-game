@@ -4475,7 +4475,10 @@ let frozen = false;        // while true the normal cue-view pose is left alone 
 // has dropped. It keeps facing the way you shot and only drifts round very slowly (capped at a few
 // degrees a second) if the balls all head off somewhere else, so it never swings about.
 // It stays down for at least CHASE_MIN, until everything has (nearly) stopped, but never past CHASE_MAX.
-const CHASE_MIN = 1.2, CHASE_MAX = 6;   // seconds: always follow at least this long, never longer than that
+// It first stays put at the shot angle for CHASE_STAY (long enough to watch the cue push through, draw
+// back and fade), then eases into following over CHASE_EASE so it never lurches off.
+const CHASE_STAY = 0.9, CHASE_EASE = 0.7;   // seconds
+const CHASE_MIN = 1.2, CHASE_MAX = 7;   // seconds: always follow at least this long, never longer than that
 const CHASE_STOP = 0.12;                // a ball slower than this (m/s) counts as stopped and leaves the frame
 const POT_WATCH = 0.9;                  // seconds a potted ball stays in the frame while it drops
 const CHASE_TURN = 0.12;                // max heading turn, radians per second (about 7°/s): keep it calm
@@ -4544,7 +4547,10 @@ function updateChase(dt) {
   const elev = 0.31 + 0.6 * Math.min(1, chaseR / 0.9);
   const back = dist * Math.cos(elev), up = dist * Math.sin(elev);
   const ahead = 0.3 / (1 + chaseR * 6);           // look a little ahead of a lone ball, straight at a group
-  const follow = 1 - Math.exp(-dt * 5);           // bigger number = camera sticks closer to the action (lower = calmer)
+  // Hold the shot angle at first, then ease the follow in (0 = stay where you shot from, 1 = full follow)
+  const wake = smooth(CHASE_STAY, CHASE_STAY + CHASE_EASE, chaseTime);
+  if (wake === 0) return;
+  const follow = 1 - Math.exp(-dt * 5 * wake);    // bigger number = camera sticks closer to the action (lower = calmer)
   chaseWant.set(chaseC.x - chaseDir.x * back, cue.r + up, chaseC.z - chaseDir.z * back);
   cuePose.pos.lerp(chaseWant, follow);
   chaseWant.set(chaseC.x + chaseDir.x * ahead, 0, chaseC.z + chaseDir.z * ahead);
