@@ -1841,7 +1841,7 @@ renderer.toneMappingExposure = 0.95;
 // so the table is lit evenly instead of having a bright hotspot in the middle
 const WARM = 0xffc98a;   // tungsten-bulb orange
 scene.add(new THREE.HemisphereLight(WARM, 0x2a1c12, 0.75));
-const lamp = new THREE.SpotLight(WARM, 1.05, 0, 0.55, 1, 1);
+const lamp = new THREE.SpotLight(WARM, 1.15, 0, 0.42, 1, 1);   // narrow enough that the cloth dims a touch towards the rails
 lamp.position.set(0, 6, 0);
 lamp.castShadow = true;
 lamp.shadow.mapSize.set(2048, 2048);
@@ -1852,6 +1852,30 @@ scene.add(lamp, lamp.target);
 // has, so this saves redrawing the whole table into it every frame. It looks exactly the same.
 renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.needsUpdate = true;
+// What the shiny things (balls, varnished wood, the cue) reflect: a dim bar room with a long lamp shade hanging
+// over the table and a few warm wall lights. It's drawn once at start-up into a small blurred map, so it costs
+// nothing per frame beyond one texture lookup on those materials. It also lifts the shady sides of the cushions.
+const roomEnv = (() => {
+  const sc = new THREE.Scene(), geo = new THREE.SphereGeometry(10, 32, 16), col = [];
+  for (let i = 0, p = geo.attributes.position; i < p.count; i++) {
+    const y = p.getY(i) / 10;
+    // ceiling dark brown, walls a little warmer near eye height, floor nearly black
+    const c = y > 0.5 ? [0.05, 0.035, 0.025] : y > -0.1 ? [0.11 - 0.08 * y, 0.075 - 0.05 * y, 0.05 - 0.03 * y] : [0.025, 0.02, 0.016];
+    col.push(...c);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  sc.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true })));
+  const glow = (w, h, c, x, y, z) => {
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(...c), side: THREE.DoubleSide }));
+    q.position.set(x, y, z); q.lookAt(0, 0, 0); sc.add(q);
+  };
+  glow(1.5, 0.35, [12, 9.6, 6.6], 0, 4.5, 0);   // the long lamp shade right above the table
+  for (const [x, z] of [[-6, 4], [5, -5], [7, 3], [-5, -6]]) glow(0.9, 0.6, [1.6, 1.05, 0.55], x, 1.4, z);   // wall lights round the bar
+  const pm = new THREE.PMREMGenerator(renderer);
+  const t = pm.fromScene(sc, 0.02).texture;
+  pm.dispose(); geo.dispose();
+  return t;
+})();
 
 // --- Procedural textures (drawn on a canvas, so no image files needed) ---
 function canvasTexture(w, h, draw, repeat) {
@@ -1866,14 +1890,29 @@ function canvasTexture(w, h, draw, repeat) {
 // Felt: flat colour with fine speckle so it reads as cloth, not plastic. The colour is the lobby's cloth pick.
 function drawFelt(g, w, h) {
   g.fillStyle = CLOTHS[clothKey].hex; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 9000; i++) {
-    g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.06)';
-    g.fillRect(Math.random() * w, Math.random() * h, 1, 1);
+  // soft cloudy patches where the nap lies a little differently (wrapped round so the tile has no seam)
+  for (let i = 0; i < 40; i++) {
+    const x = Math.random() * w, y = Math.random() * h, r = 80 + Math.random() * 160, a = 0.008 + Math.random() * 0.01;
+    const tone = Math.random() < 0.5 ? '255,255,255' : '0,0,0';
+    for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) {
+      const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+      gr.addColorStop(0, `rgba(${tone},${a})`); gr.addColorStop(1, `rgba(${tone},0)`);
+      g.fillStyle = gr; g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2);
+    }
+  }
+  // fine fibres: short strokes mostly running down the table, the way a brushed nap lies
+  for (let i = 0; i < 56000; i++) {
+    g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.07)';
+    g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2.5, 1);
   }
   // The Christmas cloth: a few faint snowflakes printed in the nap (drawn so they repeat without a seam)
   if (CLOTHS[clothKey].theme === 'xmas') {
     g.strokeStyle = 'rgba(255,255,255,0.13)'; g.lineWidth = 1.2; g.lineCap = 'round';
-    const flakes = [[40, 52, 9], [170, 30, 7], [110, 140, 10], [218, 176, 8], [60, 214, 7], [150, 236, 6]];
+    // the same six flakes on every 256-pixel square of the tile, nudged a little so the grid doesn't show
+    const flakes = [];
+    for (let tx = 0; tx < w; tx += 256) for (let ty = 0; ty < h; ty += 256)
+      for (const [fx, fy, r] of [[40, 52, 9], [170, 30, 7], [110, 140, 10], [218, 176, 8], [60, 214, 7], [150, 236, 6]])
+        flakes.push([fx + tx + (Math.random() - 0.5) * 40, fy + ty + (Math.random() - 0.5) * 40, r]);
     for (const [fx, fy, r] of flakes) for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) {
       const x = fx + ox, y = fy + oy;
       if (x < -r || x > w + r || y < -r || y > h + r) continue;
@@ -1889,7 +1928,15 @@ function drawFelt(g, w, h) {
     }
   }
 }
-const feltTex = canvasTexture(256, 256, drawFelt, 6);
+const feltTex = canvasTexture(1024, 1024, drawFelt, 1.5);
+// The weave's tiny bumps (grey = flat): the lamp catches them at low angles, so the cloth reads as cloth up close
+const feltBump = canvasTexture(256, 256, (g, w, h) => {
+  g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 16000; i++) {
+    const v = 96 + Math.floor(Math.random() * 64);
+    g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1);
+  }
+}, 7);
 function useCloth(k) {
   if (!CLOTHS[k] || k === clothKey) return;
   const themed = CLOTHS[k].theme !== CLOTHS[clothKey].theme;
@@ -1901,6 +1948,17 @@ function useCloth(k) {
 // Wood: dark walnut with long grain streaks running along the rail
 const woodTex = canvasTexture(1024, 256, (g, w, h) => {
   g.fillStyle = '#52280f'; g.fillRect(0, 0, w, h);
+  // broad bands of lighter and darker wood, like the growth rings seen along a plank
+  for (let y = 0; y < h; y += 4) {
+    const k = Math.sin(y * 0.11) * 0.5 + Math.sin(y * 0.037 + 1.3) * 0.5;
+    g.fillStyle = k > 0 ? `rgba(130,66,28,${0.12 * k})` : `rgba(18,6,1,${-0.18 * k})`;
+    g.fillRect(0, y, w, 4);
+  }
+  // tiny pores in the grain
+  for (let i = 0; i < 3000; i++) {
+    g.fillStyle = `rgba(15,5,0,${0.05 + Math.random() * 0.1})`;
+    g.fillRect(Math.random() * w, Math.random() * h, 3 + Math.random() * 8, 0.6);
+  }
   for (let i = 0; i < 140; i++) {
     // whole number of waves across the width, so the texture repeats without a visible seam
     const y = Math.random() * h, amp = 1 + Math.random() * 4, f = (1 + Math.floor(Math.random() * 3)) * 2 * Math.PI / w;
@@ -1963,14 +2021,53 @@ function pocketedOutline(a, b, grow, carve = false) {
 }
 
 // Materials are made once and shared by every table size
-const feltMat = new THREE.MeshStandardMaterial({ map: feltTex, roughness: 1, color: 0xffffff });
-const cushionMat = new THREE.MeshStandardMaterial({ map: feltTex, roughness: 1, color: 0xb4b4b4 });
-const woodMat = new THREE.MeshPhysicalMaterial({ map: woodTex, roughness: 0.6, clearcoat: 0.15, clearcoatRoughness: 0.5 });
-const pearl = new THREE.MeshStandardMaterial({ color: new THREE.Color(0xe9dfcc).convertSRGBToLinear(), roughness: 0.3, emissive: 0x1a1712 });
+const feltMat = new THREE.MeshStandardMaterial({ map: feltTex, bumpMap: feltBump, bumpScale: 0.0006, roughness: 1, color: 0xffffff });
+const cushionMat = new THREE.MeshStandardMaterial({ map: feltTex, bumpMap: feltBump, bumpScale: 0.0006, roughness: 1, color: 0xb4b4b4,
+                                                   envMap: roomEnv, envMapIntensity: 0.9 });
+// Varnished wood: a glossy clear coat that picks up the lamp, over a satin wood underneath
+const woodMat = new THREE.MeshPhysicalMaterial({ map: woodTex, color: new THREE.Color(0xe0c8b8).convertSRGBToLinear(), roughness: 0.6, clearcoat: 0.12, clearcoatRoughness: 0.35,
+                                                 envMap: roomEnv, envMapIntensity: 0.35 });
+const pearl = new THREE.MeshStandardMaterial({ color: new THREE.Color(0xe9dfcc).convertSRGBToLinear(), roughness: 0.25, emissive: 0x1a1712,
+                                               envMap: roomEnv, envMapIntensity: 1.2 });
+// A soft dark patch on the cloth right under each ball, where the ball blocks the light from all round the room.
+// Done in the cloth's own shader from the balls' positions, so it costs no extra objects or draws.
+const FELT_AO_MAX = 24;
+const feltAO = { value: Array.from({ length: FELT_AO_MAX }, () => new THREE.Vector4(0, -1, 0, 0)) }, feltAON = { value: 0 };
+feltMat.onBeforeCompile = sh => {
+  sh.uniforms.uBalls = feltAO; sh.uniforms.uBallN = feltAON;
+  sh.vertexShader = 'varying vec3 vFeltPos;\n' + sh.vertexShader.replace('#include <worldpos_vertex>',
+    '#include <worldpos_vertex>\nvFeltPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+  sh.fragmentShader = `varying vec3 vFeltPos;\nuniform vec4 uBalls[${FELT_AO_MAX}];\nuniform int uBallN;\n` + sh.fragmentShader.replace('#include <aomap_fragment>', `
+    #include <aomap_fragment>
+    {
+      float occ = 1.0;
+      for (int i = 0; i < ${FELT_AO_MAX}; i++) {
+        if (i >= uBallN) break;   // only as many balls as are on the table
+        vec4 b = uBalls[i];
+        float d = length(vFeltPos.xz - b.xz) / b.w;          // distance from under the ball, in ball radii
+        float lift = clamp(1.0 - (b.y - b.w) / b.w, 0.0, 1.0); // fades as a ball leaves the cloth (dropping into a pocket)
+        occ *= 1.0 - 0.6 * lift * (1.0 - smoothstep(0.15, 1.35, d));
+      }
+      reflectedLight.indirectDiffuse *= occ;
+      reflectedLight.directDiffuse *= mix(1.0, occ, 0.55);
+    }`);
+};
+// Copies the balls' places into the cloth shader just before the cloth is drawn
+function feltAOUpdate() {
+  let k = 0;
+  for (const b of balls) {
+    if (k >= FELT_AO_MAX) break;
+    const m = b.mesh;
+    if (!m || !m.visible || m.parent !== scene || b.potted && m.position.y < -b.r) continue;
+    feltAO.value[k++].set(m.position.x, m.position.y, m.position.z, b.r);
+  }
+  feltAON.value = k;
+}
 const spotMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x0e4630).convertSRGBToLinear() });
 const lineMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x4f8f6c).convertSRGBToLinear() });   // chalky baulk line
 const RAIL_H = 0.031, BEVEL = 0.006, RAIL_TOP = RAIL_H + 0.008;
-const apronMat = new THREE.MeshStandardMaterial({ map: woodTex, color: new THREE.Color(0x8a6a58).convertSRGBToLinear(), roughness: 0.7 });   // darker wood for the sides
+const apronMat = new THREE.MeshPhysicalMaterial({ map: woodTex, color: new THREE.Color(0x8a6a58).convertSRGBToLinear(), roughness: 0.6,
+                                                  clearcoat: 0.6, clearcoatRoughness: 0.25, envMap: roomEnv, envMapIntensity: 0.6 });   // darker wood for the sides
 
 // The room: a dark floor well below the table, so the cue view isn't floating in a black void
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: new THREE.Color(0x1c1512).convertSRGBToLinear(), roughness: 1 }));
@@ -1993,7 +2090,7 @@ function buildTable() {
   // --- Felt bed: the cushion rectangle with each pocket hole bitten out, so there's no cloth under the rail ---
   // (each pocket hole is drawn the same size as its drop, so grow = drop - r)
   const feltShape = new THREE.Shape(pocketedOutline(CA, CB, POCKETS[0].drop - POCKETS[0].r, true).map(p => V2(...p)));
-  layFlat(new THREE.ShapeGeometry(feltShape, 24), feltMat, 0);
+  layFlat(new THREE.ShapeGeometry(feltShape, 24), feltMat, 0).onBeforeRender = feltAOUpdate;
 
   // --- Cushions: extruded from their 4-corner outlines, with a soft rounded top edge ---
   const CUSHION_H = 0.036;
@@ -2182,7 +2279,8 @@ let placing = false;     // true while you're dragging the cue ball (ball in han
 
 function makeBall(n, x, z) {
   const r = n === 0 ? CUE_R : R, m = n === 0 ? T.cueMass : T.ballMass;
-  const mesh = new THREE.Mesh(ballGeo(r), new THREE.MeshPhysicalMaterial({ map: ballTexture(n), roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08 }));
+  const mesh = new THREE.Mesh(ballGeo(r), new THREE.MeshPhysicalMaterial({ map: ballTexture(n), roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.05,
+                                                                       envMap: roomEnv, envMapIntensity: 0.9 }));
   mesh.castShadow = true;
   // Turn the number spot to face up, then spin it a random amount so the rack looks natural
   mesh.quaternion.setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
@@ -3061,7 +3159,7 @@ const stick = (() => {
   // spread the texture by distance along the cue (Three spaces it by outline point instead)
   const pos = geo.attributes.position, uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setY(i, 1 + pos.getY(i) / CUE_LEN);
-  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: cueTexFor('classic'), roughness: 0.38 }));
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: cueTexFor('classic'), roughness: 0.38, envMap: roomEnv, envMapIntensity: 0.5 }));
   m.userData.plain = m.material;
   m.rotation.z = -Math.PI / 2;     // lay it flat, tip pointing along +x
   m.castShadow = true;
