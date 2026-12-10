@@ -2085,6 +2085,102 @@ const woodMat = new THREE.MeshPhysicalMaterial({ map: woodTex, color: new THREE.
                                                  envMap: roomEnv, envMapIntensity: 0.35 });
 const pearl = new THREE.MeshStandardMaterial({ color: new THREE.Color(0xe9dfcc).convertSRGBToLinear(), roughness: 0.25, emissive: 0x1a1712,
                                                envMap: roomEnv, envMapIntensity: 1.2 });
+// Diamonds: mother-of-pearl, slightly raised and glossy, set in a thin brass rim
+const pearlInlay = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(0xf0e6d6).convertSRGBToLinear(), roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.08,
+                                                    emissive: new THREE.Color(0x14121a), envMap: roomEnv, envMapIntensity: 1.4 });
+const inlayRim = new THREE.MeshStandardMaterial({ color: new THREE.Color(0xa88444).convertSRGBToLinear(), metalness: 1, roughness: 0.3, envMap: roomEnv, envMapIntensity: 1.3 });
+const DIAMOND_GEO = { pearl: new THREE.ConeGeometry(0.0062, 0.0014, 4), rim: new THREE.CylinderGeometry(0.0084, 0.0088, 0.0007, 4) };
+// Pockets: black leather. The shield over the rail has a row of stitching along each edge; the cup inside the
+// pocket has soft folds; at the bottom there's a net, just visible from above before it goes dark.
+const leatherTex = canvasTexture(512, 128, (g, w, h) => {
+  g.fillStyle = '#4a3a30'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9000; i++) {   // pebbled grain
+    g.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,235,210'},${0.04 + Math.random() * 0.06})`;
+    g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2);
+  }
+  for (const y of [0.3, 0.82]) {      // stitching: short pale dashes sunk into a faint groove
+    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(0, y * h - 2, w, 4);
+    for (let x = 0; x < w; x += 16) { g.fillStyle = 'rgba(225,200,160,0.9)'; g.fillRect(x + 2, y * h - 1.5, 10, 3); }
+  }
+});
+const shieldMat = new THREE.MeshStandardMaterial({ map: leatherTex, color: new THREE.Color(0x26201c).convertSRGBToLinear(), roughness: 0.55,
+                                                   envMap: roomEnv, envMapIntensity: 0.5 });
+const cupTex = canvasTexture(512, 128, (g, w, h) => {
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 12; i++) {      // soft folds round the cup (a whole number, so it wraps with no seam)
+    const x = i * w / 12, gr = g.createLinearGradient(x, 0, x + w / 12, 0);
+    gr.addColorStop(0, 'rgba(0,0,0,0.45)'); gr.addColorStop(0.35, 'rgba(0,0,0,0)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.25)'); gr.addColorStop(1, 'rgba(0,0,0,0.45)');
+    g.fillStyle = gr; g.fillRect(x, 0, w / 12, h);
+  }
+  for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(0,0,0,${0.05 + Math.random() * 0.1})`; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
+});
+const netTex = canvasTexture(128, 128, (g, w, h) => {
+  g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(120,108,95,1)'; g.lineWidth = 5;
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(w, h); g.moveTo(w, 0); g.lineTo(0, h); g.stroke();
+  g.fillStyle = 'rgba(140,128,110,1)';
+  for (const [x, y] of [[0, 0], [w, 0], [0, h], [w, h], [w / 2, h / 2]]) { g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); }   // knots
+}, 6);
+// Cushion cross-section, from the cloth up: [how far back from the nose line (m), height (m)]. The rubber is
+// undercut at the bottom and comes out to a rounded nose a little above the middle of a ball, then rolls
+// back over onto the flat top, like a real cushion. Visual only: the physics still uses the nose line.
+// The top comes up level with the top of the wooden rail, so no edge of wood shows above the cushion.
+const CUSHION_PROFILE = [[0.0095, 0], [0.0062, 0.011], [0.0028, 0.021], [0.0006, 0.0275], [0, 0.0305], [0.0005, 0.0338], [0.0019, 0.0368], [0.0042, 0.0392]];
+function cushionGeo(poly) {
+  const P = poly.slice(); if (Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) < 1e-7) P.pop();
+  const n = P.length;
+  let area = 0; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; area += a[0] * b[1] - b[0] * a[1]; }
+  const sg = area > 0 ? 1 : -1;
+  // outward normal of each edge (i -> i+1)
+  const en = P.map((a, i) => { const b = P[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [sg * dz / l, -sg * dx / l]; });
+  // at each corner: the mitred inward step (so a 1 cm inset is 1 cm from both edges), and whether the corner is sharp
+  const corner = P.map((a, i) => {
+    const n0 = en[(i - 1 + n) % n], n1 = en[i], bx = n0[0] + n1[0], bz = n0[1] + n1[1], bl = Math.hypot(bx, bz) || 1;
+    const c = (bx * n1[0] + bz * n1[1]) / bl;
+    return { mx: -bx / bl / Math.max(0.35, c), mz: -bz / bl / Math.max(0.35, c), bis: [bx / bl, bz / bl], sharp: n0[0] * n1[0] + n0[1] * n1[1] < Math.cos(0.6) };
+  });
+  // profile normals (horizontal part outward, vertical part) at each ring
+  const prof = CUSHION_PROFILE.map((q, k, A) => {
+    const a = A[Math.max(0, k - 1)], b = A[Math.min(A.length - 1, k + 1)];
+    const ds = -(b[0] - a[0]), dy = b[1] - a[1], l = Math.hypot(ds, dy) || 1;
+    return [dy / l, -ds / l];
+  });
+  // Only the long face (the nose) is undercut. The jaw faces into the pockets go straight down to the cloth, as on a
+  // real cushion, so you never see past them into the rail's pocket cut-out. w = 1 on the nose, 0 on the jaws.
+  let longest = 0; for (let i = 1; i < n; i++) if (Math.hypot(P[(i + 1) % n][0] - P[i][0], P[(i + 1) % n][1] - P[i][1]) > Math.hypot(P[(longest + 1) % n][0] - P[longest][0], P[(longest + 1) % n][1] - P[longest][1])) longest = i;
+  const noseN = en[longest];
+  const w = corner.map(c => { const d = c.bis[0] * noseN[0] + c.bis[1] * noseN[1]; return Math.min(1, Math.max(0, (d - 0.9) / 0.09)); });
+  const NOSE_K = CUSHION_PROFILE.findIndex(q => q[0] === 0);
+  const inset = (i, k) => CUSHION_PROFILE[k][0] * (k < NOSE_K ? w[i] : 1);
+  const pos = [], nor = [], uv = [];
+  const ringPt = (i, k) => [P[i][0] + corner[i].mx * inset(i, k), CUSHION_PROFILE[k][1], P[i][1] + corner[i].mz * inset(i, k)];
+  // add a triangle, each corner [point, normal, uv]; turned round if needed so its front faces along its normals
+  const tri = (A, B, C) => {
+    const e1 = [B[0][0] - A[0][0], B[0][1] - A[0][1], B[0][2] - A[0][2]], e2 = [C[0][0] - A[0][0], C[0][1] - A[0][1], C[0][2] - A[0][2]];
+    const fx = e1[1] * e2[2] - e1[2] * e2[1], fy = e1[2] * e2[0] - e1[0] * e2[2], fz = e1[0] * e2[1] - e1[1] * e2[0];
+    const nx = A[1][0] + B[1][0] + C[1][0], ny = A[1][1] + B[1][1] + C[1][1], nz = A[1][2] + B[1][2] + C[1][2];
+    for (const V of fx * nx + fy * ny + fz * nz >= 0 ? [A, B, C] : [A, C, B]) { pos.push(...V[0]); nor.push(...V[1]); uv.push(...V[2]); }
+  };
+  const side = (pt, nh, k, wi) => { let [a, b] = prof[k]; if (k < NOSE_K) { b *= wi; const l = Math.hypot(a, b) || 1; a /= l; b /= l; }
+    return [pt, [nh[0] * a, b, nh[1] * a], [pt[0], -pt[2] + pt[1]]]; };
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    const ni = corner[i].sharp ? en[i] : corner[i].bis, nj = corner[j].sharp ? en[i] : corner[j].bis;
+    for (let k = 0; k < CUSHION_PROFILE.length - 1; k++) {
+      const a = side(ringPt(i, k), ni, k, w[i]), b = side(ringPt(j, k), nj, k, w[j]), c = side(ringPt(j, k + 1), nj, k + 1, w[j]), d = side(ringPt(i, k + 1), ni, k + 1, w[i]);
+      tri(a, b, d); tri(b, c, d);
+    }
+  }
+  // the flat top
+  const K = CUSHION_PROFILE.length - 1, top = P.map((q, i) => ringPt(i, K));
+  const faces = THREE.ShapeUtils.triangulateShape(top.map(t => new THREE.Vector2(t[0], t[2])), []);
+  for (const f of faces) tri(...f.map(i => [top[i], [0, 1, 0], [top[i][0], -top[i][2]]]));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  return g;
+}
 // A soft dark patch on the cloth right under each ball, where the ball blocks the light from all round the room.
 // Done in the cloth's own shader from the balls' positions, so it costs no extra objects or draws.
 const FELT_AO_MAX = 24;
@@ -2448,16 +2544,53 @@ function roomTick() {
     if (m.transparent !== t) { m.transparent = t; m.depthWrite = !t; m.needsUpdate = true; }
   }
 }
-const holeMat = new THREE.MeshBasicMaterial({ color: 0x000000 });   // the bottom of the pocket, deep in shadow
+const holeMat = new THREE.MeshBasicMaterial({ map: netTex, color: new THREE.Color(0.16, 0.15, 0.14) });   // the bottom of the pocket: a net, deep in shadow
 const POCKET_DEPTH = 0.13;   // how deep the pocket hole goes, so potted balls have somewhere to fall
 // inside wall of the hole: dark leather just below the cloth, fading to black further down, so you can see a
 // ball dropping in rather than it vanishing into a black hole (the colours are set per pocket in buildTable)
-const cupMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide });
-const CUP_TOP = new THREE.Color(0x2b221c).convertSRGBToLinear();
+const cupMat = new THREE.MeshBasicMaterial({ map: cupTex, vertexColors: true, side: THREE.BackSide });
+const CUP_TOP = new THREE.Color(0x3a2e26).convertSRGBToLinear();
 // colours given as hex are in screen (sRGB) space, so convert them to the linear space the lighting maths uses
-const linerMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x0d0b0a).convertSRGBToLinear(), roughness: 0.85 });
 const linerWallMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x0d0b0a).convertSRGBToLinear(), roughness: 0.85, side: THREE.DoubleSide });
 
+// The leather shield over the rail round a pocket: rolls down into the pocket on the inside, lies on the rail with a
+// row of stitching along each edge, and stops short of the rail's outer edge (so on the corners it follows the
+// rounded corner). Covers the angle a0 .. a0 + d round the pocket; r0 .. r0 + rd is the part over the wood. Past that
+// (over the cushion tips) only the lip rolling down into the pocket carries on, so nothing stands up on the cushions.
+const SHIELD_W = 0.03;
+function pocketShield(p, a0, d, r0, rd, OA, OB, OR) {
+  // how far the leather can reach from the pocket's middle along a direction before it gets near the outer edge
+  const sdf = (x, z) => { const qx = Math.abs(x) - (OA - OR), qz = Math.abs(z) - (OB - OR);
+    return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - OR; };
+  const reach = t => { let r = p.r + 0.006; while (r < p.r + SHIELD_W && sdf(p.x + Math.cos(t) * (r + 0.001), p.z + Math.sin(t) * (r + 0.001)) < -0.009) r += 0.001; return r; };
+  const T = RAIL_TOP;
+  // the cross-section, inside to outside: [radius (o = the outer reach), height, texture row]
+  // e = 1 along most of the shield, easing to 0 at its two ends: there it thins and narrows to nothing, so it
+  // finishes flush where the rail meets the cushion jaws instead of standing up as a step
+  const sec = (o, e) => { o = p.r + 0.004 + (o - p.r - 0.004) * e; const lift = 0.0026 * e;
+    return [[p.r - 0.0065, T - 0.012, 0], [p.r - 0.0065, T - 0.002, 0.1], [p.r - 0.0045, T + lift * 0.6, 0.18], [p.r - 0.001, T + lift, 0.24],
+            [o - 0.003 * e, T + lift, 0.88], [o - 0.0005, T + lift * 0.6, 0.94], [o + 0.0005, T - 0.0004, 1]]; };
+  const ease = 0.12;   // radians over which each end tapers
+  const N = Math.max(8, Math.ceil(d * 40)), pos = [], uv = [], idx = [];
+  for (let i = 0; i <= N; i++) {
+    const t = a0 + d * i / N, c = Math.cos(t), sn = Math.sin(t), k = Math.max(0, Math.min(1, Math.min(t - r0, r0 + rd - t) / ease)), S = sec(reach(t), k * k * (3 - 2 * k));
+    for (const [r, y, v] of S) { pos.push(p.x + c * r, y, p.z + sn * r); uv.push(t * p.r / 0.06, v); }
+  }
+  const M = 7;
+  for (let i = 0; i < N; i++) for (let k = 0; k < M - 1; k++) {
+    const a = i * M + k, b = a + M;
+    idx.push(a, a + 1, b, b, a + 1, b + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  // make sure the outside faces up: if the top's normal came out pointing down, flip the winding
+  const nrm = g.attributes.normal; let up = 0; for (let i = 0; i < nrm.count; i++) up += nrm.getY(i);
+  if (up < 0) { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; } g.computeVertexNormals(); }
+  const m = new THREE.Mesh(g, shieldMat); m.receiveShadow = true; m.castShadow = true;
+  return m;
+}
 // Build every piece of the table for the current size. Called again whenever you change table.
 function buildTable() {
   scene.remove(tableGroup);
@@ -2473,9 +2606,8 @@ function buildTable() {
   // --- Cushions: extruded from their 4-corner outlines, with a soft rounded top edge ---
   const CUSHION_H = 0.036;
   for (const poly of CUSHIONS) {
-    const s = new THREE.Shape(poly.map(p => V2(...p)));
-    const geo = new THREE.ExtrudeGeometry(s, { depth: CUSHION_H - 0.004, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.003, bevelSegments: 3 });
-    const m = layFlat(geo, cushionMat, 0); m.castShadow = true;
+    const m = new THREE.Mesh(cushionGeo(poly), cushionMat);
+    m.castShadow = m.receiveShadow = true; tableGroup.add(m);
   }
 
   // --- Wooden rail: one frame with rounded outer corners and the pockets cut out of it ---
@@ -2541,8 +2673,7 @@ function buildTable() {
     // stretch it a little past each end so it wraps onto the cushion tips with no wood showing in between
     const s0 = start / N * Math.PI * 2 - 0.14, d = len / N * Math.PI * 2 + 0.28;
     // laying the ring flat flips the angle direction, hence the minus signs
-    const liner = layFlat(new THREE.RingGeometry(p.r - 0.006, p.r + 0.009, 64, 1, -(s0 + d), d), linerMat, RAIL_TOP + 0.0008);
-    liner.position.set(p.x, RAIL_TOP + 0.0008, p.z);
+    tableGroup.add(pocketShield(p, s0, d, start / N * Math.PI * 2, len / N * Math.PI * 2, OA, OB, OR));
     // Line the inside of the cut-out too, from below the cloth up to the rail top. Without it the bare wood wall
     // of the cut showed as a thin strip hanging beside each jaw, with an open gap under it (worst on the bar box,
     // whose middle pocket jaws lean in). Kept just inside the rail's rounded lip so no wood peeks past it.
@@ -2550,13 +2681,32 @@ function buildTable() {
     const wall = new THREE.Mesh(new THREE.CylinderGeometry(p.r - 0.0065, p.r - 0.0065, wallH, 48, 1, true, Math.PI / 2 - (w0 + wd), wd), linerWallMat);
     wall.position.set(p.x, RAIL_TOP + 0.0006 - wallH / 2, p.z);
     tableGroup.add(wall);
+    // Black lining on the rest of the rail's cut-out round this pocket (where it runs along the cushion jaws),
+    // so no bare wood shows between a jaw and the pocket
+    const cut = pocketedOutline(CA - BEVEL, CB - BEVEL, -BEVEL), near = cut.map(([x, z]) => Math.hypot(x - p.x, z - p.z) < p.r + 0.03);
+    const first = near.findIndex((v, i) => v && !near[(i - 1 + near.length) % near.length]);
+    if (first >= 0) {
+      const run = []; for (let i = first; near[i % near.length] && run.length < cut.length; i++) run.push(cut[i % cut.length]);
+      const jp = [], ji = [];
+      for (const [x, z] of run) {
+        const dx = p.x - x, dz = p.z - z, l = Math.hypot(dx, dz) || 1, X = x + dx / l * 0.0008, Z = z + dz / l * 0.0008;
+        jp.push(X, -0.002, Z, X, RAIL_TOP + 0.0005, Z);
+      }
+      for (let i = 0; i < run.length - 1; i++) { const a = i * 2; ji.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); }
+      const jg = new THREE.BufferGeometry(); jg.setAttribute('position', new THREE.Float32BufferAttribute(jp, 3)); jg.setIndex(ji); jg.computeVertexNormals();
+      tableGroup.add(new THREE.Mesh(jg, linerWallMat));
+    }
   }
 
   // --- Diamonds: little mother-of-pearl inlays on the rail top ---
   const railMid = (CUSHION + CUSHION + RAIL) / 2;   // halfway across the rail
+  const xmasT = CLOTHS[clothKey].theme === 'xmas';   // the Christmas table has gold stars here instead
   const diamond = (x, z) => {
-    const d = layFlat(new THREE.CircleGeometry(0.0065, 4), pearl, RAIL_TOP + 0.0005);
-    d.position.set(x, RAIL_TOP + 0.0005, z);
+    if (xmasT) return;
+    const along = Math.abs(z) > HZ ? 'x' : 'z';     // a little longer along the rail it sits on
+    const rim = new THREE.Mesh(DIAMOND_GEO.rim, inlayRim); rim.position.set(x, RAIL_TOP + 0.0002, z);
+    const pe = new THREE.Mesh(DIAMOND_GEO.pearl, pearlInlay); pe.position.set(x, RAIL_TOP + 0.0009, z);
+    for (const m of [rim, pe]) { m.scale[along] = 1.35; m.receiveShadow = true; tableGroup.add(m); }
   };
   for (const k of [-3, -2, -1, 1, 2, 3]) for (const s of [-1, 1]) diamond(k * L / 8, s * (HZ + railMid));
   for (const k of [-1, 0, 1]) for (const s of [-1, 1]) diamond(s * (HX + railMid), k * W / 4);
