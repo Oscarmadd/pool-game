@@ -3,6 +3,7 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-10', notes: [
+    ['change', 'New scoreboard and controls. Each player now has a panel at the top with their face, name and a row of slots for their balls plus the black. A slot fills in the moment one of their balls drops, and the black slot lights up when they\'re on it. Power is now a tall gauge on the left of the table that fills as you pull the cue back, and the spin ball sits in its own panel.'],
     ['change', 'The table looks better up close. Pockets have black leather shields with stitching over the rail, leather inside, and a net at the bottom. The diamonds are raised mother-of-pearl inlays set in a thin brass rim. The cushions have a real cushion shape: rounded rubber noses that are undercut below, instead of flat green blocks. How the balls play off them hasn\'t changed.'],
     ['new', 'The table now stands in a proper pool hall: wood-panelled walls with wall lamps, a bar with stools at one end, cue racks and a scoreboard at the other, windows, pictures, a wooden floor, turned legs under the table and a long lamp hanging over it. From the cue view you see the room behind the table instead of darkness.'],
     ['change', 'After you take a shot, the camera now stays at your cue angle for a moment so you can watch the white leave the cue, then gently starts following the balls.'],
