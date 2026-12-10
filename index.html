@@ -42,7 +42,20 @@ select:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#turnText.swap,#banner.foul,#report.flash{animation:none}}
 #hint{font-size:13px;color:var(--dim)}
 #over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.55)}
-#spinBox{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:6px;touch-action:none}
+#spinBox{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:6px;touch-action:none;
+  padding:8px 10px 10px;border-radius:14px;background:rgba(18,16,14,.8);border:1px solid rgba(214,168,90,.35);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#spinBox .cap,#powerBox b{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+/* Power: a tall gauge on the left edge of the table view, filling from the bottom as you pull the cue back */
+#powerBox{position:absolute;left:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;
+  padding:10px 10px 8px;border-radius:14px;background:rgba(18,16,14,.8);border:1px solid rgba(214,168,90,.35);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#powerBox[hidden]{display:none}
+#powerBox .tube{position:relative;width:20px;height:clamp(140px,34vh,300px);border-radius:10px;background:#0c0a09;border:2px solid #4a3f33;overflow:hidden;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.8)}
+#powerBox .tube i{position:absolute;left:0;right:0;bottom:0;height:0;border-radius:8px;
+  background:linear-gradient(0deg,#4f9a63 0,#9fbf5a 35%,var(--brass) 60%,#e0702e 82%,#d2232a 100%);background-size:100% clamp(140px,34vh,300px);background-position:bottom;
+  box-shadow:0 0 10px rgba(240,170,80,.35)}
+#powerBox .tube s{position:absolute;left:3px;right:3px;height:1px;background:rgba(255,255,255,.22);z-index:1}
+#powerBox #powerPct{font:700 18px "Barlow Condensed",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;min-width:4ch;text-align:center;letter-spacing:0;text-transform:none}
 #spinBox[hidden]{display:none}
 #tiltBox{position:absolute;left:16px;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:6px;touch-action:none}
 #tiltBox[hidden]{display:none}
@@ -96,7 +109,7 @@ body.notips #hint.tip{display:none}
 #tiltBox span{font:600 12px "Barlow Condensed",sans-serif;color:var(--dim);background:rgba(18,16,14,.86);padding:1px 8px;border-radius:10px}
 #spinBall{position:relative;width:96px;height:96px;border-radius:50%;cursor:crosshair;
   background:radial-gradient(circle at 38% 32%,#fff 0,#f1ece2 38%,#cfc6b6 78%,#9d9384 100%);
-  box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.15)}
+  box-shadow:0 0 0 3px #1b1714,0 0 0 4px rgba(214,168,90,.6),0 6px 18px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.15)}
 #spinBall::before,#spinBall::after{content:"";position:absolute;background:rgba(0,0,0,.14)}
 #spinBall::before{left:50%;top:12%;bottom:12%;width:1px}
 #spinBall::after{top:50%;left:12%;right:12%;height:1px}
@@ -136,6 +149,21 @@ body.notips #hint.tip{display:none}
 #score .turnBar.on{opacity:1}
 #score .turnBar.still{transition:none}
 @media(prefers-reduced-motion:reduce){#score .nm,#score .turnBar{transition:none}}
+/* Player panels: face, name, and a slot for each of their balls plus the black */
+#score .pp{display:flex;align-items:center;gap:9px;padding:2px 4px;min-width:0}
+#score .pp.p1{flex-direction:row-reverse}
+#score .pc{display:flex;flex-direction:column;gap:4px;min-width:0}
+#score .p0 .pc{align-items:flex-start}#score .p1 .pc{align-items:flex-end}
+#score .nm small.you{font:500 12px Barlow,sans-serif;color:var(--brass)}
+#score .slots{display:flex;gap:3px}
+#score .p1 .slots{flex-direction:row-reverse}
+#score .slots i{width:12px;height:12px;border-radius:50%;box-sizing:border-box;border:2px solid var(--c,#5a5148);opacity:.75;transition:background-color .3s,opacity .3s,transform .3s}
+#score .slots i.in{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 45%),var(--c);opacity:1;animation:slotIn .4s ease-out}
+#score .slots i.k{border-color:#7a7066;background:#0e0d0c;margin-left:3px;opacity:.8}
+#score .p1 .slots i.k{margin-left:0;margin-right:3px}
+#score .slots i.k.live{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.4),transparent 45%),#111;border-color:var(--brass);opacity:1;box-shadow:0 0 6px rgba(214,168,90,.6)}
+@keyframes slotIn{0%{transform:scale(1.6)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#score .slots i.in{animation:none}}
 #score b{font-size:24px;line-height:1;color:var(--brass);font-variant-numeric:tabular-nums;min-width:1ch;text-align:center}
 #score .bo{font:500 12px/1.2 Barlow,sans-serif;color:var(--dim);text-align:center;white-space:nowrap}
 #overAsk{font:500 14px Barlow,sans-serif;color:var(--ink);margin:-8px 0 14px}
@@ -281,7 +309,8 @@ body.home #matchCard{background:var(--bg)}
 .av svg{display:block;width:100%;height:100%}
 .av.sm{--avs:22px}.av.big{--avs:120px}
 .pl .av{--avs:26px;margin:-2px 0 -2px -3px}
-#score .av{--avs:22px}
+#score .av{--avs:34px;box-shadow:0 0 0 2px #3d352d;transition:box-shadow .35s}
+#score .pp.on .av{box-shadow:0 0 0 2px var(--brass),0 0 12px rgba(214,168,90,.45)}
 #overAvs{display:flex;justify-content:center;gap:18px;margin-bottom:10px}#overAvs:empty{display:none}
 #overAvs .av{--avs:68px;opacity:.5}#overAvs .av.win{opacity:1;box-shadow:0 0 0 3px var(--brass)}
 .lbav{display:contents}.lbav .av{--avs:40px;margin-right:10px}.lbav.mine .av{cursor:pointer;box-shadow:0 0 0 1px #4a4037}.lbav.mine .av:hover{box-shadow:0 0 0 2px var(--brass)}
@@ -706,7 +735,13 @@ body.home #netCard{z-index:22}
     <div id="emoWords"></div>
     <div class="ef"><label title="Stop showing the other player's emotes"><input type="checkbox" id="emoMute">Hide their emotes</label><span>Esc to close</span></div>
   </div>
+  <div id="powerBox" hidden aria-label="Power">
+    <b>Power</b>
+    <div class="tube"><i id="powerFill"></i><s style="bottom:25%"></s><s style="bottom:50%"></s><s style="bottom:75%"></s></div>
+    <b id="powerPct">0%</b>
+  </div>
   <div id="spinBox" hidden>
+    <b class="cap">Spin</b>
     <div id="spinBall" role="slider" tabindex="0" aria-label="Where to hit the cue ball (W A S D to move, X to centre)"><i id="spinDot"></i></div>
     <span id="spinLabel">Centre</span>
   </div>
@@ -917,7 +952,7 @@ body.home #netCard{z-index:22}
   </div></div>
 </div>
 <footer>
-  <div class="power"><b>Power</b><div class="meter"><i id="powerFill"></i></div><b id="powerPct">0%</b><span id="lastShot"></span></div>
+  <span id="lastShot"></span>
   <div id="ballRack" title="Potted balls" aria-hidden="true"><div id="rackTrack"></div></div>
   <div id="report" class="grow" aria-live="polite">Break when ready.</div>
   <div id="players" aria-label="Players"></div>
@@ -1512,8 +1547,8 @@ function applyVerdict(v) {
 function updateUI() {
   const me = game.players[game.turn];
   const pl = document.getElementById('players');
-  pl.hidden = !RULE.groupNames;
-  if (RULE.groupNames) {
+  pl.hidden = true;   // the players' names, groups and balls are in the scoreboard panels now
+  if (false) {
     const html = game.players.map((p, i) => {
       const g = p.group;
       const sw = g ? `style="background:${g === 'A' ? RED : YELLOW}"` : '';
@@ -1547,6 +1582,7 @@ function updateUI() {
   const h = document.getElementById('hint');
   const v = typeof view === 'undefined' ? 'top' : view;
   document.getElementById('spinBox').hidden = !(v === 'cue' && state === 'aim' && !game.over && myTurn()) || game.fx.includes('blunt');
+  document.getElementById('powerBox').hidden = !(v === 'cue' && state === 'aim' && !game.over && myTurn());
   drawPU();
   document.getElementById('tiltBox').hidden = !(v === 'cue' && state === 'aim' && !game.over && !(typeof looking !== 'undefined' && looking));
   h.hidden = state !== 'aim' || game.over;
@@ -1597,7 +1633,7 @@ function updateUI() {
 // The scoreboard: names and frames won against each other since the lobby (every game is one frame, then a rematch)
 // The bar under the active name: slides to the other name when the turn passes (straight there the first time)
 function turnBar(el, on) {
-  const bar = el.querySelector('.turnBar'), n = el.querySelectorAll('.nm')[on];
+  const bar = el.querySelector('.turnBar'), n = el.querySelectorAll('.pp')[on];
   if (!bar) return;
   bar.classList.toggle('on', !!n);
   if (!n || !n.offsetWidth) return;
@@ -1611,13 +1647,26 @@ function drawScore() {
   el.hidden = !RULE.groupNames;
   if (el.hidden) return;
   const [a, b] = game.players;
-  const nm = i => `<span class="nm">${game.players[i].name}</span>`;
+  const nm = i => `<span class="nm">${game.players[i].name}${net.on && i === net.me ? ' <small class="you">you</small>' : ''}</span>`;
   const mid = 'Frame ' + (game.history.length + (game.over ? 0 : 1));
+  // Under each name, a slot for every ball of their group and one for the black. A slot fills in as that ball
+  // goes down. While the table is open the slots are plain grey; once groups are decided they take the colour.
+  const slots = i => {
+    const g = game.players[i].group, col = g === 'A' ? RED : g === 'B' ? YELLOW : '';
+    const mine = g ? balls.filter(x => x.n !== 0 && x.n !== 8 && groupOf(x.n) === g) : [];
+    const n = g ? mine.length : 7, down = g ? mine.filter(x => x.potted).length : 0;
+    let h = '';
+    for (let k = 0; k < n; k++) h += `<i class="${k < down ? 'in' : ''}"${col ? ` style="--c:${col}"` : ''}></i>`;
+    const onBlack = g && down === n;
+    return `<span class="slots${g ? '' : ' open'}">${h}<i class="k${onBlack ? ' live' : ''}"></i></span>`;
+  };
+  const panel = i => `<span class="pp p${i}">${avHTML(plAv(i))}<span class="pc">${nm(i)}${slots(i)}</span></span>`;
   // Rebuilt only when something in it changes, so the turn highlight can ease from one name to the other
-  const html = `${avHTML(plAv(0))}${nm(0)}<span class="sc"><b>${a.frames}</b></span><span class="bo">${mid}</span><span class="sc"><b>${b.frames}</b></span>${nm(1)}${avHTML(plAv(1))}<i class="turnBar"></i>`;
+  const html = `${panel(0)}<span class="sc"><b>${a.frames}</b></span><span class="bo">${mid}</span><span class="sc"><b>${b.frames}</b></span>${panel(1)}<i class="turnBar"></i>`;
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   const on = game.over ? -1 : game.turn;
   el.querySelectorAll('.nm').forEach((n, i) => n.classList.toggle('on', i === on));
+  el.querySelectorAll('.pp').forEach((n, i) => n.classList.toggle('on', i === on));
   turnBar(el, on);
   // The frame-over card: both faces, the winner's lit up (section 17)
   const won = game.over ? game.history[game.history.length - 1] : -1, oa = document.getElementById('overAvs');
@@ -4768,7 +4817,7 @@ musicSlider.addEventListener('input', () => { audioInit(); music.vol = musicSlid
 
 // The number is the real strength: meter fill times the admin panel's max power (so a full meter at 150% max reads 150%)
 function updatePower() {
-  document.getElementById('powerFill').style.width = (power * 100) + '%';
+  document.getElementById('powerFill').style.height = (power * 100) + '%';
   document.getElementById('powerPct').textContent = Math.round(power * admin.powerScale * 100) + '%';
 }
 
@@ -5329,7 +5378,7 @@ function viewChanged() {
 }
 // Remember what the picture just drawn looked like
 function viewDrawn() { viewKey = Float64Array.from(viewNums); fadeKey = Float64Array.from(fadeNums); }
-let physTime = 0, physSteps = 0, physShown = 0;
+let physTime = 0, physSteps = 0, physShown = 0, pottedSeen = 0;
 let last = performance.now(), frameDue = 0, lastFrame = 0;
 // Play the shot on for dt seconds of real time (at most maxSteps physics steps)
 function runPhysics(dt, maxSteps) {
@@ -5419,6 +5468,7 @@ function frame(now) {
   callDraw(now);
   replayTick(dt);   // during a replay the balls show the recording, not the table
   roomTick();       // the lamp over the table fades out when the camera is above it
+  { let k = 0; for (const b of balls) if (b.potted) k++; if (k !== pottedSeen) { pottedSeen = k; if (game.players) drawScore(); } }   // fill in the scoreboard's ball slots as balls drop
   // Only draw when the picture would change (see viewChanged): lining up a shot, waiting for the computer
   // or reading the menu, the table often sits still for seconds and redrawing it 60 times a second kept the
   // graphics side of Chrome busy for nothing. The canvas keeps showing the last picture meanwhile.
