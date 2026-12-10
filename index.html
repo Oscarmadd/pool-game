@@ -32,6 +32,14 @@ select:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 #banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(18,16,14,.86);padding:7px 16px;border-radius:8px;pointer-events:none;text-align:center;max-width:calc(100% - 136px);display:flex;flex-direction:column;gap:1px}
 #turnText{font:700 18px/1.2 "Barlow Condensed",sans-serif;color:var(--ink);letter-spacing:.01em}
 #turnText em{font-style:normal;color:var(--brass)}
+/* Turn banner: new text fades up into place; a foul flashes the banner and the footer report red */
+#turnText.swap{animation:turnIn .28s ease-out}
+@keyframes turnIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+#banner.foul{animation:bannerFoul 1.1s ease-out}
+@keyframes bannerFoul{0%,30%{background:rgba(120,32,22,.92);box-shadow:0 0 0 1px #ef8a6d,0 0 18px rgba(239,138,109,.45)}100%{background:rgba(18,16,14,.86);box-shadow:0 0 0 1px rgba(239,138,109,0),0 0 18px rgba(239,138,109,0)}}
+#report.flash{animation:reportFoul 1.1s ease-out}
+@keyframes reportFoul{0%,30%{color:#ef8a6d}100%{color:var(--dim)}}
+@media(prefers-reduced-motion:reduce){#turnText.swap,#banner.foul,#report.flash{animation:none}}
 #hint{font-size:13px;color:var(--dim)}
 #over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.55)}
 #spinBox{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:6px;touch-action:none}
@@ -114,14 +122,20 @@ body.notips #hint.tip{display:none}
 .card .score{font:600 20px "Barlow Condensed",sans-serif;color:var(--ink);margin-bottom:18px}
 #nextBtn{border-color:var(--brass);color:var(--brass)}
 /* Match scoreboard (top of the banner) and the match set-up card */
-#score{display:flex;align-items:center;justify-content:center;gap:10px;font:700 17px/1.2 "Barlow Condensed",sans-serif;color:var(--dim);padding-bottom:4px;margin-bottom:3px;border-bottom:1px solid var(--line)}
+#score{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;font:700 17px/1.2 "Barlow Condensed",sans-serif;color:var(--dim);padding-bottom:4px;margin-bottom:3px;border-bottom:1px solid var(--line)}
 #score[hidden]{display:none}
 #watchLine{display:block;font:500 12px/1.3 Barlow,sans-serif;color:var(--dim);margin-top:2px}
 #watchLine[hidden]{display:none}
 #watchLine::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#d9534f;margin-right:6px;vertical-align:1px}
 #score .sc{display:flex;flex-direction:column;align-items:center}
 #score .nm{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#score .nm{transition:color .35s ease}
 #score .nm.on{color:var(--ink)}
+/* the brass bar under the player whose turn it is; it slides across to the other name when the turn passes */
+#score .turnBar{position:absolute;bottom:-1px;left:0;width:0;height:2px;border-radius:1px;background:var(--brass);opacity:0;pointer-events:none;transition:left .4s cubic-bezier(.4,0,.2,1),width .4s cubic-bezier(.4,0,.2,1),opacity .25s}
+#score .turnBar.on{opacity:1}
+#score .turnBar.still{transition:none}
+@media(prefers-reduced-motion:reduce){#score .nm,#score .turnBar{transition:none}}
 #score b{font-size:24px;line-height:1;color:var(--brass);font-variant-numeric:tabular-nums;min-width:1ch;text-align:center}
 #score .bo{font:500 12px/1.2 Barlow,sans-serif;color:var(--dim);text-align:center;white-space:nowrap}
 #overAsk{font:500 14px Barlow,sans-serif;color:var(--ink);margin:-8px 0 14px}
@@ -483,6 +497,7 @@ body.home #netCard{z-index:22}
 #players{display:flex;gap:8px;flex-wrap:wrap}
 #players[hidden]{display:none}
 .pl{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 8px;border:1px solid #3d352d;border-radius:22px;font:600 15px "Barlow Condensed",sans-serif;color:var(--dim);white-space:nowrap}
+.pl{transition:border-color .35s,color .35s,background-color .35s}
 .pl.on{border-color:var(--brass);color:var(--ink);background:#2a2520}
 .pl i{width:16px;height:16px;border-radius:50%;background:repeating-linear-gradient(90deg,#c4161c 0 50%,#f6c419 50% 100%);box-shadow:inset -2px -2px 3px rgba(0,0,0,.35)}
 .pl small{font:500 13px Barlow,sans-serif;color:var(--dim)}
@@ -1473,6 +1488,7 @@ function applyVerdict(v) {
     if (v.cue === 'baulk' && cue.x > baulkX()) respawnCue();
     game.ballInHand = !hand ? null : themOnBlack ? 'anywhere'
       : v.cue === 'baulk-optional' && cue.x > baulkX() ? 'pick-lies' : 'pick';
+    flashFoul();
     setReport('<strong>Foul – ' + v.foul + '.</strong> ' + them.name + (themOnBlack ? ' is on the black: ball in hand anywhere, one shot.'
       : hand ? ' has ball in hand: behind the line for a free shot + 1 visit, or anywhere for one shot.' : ' gets a free shot + 1 visit.'), true);
   } else if (v.result === 'switch' && game.extraVisit) {
@@ -1498,13 +1514,15 @@ function updateUI() {
   const pl = document.getElementById('players');
   pl.hidden = !RULE.groupNames;
   if (RULE.groupNames) {
-    pl.innerHTML = game.players.map((p, i) => {
+    const html = game.players.map((p, i) => {
       const g = p.group;
       const sw = g ? `style="background:${g === 'A' ? RED : YELLOW}"` : '';
       const left = g ? (ballsLeft(g) ? ballsLeft(g) + ' left' : 'on the black') : 'open';
       const you = net.on && i === net.me ? ' <span class="you">you</span>' : '';
-      return `<div class="pl${i === game.turn && !game.over ? ' on' : ''}">${avHTML(plAv(i))}<i ${sw}></i>${p.name}${you} <small>${left}</small></div>`;   // plAv: section 17
+      return `<div class="pl">${avHTML(plAv(i))}<i ${sw}></i>${p.name}${you} <small>${left}</small></div>`;   // plAv: section 17
     }).join('');
+    if (pl.dataset.h !== html) { pl.dataset.h = html; pl.innerHTML = html; }   // rebuilt only on a change, so the highlight eases over
+    pl.querySelectorAll('.pl').forEach((d, i) => d.classList.toggle('on', i === game.turn && !game.over));
   }
   drawScore();
   let t;
@@ -1521,7 +1539,11 @@ function updateUI() {
     else if (game.extraVisit) t += ' · <em>+1 visit to come</em>';
   }
   if (typeof replay !== 'undefined' && replay && replay.on) t = 'Replay · last shot' + (replay.slow ? ' · <em>slow-mo</em>' : '');
-  document.getElementById('turnText').innerHTML = t;
+  const tt = document.getElementById('turnText');
+  if (tt.dataset.t !== t) {   // only when it says something new: fade the new line up into place
+    tt.dataset.t = t; tt.innerHTML = t;
+    tt.classList.remove('swap'); void tt.offsetWidth; tt.classList.add('swap');
+  }
   const h = document.getElementById('hint');
   const v = typeof view === 'undefined' ? 'top' : view;
   document.getElementById('spinBox').hidden = !(v === 'cue' && state === 'aim' && !game.over && myTurn()) || game.fx.includes('blunt');
@@ -1573,14 +1595,30 @@ function updateUI() {
 }
 
 // The scoreboard: names and frames won against each other since the lobby (every game is one frame, then a rematch)
+// The bar under the active name: slides to the other name when the turn passes (straight there the first time)
+function turnBar(el, on) {
+  const bar = el.querySelector('.turnBar'), n = el.querySelectorAll('.nm')[on];
+  if (!bar) return;
+  bar.classList.toggle('on', !!n);
+  if (!n || !n.offsetWidth) return;
+  const first = !bar.dataset.placed;
+  bar.classList.toggle('still', first);
+  bar.style.left = n.offsetLeft + 'px'; bar.style.width = n.offsetWidth + 'px';
+  if (first) { bar.dataset.placed = '1'; void bar.offsetWidth; bar.classList.remove('still'); }
+}
 function drawScore() {
   const el = document.getElementById('score');
   el.hidden = !RULE.groupNames;
   if (el.hidden) return;
   const [a, b] = game.players;
-  const nm = i => `<span class="nm${i === game.turn && !game.over ? ' on' : ''}">${game.players[i].name}</span>`;
+  const nm = i => `<span class="nm">${game.players[i].name}</span>`;
   const mid = 'Frame ' + (game.history.length + (game.over ? 0 : 1));
-  el.innerHTML = `${avHTML(plAv(0))}${nm(0)}<span class="sc"><b>${a.frames}</b></span><span class="bo">${mid}</span><span class="sc"><b>${b.frames}</b></span>${nm(1)}${avHTML(plAv(1))}`;
+  // Rebuilt only when something in it changes, so the turn highlight can ease from one name to the other
+  const html = `${avHTML(plAv(0))}${nm(0)}<span class="sc"><b>${a.frames}</b></span><span class="bo">${mid}</span><span class="sc"><b>${b.frames}</b></span>${nm(1)}${avHTML(plAv(1))}<i class="turnBar"></i>`;
+  if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+  const on = game.over ? -1 : game.turn;
+  el.querySelectorAll('.nm').forEach((n, i) => n.classList.toggle('on', i === on));
+  turnBar(el, on);
   // The frame-over card: both faces, the winner's lit up (section 17)
   const won = game.over ? game.history[game.history.length - 1] : -1, oa = document.getElementById('overAvs');
   const avs = game.over ? avHTML(plAv(0), won === 0 ? 'win' : '') + avHTML(plAv(1), won === 1 ? 'win' : '') : '';
@@ -2914,6 +2952,13 @@ function respawnCue() {
 }
 
 // Only <strong> is allowed in the report (messages can come from the other player's browser online)
+// A foul: the banner and the footer report flash red for a moment, so it's hard to miss
+function flashFoul() {
+  for (const [id, c] of [['banner', 'foul'], ['report', 'flash']]) {
+    const e = document.getElementById(id);
+    e.classList.remove(c); void e.offsetWidth; e.classList.add(c);
+  }
+}
 function setReport(html, isFoul) {
   const r = document.getElementById('report');
   r.innerHTML = String(html).replace(/<(?!\/?strong>)[^>]*>?/g, '');
