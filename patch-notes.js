@@ -3,6 +3,7 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-10', notes: [
+    ['change', 'Balls drop into pockets more naturally: a ball keeps the speed it went in with, so a soft pot tips over the edge and a firm one slams into the back of the pocket, then it drops, knocks against the sides and bounces on the bottom before it disappears.'],
     ['change', 'The table looks better: the balls are glossier and reflect the lamp above the table, the cloth has a fine nap you can see up close, each ball sits in a soft shadow on the cloth, and the wooden rails have a richer grain and a light varnish shine.'],
   ] },
   { date: '2026-12-08', notes: [
