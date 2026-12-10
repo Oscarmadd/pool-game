@@ -3326,6 +3326,10 @@ const CUE_TILT_MIN = 0.07, CUE_TILT_MAX = 0.75;   // radians: ~4° normally, up 
 const CUE_PULL = 0.28;      // how far the cue draws back at full power
 const CUE_GAP = 0.003;      // gap between the tip and the ball when the cue is resting
 let cueTiltNow = CUE_TILT_MIN, cueTiltT = 0, cueWasShown = false;
+// the cue coming and going between shots (see cueFade)
+const CUE_ENTER_TIME = 0.3, CUE_ENTER_DIST = 0.18;   // seconds, metres
+const CUE_LEAVE_DIST = 0.16;                         // metres it draws back while it fades out after a shot
+let cueEnterT0 = -1e9, cueFaded = null;
 
 // Height of the cue's centre line where it crosses the white (the spin dial moves it up and down)
 const cuePivotY = () => cue.r + 0.004 + spin.y * MAX_TIP * cue.r;
@@ -3359,8 +3363,11 @@ function updateAimVisuals() {
   const now = performance.now(), dt = Math.min(0.1, (now - cueTiltT) / 1000);
   cueTiltT = now;
   updatePuff(now);
-  if (!aiming) { cueWasShown = false; if (!drawFollow(now)) cueGroup.visible = false; return; }
+  if (!aiming) { cueWasShown = false; if (!drawFollow(now)) { cueGroup.visible = false; cueFade(1); } return; }
   follow = null;
+  if (!cueWasShown) cueEnterT0 = now;   // it's just come back for a new shot: slide it in from behind the white
+  const ek = Math.min(1, (now - cueEnterT0) / 1000 / CUE_ENTER_TIME), ee = 1 - (1 - ek) * (1 - ek) * (1 - ek);   // eases to a stop
+  cueFade(ee);
 
   // Raise or lower the butt smoothly as the aim changes (straight to it when the cue first appears)
   const want = cueTiltNeeded();
@@ -3370,7 +3377,17 @@ function updateAimVisuals() {
 
   const s0 = placeCueStick(cue.x, cue.z, aim.x, aim.z, spin.x, spin.y);
   // pull back further the more power you've dialled in
-  setCueBack(s0 + CUE_GAP + power * CUE_PULL);
+  setCueBack(s0 + CUE_GAP + power * CUE_PULL + (1 - ee) * CUE_ENTER_DIST);
+}
+// The cue coming and going between shots: it slides in from behind the white, and after the follow-through it draws
+// back and fades away. Only for looks (nothing about the shot changes).
+function cueFade(o) {
+  const m = stick.material;
+  if (cueFaded && cueFaded !== m) { cueFaded.transparent = false; cueFaded.opacity = 1; cueFaded.depthWrite = true; }   // the look changed mid-fade
+  const see = o < 0.999;
+  m.transparent = see; m.opacity = see ? Math.max(0, o) : 1; m.depthWrite = !see;
+  cueFaded = see ? m : null;
+  stick.castShadow = o > 0.5;   // its shadow goes once it's mostly faded
 }
 // Put the cue on the white at (x, z), pointing along (ax, az), with the tip at spin spot (sx, sy).
 // Returns how far back along the cue's line the ball's surface is, so the tip rests just off it whatever the angle.
@@ -3390,7 +3407,7 @@ function setCueBack(back) {
 
 // ---- Follow-through: after it hits, the cue keeps going a little, holds, then goes away ----
 // Only for looks: it starts at the white's spot when it was struck and never passes the moving white.
-const FOLLOW_GO = 0.22, FOLLOW_HOLD = 0.45, FOLLOW_END = 0.75;   // seconds: push through, hold still, then gone
+const FOLLOW_GO = 0.22, FOLLOW_HOLD = 0.45, FOLLOW_END = 0.85;   // seconds: push through, hold still, then draw back and fade out
 let follow = null;
 function startFollow(p) {
   // the tip's speed at contact, from the same sum as the stroke, so watching online looks the same
@@ -3433,13 +3450,16 @@ function showLastShot(p, mis) {
 function drawFollow(now) {
   if (!follow) return false;
   const t = (now - follow.t0) / 1000;
-  if (t > FOLLOW_END) { follow = null; return false; }
+  if (t > FOLLOW_END) { follow = null; cueFade(1); return false; }
   cueGroup.visible = true;
   const s0 = placeCueStick(follow.x, follow.z, follow.ax, follow.az, follow.sx, follow.sy);
   const k = Math.min(1, t / FOLLOW_GO), go = follow.dist * (1 - (1 - k) * (1 - k));   // eases to a stop
   // never let the tip run into the white (on a soft shot it can be slower than the tip)
   const gone = (cue.x - follow.x) * follow.ax + (cue.z - follow.z) * follow.az;
-  setCueBack(s0 - Math.min(go, Math.max(0, gone - 0.002)));
+  // after the hold: draw back away from the table and fade out (eased in and out)
+  const lk = Math.max(0, (t - FOLLOW_HOLD) / (FOLLOW_END - FOLLOW_HOLD)), le = lk * lk * (3 - 2 * lk);
+  cueFade(1 - le);
+  setCueBack(s0 - Math.min(go, Math.max(0, gone - 0.002)) + le * CUE_LEAVE_DIST);
   return true;
 }
 
