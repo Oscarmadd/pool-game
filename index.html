@@ -4477,7 +4477,7 @@ let frozen = false;        // while true the normal cue-view pose is left alone 
 // It stays down for at least CHASE_MIN, until everything has (nearly) stopped, but never past CHASE_MAX.
 // It first stays put at the shot angle for CHASE_STAY (long enough to watch the cue push through, draw
 // back and fade), then eases into following over CHASE_EASE so it never lurches off.
-const CHASE_STAY = 1.0, CHASE_EASE = 0.7;   // seconds
+const CHASE_STAY = 0.7, CHASE_EASE = 0.7;   // seconds
 const CHASE_MIN = 1.2, CHASE_MAX = 7;   // seconds: always follow at least this long, never longer than that
 const CHASE_STOP = 0.12;                // a ball slower than this (m/s) counts as stopped and leaves the frame
 const POT_WATCH = 0.9;                  // seconds a potted ball stays in the frame while it drops
