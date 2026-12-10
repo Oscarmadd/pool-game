@@ -4468,24 +4468,87 @@ let camBlend = 0;
 const SWOOP_TIME = 0.75;   // seconds for the camera to swoop up or down
 let frozen = false;        // while true the normal cue-view pose is left alone (the chase cam is driving it)
 
-// --- After the shot: hold the cue view, rise overhead only if the action runs off screen ---
-// The camera stays exactly where you shot from. If the white or the ball it hit is about to go off screen
-// (past CHASE_EDGE of the way from the centre to an edge, or behind the camera), it rises gently to the
-// overhead view (taking RISE_TIME, eased in and out, slower than the normal swoop) and watches from there,
-// then comes back down to the next shot just as slowly.
-// If they stay in view, the camera never moves. It never turns to follow a ball.
-const CHASE_EDGE = 0.8;    // fraction of the way from screen centre to edge
-const RISE_TIME = 1.4;     // seconds to rise from the cue view to overhead
-let chasing = false, chaseUp = false;   // chasing = holding the shot view; chaseUp = gone up overhead
-const chaseProj = new THREE.Vector3();
-function chaseNearEdge(b) {
-  if (!b || b.potted) return false;   // a ball dropping into a pocket can be watched from here
-  chaseProj.set(b.x, b.r, b.z).project(camera);
-  return chaseProj.z > 1 || Math.abs(chaseProj.x) > CHASE_EDGE || Math.abs(chaseProj.y) > CHASE_EDGE;
+// --- Chase cam: after the shot the camera stays down and follows the action ---
+// It frames every ball the shot has set moving, cue ball included. While only the white is running it
+// rides close behind it; as more balls get knocked into motion it pulls back and climbs to keep them all
+// in shot, and it closes back in as they stop. A potted ball stays in the frame (at its pocket) until it
+// has dropped. It keeps facing the way you shot and only drifts round very slowly (capped at a few
+// degrees a second) if the balls all head off somewhere else, so it never swings about.
+// It stays down for at least CHASE_MIN, until everything has (nearly) stopped, but never past CHASE_MAX.
+const CHASE_MIN = 1.2, CHASE_MAX = 6;   // seconds: always follow at least this long, never longer than that
+const CHASE_STOP = 0.12;                // a ball slower than this (m/s) counts as stopped and leaves the frame
+const POT_WATCH = 0.9;                  // seconds a potted ball stays in the frame while it drops
+const CHASE_TURN = 0.12;                // max heading turn, radians per second (about 7°/s): keep it calm
+let chasing = false, chaseTime = 0, chaseR = 0;
+const chaseMoved = new Set(), chasePotAt = new Map();
+const chaseDir = new THREE.Vector3(), chaseWant = new THREE.Vector3(), chaseC = new THREE.Vector3(), chaseFlow = new THREE.Vector3();
+function startChase() {
+  chasing = true; chaseTime = 0; chaseR = 0;
+  chaseMoved.clear(); chasePotAt.clear();
+  chaseDir.set(aim.x, 0, aim.z);
+  chaseC.set(cue.x, 0, cue.z);
 }
-function startChase() { chasing = true; chaseUp = false; }
-function updateChase() {
-  if (!chaseUp && (chaseNearEdge(cue) || chaseNearEdge(shot && shot.firstBall))) chaseUp = true;
+function updateChase(dt) {
+  chaseTime += dt;
+  // Which balls are in the action: anything moving, plus anything still dropping into a pocket
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, n = 0;
+  const pts = [];
+  chaseFlow.set(0, 0, 0);
+  for (const b of balls) {
+    const speed = Math.hypot(b.vx, b.vz);
+    if (!b.potted && speed > CHASE_STOP) chaseMoved.add(b);
+    if (!chaseMoved.has(b)) continue;
+    let x = b.x, z = b.z;
+    if (b.potted) {
+      if (!chasePotAt.has(b)) chasePotAt.set(b, chaseTime);
+      if (chaseTime - chasePotAt.get(b) > POT_WATCH) continue;
+      const f = falling.find(q => q.b === b);
+      if (f) { x = f.p.x; z = f.p.z; }   // watch the pocket it's going into
+    } else if (speed <= CHASE_STOP) continue;
+    else chaseFlow.x += b.vx, chaseFlow.z += b.vz;
+    pts.push(x, z); n++;
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+  }
+  // Nothing left to watch (or it's gone on too long): stop following and let the camera settle where it was
+  // heading. It eases to a stop rather than halting dead: stopping in one frame jolted the picture while a
+  // softly hit ball was still creeping along.
+  const hold = (n === 0 && chaseTime > CHASE_MIN) || chaseTime > CHASE_MAX;
+  if (n > 0 && !hold) {
+    // Centre of the group, and how big a circle it needs to fit everything in
+    // The framing centre glides (it doesn't jump when a ball stops), and the circle is measured from
+    // where the centre actually is, so if it's lagging behind a fast ball the camera widens rather than losing it
+    const cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
+    chaseC.lerp(chaseWant.set(cx, 0, cz), 1 - Math.exp(-dt * 4));
+    let r = 0;
+    for (let i = 0; i < pts.length; i += 2) r = Math.max(r, Math.hypot(pts[i] - chaseC.x, pts[i + 1] - chaseC.z));
+    // widen fairly quickly when the action spreads, tighten slowly when balls stop
+    chaseR += (r - chaseR) * (1 - Math.exp(-dt * (r > chaseR ? 4 : 0.8)));
+    // Heading: stays on the shot line. If the balls as a whole are clearly heading somewhere else,
+    // creep round towards it, never faster than CHASE_TURN (summed velocities, so a spread doesn't cancel out).
+    const flow = Math.hypot(chaseFlow.x, chaseFlow.z);
+    if (flow > 0.3) {
+      const want = Math.atan2(chaseFlow.z, chaseFlow.x), have = Math.atan2(chaseDir.z, chaseDir.x);
+      let d = want - have; d = Math.atan2(Math.sin(d), Math.cos(d));
+      if (Math.abs(d) < 2.5) {   // ignore balls coming straight back at the camera, rather than spinning round
+        const turn = Math.max(-CHASE_TURN * dt, Math.min(CHASE_TURN * dt, d * (1 - Math.exp(-dt * 0.8))));
+        chaseDir.set(Math.cos(have + turn), 0, Math.sin(have + turn));
+      }
+    }
+  }
+  // How far back to sit so a circle of radius chaseR fits on screen (narrowest of the two fields of view)
+  const halfV = THREE.MathUtils.degToRad(cuePose.fov / 2);
+  const half = Math.min(halfV, Math.atan(Math.tan(halfV) * camera.aspect));
+  const R = chaseR + 0.08;                        // a ball and a bit of margin round the edge of the group
+  const dist = Math.max(0.79, R / Math.sin(half));
+  // Low and close for one ball; climbs higher as the group spreads so balls don't hide behind each other
+  const elev = 0.31 + 0.6 * Math.min(1, chaseR / 0.9);
+  const back = dist * Math.cos(elev), up = dist * Math.sin(elev);
+  const ahead = 0.3 / (1 + chaseR * 6);           // look a little ahead of a lone ball, straight at a group
+  const follow = 1 - Math.exp(-dt * 5);           // bigger number = camera sticks closer to the action (lower = calmer)
+  chaseWant.set(chaseC.x - chaseDir.x * back, cue.r + up, chaseC.z - chaseDir.z * back);
+  cuePose.pos.lerp(chaseWant, follow);
+  chaseWant.set(chaseC.x + chaseDir.x * ahead, 0, chaseC.z + chaseDir.z * ahead);
+  cuePose.look.lerp(chaseWant, follow);
 }
 let pendingView = null;    // the view to go to next, once the balls have stopped
 // Glide: after a shot the camera moves along the table to the next shot instead of going up and back down
@@ -4498,9 +4561,9 @@ const smooth = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a
 function updateCamera(dt) {
   let goal;
   if (state === 'moving') {
-    // Just after the shot: hold the shot view, or rise overhead if the action is running off screen
-    if (chasing) updateChase();
-    goal = chasing && !chaseUp ? 1 : 0;
+    // Just after the shot: stay down and follow the action (it holds still once everything's slowed down)
+    if (chasing) updateChase(dt);
+    goal = chasing ? 1 : 0;
   } else if (pendingView === 'cue' && camBlend > 0 && !game.over && !cue.potted) {
     // Balls have stopped and it's a normal shot next: don't go up to the top view, just glide
     // along the table from wherever the chase cam ended up to behind the cue ball
@@ -4516,7 +4579,7 @@ function updateCamera(dt) {
     goal = 0;
     if (camBlend === 0) {
       frozen = false; looking = false;
-      if (pendingView === 'cue') autoAim(); else chaseUp = false;
+      if (pendingView === 'cue') autoAim();
       view = pendingView; pendingView = null;
       updateUI();
     }
@@ -4525,8 +4588,7 @@ function updateCamera(dt) {
     if (view === 'cue' && !looking && callLocked() && !gesture && !stroke.on) { view = 'top'; updateUI(); }
     goal = view === 'cue' && !game.over && !cue.potted ? 1 : 0;
   }
-  camBlend += Math.sign(goal - camBlend) * Math.min(Math.abs(goal - camBlend), dt / (chaseUp ? RISE_TIME : SWOOP_TIME));
-  if (chaseUp && state !== 'moving' && camBlend === 1) chaseUp = false;   // after watching from overhead, it came back down just as gently
+  camBlend += Math.sign(goal - camBlend) * Math.min(Math.abs(goal - camBlend), dt / SWOOP_TIME);
   updateTopPose(dt);
   updateViewLift(dt);
   updatePush(dt);

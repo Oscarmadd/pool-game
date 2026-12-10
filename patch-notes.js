@@ -3,7 +3,6 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-10', notes: [
-    ['change', 'After you take a shot, the camera now stays at your cue angle. If the white or the ball it hit is about to go off the screen, it rises slowly to the overhead view to watch the rest, instead of chasing the balls round the table. If they stay in view, it doesn\'t move at all.'],
     ['change', 'The cue no longer pops in and out: after the follow-through it draws back and fades away, and when it\'s time for the next shot it slides in from behind the white.'],
     ['change', 'The banner at the top is easier to follow: when it changes, the new line fades into place, a brass bar under the scoreboard slides across to whoever\'s turn it is, and a foul flashes the banner red for a moment so you can\'t miss it.'],
     ['change', 'Ball in hand after a foul is now your choice: put the white behind the baulk line and you get a free shot plus a second visit, or put it anywhere on the table and you get just the one shot. The table shows which part gives you what, and the banner says which you\'re getting as you move it.'],
