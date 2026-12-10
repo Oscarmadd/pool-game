@@ -2075,7 +2075,10 @@ floor.rotation.x = -Math.PI / 2; floor.position.y = -0.78; floor.receiveShadow =
 scene.add(floor);
 const holeMat = new THREE.MeshBasicMaterial({ color: 0x000000 });   // the bottom of the pocket, deep in shadow
 const POCKET_DEPTH = 0.13;   // how deep the pocket hole goes, so potted balls have somewhere to fall
-const cupMat = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide });   // black inside wall of the hole
+// inside wall of the hole: dark leather just below the cloth, fading to black further down, so you can see a
+// ball dropping in rather than it vanishing into a black hole (the colours are set per pocket in buildTable)
+const cupMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide });
+const CUP_TOP = new THREE.Color(0x2b221c).convertSRGBToLinear();
 // colours given as hex are in screen (sRGB) space, so convert them to the linear space the lighting maths uses
 const linerMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x0d0b0a).convertSRGBToLinear(), roughness: 0.85 });
 const linerWallMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x0d0b0a).convertSRGBToLinear(), roughness: 0.85, side: THREE.DoubleSide });
@@ -2128,7 +2131,14 @@ function buildTable() {
   for (const p of POCKETS) {
     const hole = layFlat(new THREE.CircleGeometry(p.drop + 0.001, 48), holeMat, -POCKET_DEPTH);
     hole.position.set(p.x, -POCKET_DEPTH, p.z);
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(p.drop, p.drop, POCKET_DEPTH, 48, 1, true), cupMat);
+    const cupGeo = new THREE.CylinderGeometry(p.drop, p.drop, POCKET_DEPTH, 48, 4, true), cupPos = cupGeo.attributes.position;
+    const cupCol = new Float32Array(cupPos.count * 3);
+    for (let i = 0; i < cupPos.count; i++) {   // y runs from +half (the cloth) to -half (the bottom)
+      const k = Math.max(0, 1 - (POCKET_DEPTH / 2 - cupPos.getY(i)) / (POCKET_DEPTH * 0.6)) ** 1.5;
+      cupCol[i * 3] = CUP_TOP.r * k; cupCol[i * 3 + 1] = CUP_TOP.g * k; cupCol[i * 3 + 2] = CUP_TOP.b * k;
+    }
+    cupGeo.setAttribute('color', new THREE.BufferAttribute(cupCol, 3));
+    const cup = new THREE.Mesh(cupGeo, cupMat);
     cup.position.set(p.x, -POCKET_DEPTH / 2, p.z);
     tableGroup.add(cup);
     // Find the part of the pocket's rim that sits on the wooden rail (the bit outside the cushions)
@@ -2585,13 +2595,15 @@ function hitCushion(into, b) {
 // Balls that are currently dropping into a pocket (just for the animation – physics already counts them as potted)
 let falling = [];
 let potCount = 0;         // pots so far this frame, so the ball return keeps them in the order they went in
-const FALL_TIME = 0.6;    // seconds
+const FALL_TIME = 0.6;    // seconds: about how long a ball takes to reach the bottom of the pocket
 
 function potBall(b) {
   sfxDrop(Math.hypot(b.vx, b.vz), b.x, b.z);
   // Work out which pocket it went in (the nearest one), then hand the ball over to the drop animation
   const p = POCKETS.reduce((best, q) => Math.hypot(b.x - q.x, b.z - q.z) < Math.hypot(b.x - best.x, b.z - best.z) ? q : best);
-  falling.push({ b, p, t: 0, x0: b.x, z0: b.z, spinX: b.ux, spinZ: b.uz });
+  // it carries on with the speed and spin it had, so it drops in the way it was going (see updateFalling)
+  falling.push({ b, p, t: 0, x: b.x, y: b.r, z: b.z, vx: b.vx, vy: 0, vz: b.vz,
+                 wx: b.uz / b.r, wy: b.side / b.r, wz: -b.ux / b.r, still: 0 });
   b.potted = true; b.vx = b.vz = b.ux = b.uz = b.side = 0;
   if (!admin.sim) b.potIdx = ++potCount;   // the order it went in, for the ball return
   if (!shot) return;
@@ -4467,28 +4479,89 @@ function syncMeshes(dt = 0, a = 1) {
   }
 }
 
-// Pot animation: the ball slides over to the middle of the hole while it starts to drop,
-// then falls the rest of the way, getting darker as it goes down into the pocket
+// Pot animation: a small bit of real physics just for the look. The ball keeps the speed and spin it went in
+// with: it tips over the rounded lip of the hole (or, if it's going fast, flies across and slams into the leather
+// at the back), drops under gravity, knocks against the sides of the pocket and bounces to a stop on the
+// bottom, getting darker the deeper it goes. Once it has settled it fades away (off to the ball return).
+// The pocket is a round hole of radius p.drop going POCKET_DEPTH down. On the table side its top edge is the
+// rounded cloth lip (LIP_ROUND, same as the physics); where the hole runs under the rail, the side carries on
+// up as a wall (the leather liner), so a fast ball can't jump out over the back.
+const FALL_G = 6.5, FALL_H = 1 / 500;          // gravity (a touch under real, so the drop reads on screen), step size (s)
+const FALL_E = { lip: 0.2, wall: 0.28, floor: 0.38 };   // how bouncy each surface is
+const FALL_REST = 0.3, FALL_FADE = 0.3;         // seconds it lies still on the bottom, then fades out
+const FALL_FIN = 2.5;                           // seconds: hide it by then whatever happens
+const fallW = new THREE.Vector3();
+function fallContact(f, nx, ny, nz, pen, e) {
+  // push the ball back out along the normal (n points from the surface to the ball's centre)
+  f.x += nx * pen; f.y += ny * pen; f.z += nz * pen;
+  const vn = f.vx * nx + f.vy * ny + f.vz * nz;
+  if (vn < 0) {
+    const j = (1 + e) * vn;
+    f.vx -= j * nx; f.vy -= j * ny; f.vz -= j * nz;
+    // a hard knock also scrubs off some of the sliding speed along the surface
+    const vn2 = f.vx * nx + f.vy * ny + f.vz * nz, keep = Math.max(0.6, 1 - 0.25 * Math.min(1, -vn));
+    f.vx = vn2 * nx + (f.vx - vn2 * nx) * keep;
+    f.vy = vn2 * ny + (f.vy - vn2 * ny) * keep;
+    f.vz = vn2 * nz + (f.vz - vn2 * nz) * keep;
+  }
+  // touching: the spin pulls towards rolling along the surface (w = n x v / r)
+  const r = f.b.r, rx = (ny * f.vz - nz * f.vy) / r, ry = (nz * f.vx - nx * f.vz) / r, rz = (nx * f.vy - ny * f.vx) / r;
+  const k = Math.min(1, 25 * FALL_H);
+  f.wx += (rx - f.wx) * k; f.wy += (ry - f.wy) * k; f.wz += (rz - f.wz) * k;
+}
+function fallStep(f) {
+  const b = f.b, p = f.p, r = b.r;
+  f.vy -= FALL_G * FALL_H;
+  f.x += f.vx * FALL_H; f.y += f.vy * FALL_H; f.z += f.vz * FALL_H;
+  let dx = f.x - p.x, dz = f.z - p.z, d = Math.hypot(dx, dz);
+  const ux = d > 1e-6 ? dx / d : 1, uz = d > 1e-6 ? dz / d : 0;
+  // is the side of the hole this way under the rail (a wall all the way up), or on the cloth (the rounded lip)?
+  const ex = p.x + ux * p.drop, ez = p.z + uz * p.drop;
+  const backWall = Math.abs(ex) > CA - 0.001 || Math.abs(ez) > CB - 0.001;
+  if (backWall || f.walled || f.y < -LIP_ROUND) {
+    // straight side of the hole. Once the ball has hit it, it's in: a ball bouncing back off the
+    // leather is already on its way down, so it meets the side of the hole, never the cloth's edge
+    if (d > p.drop - r) { fallContact(f, -ux, 0, -uz, d - (p.drop - r), FALL_E.wall); f.walled = true; }
+  } else {
+    // the rounded lip: a ring of radius LIP_ROUND running round the hole, its middle LIP_ROUND in from the
+    // edge of the cloth and LIP_ROUND below it
+    const cr = p.drop + LIP_ROUND, cx = f.x - (p.x + ux * cr), cy = f.y + LIP_ROUND, cz = f.z - (p.z + uz * cr);
+    const dist = Math.hypot(cx, cy, cz), reach = r + LIP_ROUND;
+    if (dist < reach && dist > 1e-6) fallContact(f, cx / dist, cy / dist, cz / dist, reach - dist, FALL_E.lip);
+  }
+  // the bottom of the pocket
+  const floor = -POCKET_DEPTH + r;
+  if (f.y < floor) {
+    fallContact(f, 0, 1, 0, floor - f.y, FALL_E.floor);
+    // rolling on the leather slows it down quickly
+    const slow = Math.max(0, 1 - 3 * FALL_H);
+    f.vx *= slow; f.vz *= slow;
+    if (Math.abs(f.vy) < 0.15) f.vy = 0;
+  }
+}
 function updateFalling(dt) {
   for (const f of falling) {
-    f.t += dt / FALL_TIME;
-    const k = Math.min(1, f.t);
-    const across = 1 - (1 - Math.min(1, k / 0.5)) ** 2;   // eases into the centre in the first half
-    const down = k * k;                                    // falls slowly at first, then faster, like gravity
     const b = f.b, m = b.mesh;
-    m.position.set(f.x0 + (f.p.x - f.x0) * across, b.r - (POCKET_DEPTH - b.r) * down - 0.001, f.z0 + (f.p.z - f.z0) * across);
-    // keep it turning a little the way it was rolling
-    const spin = Math.hypot(f.spinX, f.spinZ);
-    if (spin > 0) {
-      spinAxis.set(f.spinZ, 0, -f.spinX).normalize();
-      spinQ.setFromAxisAngle(spinAxis, spin * dt * (1 - k) / b.r);
-      m.quaternion.premultiply(spinQ);
-    }
-    m.material.color.setScalar(1 - 0.85 * k);   // fade into the dark of the pocket
-    m.scale.setScalar(1 - 0.22 * down);          // shrink a touch, so from above it looks like it's falling away
-    if (k >= 1) m.visible = false;
+    f.t += dt;
+    f.due = (f.due || 0) + dt;
+    for (; f.due >= FALL_H; f.due -= FALL_H) fallStep(f);
+    // turning: keep spinning the way it's going
+    fallW.set(f.wx, f.wy, f.wz);
+    const w = fallW.length();
+    if (w > 0) { spinQ.setFromAxisAngle(fallW.divideScalar(w), w * dt); m.quaternion.premultiply(spinQ); }
+    m.position.set(f.x, f.y - 0.001, f.z);
+    m.scale.setScalar(1);
+    // darker the further down it goes, out of the light and into the pocket's shadow; once it has settled
+    // on the bottom it sits there a moment, then fades away (off down the ball return)
+    const deep = Math.max(0, Math.min(1, (b.r - f.y) / (POCKET_DEPTH - b.r)));
+    const onFloor = f.y <= -POCKET_DEPTH + b.r + 0.0005;
+    f.still = onFloor && Math.hypot(f.vx, f.vy, f.vz) < 0.08 ? f.still + dt : 0;
+    if (f.still > FALL_REST) f.gone = (f.gone || 0) + dt / FALL_FADE;
+    if (f.t > FALL_FIN) f.gone = Math.max(f.gone || 0, 1);
+    m.material.color.setScalar((1 - 0.6 * deep ** 1.3) * (1 - Math.min(1, f.gone || 0)));
+    if (f.gone >= 1) { f.done = true; m.visible = false; }
   }
-  falling = falling.filter(f => f.t < 1);
+  falling = falling.filter(f => !f.done);
 }
 
 // ---- Ball return: potted balls drop out of a chute at the right-hand end of the gully along the bottom
