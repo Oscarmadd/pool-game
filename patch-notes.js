@@ -2,6 +2,9 @@
 // To add notes: put a new day at the TOP of the list (newest first), or add lines to today's day.
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
+  { date: '2026-12-10', notes: [
+    ['change', 'The table looks better: the balls are glossier and reflect the lamp above the table, the cloth has a fine nap you can see up close, each ball sits in a soft shadow on the cloth, and the wooden rails have a richer grain and a light varnish shine.'],
+  ] },
   { date: '2026-12-08', notes: [
     ['change', 'A ball that creeps right up to the edge of a pocket now tips in once its weight is far enough over the edge, like on a real table. Balls can no longer sit half over the hole without dropping.'],
     ['new', 'Online ratings: every signed-in player now has a rating, starting at 1000. Win an online frame and your rating goes up, lose and it goes down. Beating someone rated higher earns more points, and losing to someone rated lower costs more. It only changes when both players are signed in and both games agree on who won. See it on the Online leaderboard (now sorted by rating) and on your Account page.'],
