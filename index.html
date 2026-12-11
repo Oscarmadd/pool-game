@@ -202,16 +202,23 @@ body.notips #hint.tip{display:none}
 /* Accounts (section 13): the menu's Account section, the sign-in card and the leaderboards */
 #menu .mnote{margin:0;font-size:13px;line-height:1.35;color:var(--dim)}
 #menu .mnote b{color:var(--ink);font-weight:600}
-/* Main menu (section 9c): full screen when the page opens, nothing of the table behind it */
+/* Main menu (section 9c): full screen when the page opens. The pool hall shows through behind it, the camera
+   drifting slowly along the table (homeCam); the shading keeps the title and tiles easy to read. */
 #home{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;overflow:auto;
-  background:radial-gradient(ellipse 70% 55% at 50% 0%,#2b2219 0,rgba(43,34,25,0) 70%),var(--bg)}
+  background:linear-gradient(180deg,rgba(14,12,10,.55) 0,rgba(14,12,10,.15) 30%,rgba(14,12,10,.35) 55%,rgba(14,12,10,.85) 100%)}
+#home h1{text-shadow:0 4px 24px rgba(0,0,0,.7)}
+#home .ht p{text-shadow:0 2px 8px rgba(0,0,0,.9)}
+#home .tile{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#home .tile,#home .hrow button{box-shadow:0 8px 24px rgba(0,0,0,.35)}
+/* With the menu up, none of the game's own buttons or readouts show over the table */
+body.home #stage>:not(canvas):not(.page):not(#matchCard):not(#setCard):not(#netCard):not(#notesCard):not(#fbCard):not(#bwCard),body.home footer{visibility:hidden}
 #home[hidden]{display:none}
 #home .ht{text-align:center}
 #home h1{font:700 clamp(56px,9vw,96px)/.9 "Barlow Condensed",sans-serif;letter-spacing:.01em;margin:0}
 #home .ht p{margin:10px 0 0;color:var(--dim)}
 #home .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;width:min(1180px,100%)}
-#home .tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;min-height:190px;padding:20px;border-radius:14px;border:1px solid #3d352d;background:linear-gradient(180deg,#221e19,#191613)}
-#home .tile:hover{border-color:var(--brass);background:linear-gradient(180deg,#2a241d,#1c1915)}
+#home .tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;min-height:190px;padding:20px;border-radius:14px;border:1px solid #3d352d;background:linear-gradient(180deg,rgba(34,30,25,.88),rgba(25,22,19,.92))}
+#home .tile:hover{border-color:var(--brass);background:linear-gradient(180deg,rgba(42,36,29,.92),rgba(28,25,21,.95))}
 #home .tile svg{width:40px;height:40px;fill:none;stroke:var(--brass);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #home .tile b{font:700 28px/1 "Barlow Condensed",sans-serif}
 #home .tile span{font:400 14px/1.35 Barlow,sans-serif;color:var(--dim)}
@@ -2721,7 +2728,8 @@ function buildTable() {
   // --- Felt bed: the cushion rectangle with each pocket hole bitten out, so there's no cloth under the rail ---
   // (each pocket hole is drawn the same size as its drop, so grow = drop - r)
   const feltShape = new THREE.Shape(pocketedOutline(CA, CB, POCKETS[0].drop - POCKETS[0].r, true).map(p => V2(...p)));
-  layFlat(new THREE.ShapeGeometry(feltShape, 24), feltMat, 0).onBeforeRender = feltAOUpdate;
+  const felt = layFlat(new THREE.ShapeGeometry(feltShape, 24), feltMat, 0); felt.onBeforeRender = feltAOUpdate;
+  felt.castShadow = true; feltMat.shadowSide = THREE.DoubleSide;   // so the balls' shadows stop at the cloth instead of showing on the floor under the table
 
   // --- Cushions: extruded from their 4-corner outlines, with a soft rounded top edge ---
   const CUSHION_H = 0.036;
@@ -2752,7 +2760,7 @@ function buildTable() {
   apronShape.lineTo(-OA, OB - OR); apronShape.quadraticCurveTo(-OA, OB, -OA + OR, OB);
   apronShape.holes.push(new THREE.Path(pocketedOutline(CA, CB, 0).map(p => V2(...p))));   // hollow, so the pockets stay open
   const apron = layFlat(new THREE.ExtrudeGeometry(apronShape, { depth: 0.2, bevelEnabled: false, curveSegments: 16 }), apronMat, -0.205);
-  apron.position.y = -0.205;
+  apron.position.y = -0.205; apron.castShadow = true;
   // --- Legs: turned wooden legs down to the floor (six on the long table) ---
   const legH = -0.205 - FLOOR_Y;
   const legProfile = [[0, 0], [0.075, 0], [0.08, 0.025], [0.062, 0.045], [0.05, 0.08], [0.066, 0.14], [0.07, 0.175], [0.05, 0.215],
@@ -5447,6 +5455,17 @@ function viewChanged() {
   const differs = (a, b) => { if (a.length !== b.length) return true; for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 1e-6 * Math.max(1, Math.abs(a[i]))) return true; return false; };
   return differs(v, viewKey) ? 2 : differs(fadeNums, fadeKey) ? 1 : 0;
 }
+// The main menu's view: low over the near side of the table, gliding slowly along it and back (about 50 s there
+// and back). It only slides sideways: it never turns, tilts or zooms. Still if the system asks for less motion.
+const HOME_DRIFT = 0.55, HOME_PERIOD = 50, homeStill = matchMedia('(prefers-reduced-motion: reduce)');
+function homeCam(now) {
+  const x = homeStill.matches ? 0 : Math.sin(now / 1000 * 2 * Math.PI / HOME_PERIOD) * HOME_DRIFT;
+  camera.up.set(0, 1, 0);
+  camera.position.set(x, 0.52, 2.0);
+  camera.lookAt(x, -0.32, 0);
+  camera.fov = camera.aspect < 0.9 ? 64 : 46;
+  camera.updateProjectionMatrix();
+}
 // Remember what the picture just drawn looked like
 function viewDrawn() { viewKey = Float64Array.from(viewNums); fadeKey = Float64Array.from(fadeNums); }
 let physTime = 0, physSteps = 0, physShown = 0, pottedSeen = 0;
@@ -5543,7 +5562,11 @@ function frame(now) {
   // Only draw when the picture would change (see viewChanged): lining up a shot, waiting for the computer
   // or reading the menu, the table often sits still for seconds and redrawing it 60 times a second kept the
   // graphics side of Chrome busy for nothing. The canvas keeps showing the last picture meanwhile.
-  if (!document.body.classList.contains('home')) {   // the main menu covers it all: no need to draw the table
+  const atHome = document.body.classList.contains('home');
+  if (atHome) homeCam(now);
+  // On the main menu the table is drawn behind it, at most 30 times a second (the camera drifts slowly, so that's
+  // plenty), and not at all while a full page (account, leaderboards, customise...) covers everything
+  if (!atHome || (!homeEl.hidden && !document.querySelector('#stage>.page:not([hidden])') && now - lastDraw >= 32)) {
     const change = viewChanged();
     if (change === 2 || (change === 1 && now - lastDraw >= PULSE_EVERY - 4) || now - lastDraw > REDRAW_EVERY) {
       if (shadowsChanged()) renderer.shadowMap.needsUpdate = true;
