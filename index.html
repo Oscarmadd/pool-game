@@ -385,6 +385,9 @@ body.home #matchCard{background:var(--bg)}
 .avopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
 .avopt{padding:5px;min-height:0;border-radius:14px;border:1px solid #3d352d;background:#191613}
 .avopt .av{width:100%;height:auto;aspect-ratio:1}
+.avopt{position:relative}.avopt.boxed{border-color:color-mix(in srgb,var(--rar) 50%,#3d352d)}
+.avopt.locked .av{filter:grayscale(.5) brightness(.55)}
+.avopt.locked > svg{position:absolute;right:6px;bottom:6px;width:18px;height:18px;fill:none;stroke:var(--rar);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .avopt[aria-pressed=true]{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass);background:#2a2520}
 .avcols{display:flex;flex-wrap:wrap;gap:10px}
 .avcol{width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:2px solid #3d352d}
@@ -519,6 +522,7 @@ body.home #matchCard{background:var(--bg)}
 #matchCard .swatches button svg{display:none;width:18px;height:18px;fill:none;stroke:#efe9e1;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin:auto}
 #matchCard .swatches button.locked{opacity:.55;display:grid;place-items:center}#matchCard .swatches button.locked svg{display:block}
 #matchCard #lbClothNote:empty{display:none}
+#matchCard .swatches button[hidden]{display:none!important}
 #matchCard .tog{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:10px 12px;min-height:0;font-size:16px;line-height:1.2}
 #matchCard .tog small{display:block;font:400 13px/1.3 Barlow,sans-serif;color:var(--dim);margin-top:3px}
 #matchCard .tog i{flex:0 0 auto;position:relative;width:34px;height:20px;margin-top:1px;border-radius:10px;background:#0c0a09;border:1px solid #4a4037;transition:background .15s}
@@ -724,6 +728,82 @@ body.home #netCard{z-index:22}
   footer{gap:4px 12px;padding:6px 10px}.power{flex:1 1 150px;gap:7px}.power>b:first-child{display:none}.meter{flex:1;width:auto}#report{flex-basis:100%;font-size:13px;order:3}#lastShot{display:none}}
 @media(max-height:500px){footer{padding-top:5px;padding-bottom:5px}#players{display:none}.corner{top:8px}#menuBtn{left:8px}#rightBtns{top:8px;right:8px}#banner{top:8px;padding:4px 10px}#hint{font-size:12px;line-height:1.25}#score{padding-bottom:2px;margin-bottom:2px}}
 
+/* Coins, boxes and the Shop (section 16b) */
+svg.coin{width:18px;height:18px;flex:0 0 auto;vertical-align:-3px}
+#homeShop b{display:inline-flex;align-items:center;gap:5px;font:600 15px Barlow,sans-serif;color:#f3cf6a;background:rgba(233,185,58,.12);border-radius:10px;padding:2px 9px}
+.page .coins{display:inline-flex;align-items:center;gap:6px;font:700 20px "Barlow Condensed",sans-serif;color:#f3cf6a}
+.page .coins.big{font-size:26px}.page .coins.big svg.coin{width:24px;height:24px}
+#overCoins{display:flex;align-items:center;justify-content:center;gap:6px;font:600 15px Barlow,sans-serif;color:#f3cf6a;margin:-8px 0 14px}
+#overCoins[hidden]{display:none}
+.citem.boxed{border-color:color-mix(in srgb,var(--rar) 35%,#3d352d)}
+.citem.boxed.locked > span i{color:var(--rar)}
+#custChalk{display:flex;flex-wrap:wrap;gap:10px}
+.chalkb{display:flex;flex-direction:column;align-items:center;gap:5px;width:104px;padding:10px 6px;min-height:0;border-radius:12px;border:1px solid #3d352d;background:linear-gradient(180deg,#221e19,#191613)}
+.chalkb.on{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.chalkb.locked{opacity:.6}
+.chalkb b{font:600 15px Barlow,sans-serif}
+.chalkb small{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--dim)}
+.chalkb.locked small{color:var(--rar)}
+.chalkb small svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2}
+.cube{display:block;width:34px;height:34px;border-radius:5px;box-shadow:inset -6px -8px 0 rgba(0,0,0,.28),inset 4px 4px 0 rgba(255,255,255,.18),0 2px 6px rgba(0,0,0,.5)}
+#shopCard .link{background:none;border:none;min-height:0;padding:0;color:var(--brass);font:inherit;text-decoration:underline;text-underline-offset:3px}
+#shopCard section{display:flex;flex-direction:column;gap:12px}
+#shopCard h3{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin:0}
+.shoptop{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#shopDaily{display:inline-flex;align-items:center;gap:8px;border-color:#8a6a2a;color:#f3cf6a}
+#shopDaily[disabled]{color:var(--dim);border-color:#3d352d;opacity:.8}
+#shopNote:empty{display:none}
+#shopBoxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.sbox{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 18px;border-radius:16px;border:1px solid #3d352d;background:radial-gradient(ellipse at 50% 0,rgba(217,164,65,.12),transparent 70%),linear-gradient(180deg,#221e19,#171411)}
+.sbox.premium{border-color:#5a3f86;background:radial-gradient(ellipse at 50% 0,rgba(180,108,255,.2),transparent 70%),linear-gradient(180deg,#221c29,#151219)}
+.sbox > b{font:700 26px/1 "Barlow Condensed",sans-serif}
+.sbox ul{list-style:none;margin:0;padding:0;width:100%;max-width:220px;display:flex;flex-direction:column;gap:3px}
+.sbox li{display:flex;justify-content:space-between;font-size:14px;color:var(--rar)}
+.sbox .bopen{display:inline-flex;align-items:center;gap:8px;font-size:17px;padding:0 20px}
+.sbox .bopen[disabled]{opacity:.45}
+.crate{position:relative;width:96px;height:78px;margin:4px 0 6px;transition:transform .2s}
+.sbox:hover .crate{transform:translateY(-3px) rotate(-2deg)}
+.crate::before{content:"";position:absolute;inset:18px 0 0;border-radius:8px;background:linear-gradient(180deg,#8a5a2a,#5a3816);box-shadow:inset 0 0 0 3px #3a220c,0 8px 16px rgba(0,0,0,.5)}
+.crate::after{content:"";position:absolute;left:-5px;right:-5px;top:4px;height:22px;border-radius:7px;background:linear-gradient(180deg,#a06a32,#6a4219);box-shadow:inset 0 0 0 3px #3a220c}
+.crate i{position:absolute;z-index:1;background:linear-gradient(180deg,#f0c550,#b08020);box-shadow:0 0 0 1.5px #5a3a0a}
+.crate i:first-child{left:42px;width:12px;top:4px;bottom:0}
+.crate i:last-child{left:34px;width:28px;top:34px;height:16px;border-radius:4px}
+.premium .crate::before{background:linear-gradient(180deg,#5a3f86,#2e1f4a);box-shadow:inset 0 0 0 3px #1a1030,0 8px 20px rgba(150,80,255,.35)}
+.premium .crate::after{background:linear-gradient(180deg,#7050a8,#3e2a66);box-shadow:inset 0 0 0 3px #1a1030}
+#shopCol{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.rar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;padding:10px 12px;border-radius:10px;border:1px solid #3d352d;background:#191613}
+.rar b{font:600 15px Barlow,sans-serif;color:var(--rar)}.rar span{font-size:13px;color:var(--dim)}
+.rar .trk{flex-basis:100%;height:5px;border-radius:3px;background:#2c2722;overflow:hidden}.rar .trk div{height:100%;background:var(--rar)}
+#shopGot{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.sitem{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:10px;min-height:0;text-align:left;border-radius:12px;border:1px solid color-mix(in srgb,var(--rar) 45%,#3d352d);background:linear-gradient(180deg,color-mix(in srgb,var(--rar) 9%,#221e19),#191613)}
+.sitem b{font:600 14px/1.2 Barlow,sans-serif}.sitem small{font-size:12px;color:var(--rar)}
+.ipic{display:grid;place-items:center;height:64px;border-radius:8px;background:#0f0d0b;overflow:hidden}
+.ipic svg{width:100%;height:100%;padding:4px}
+#stage .ipic canvas,.ipic canvas{position:static;width:94%;height:auto}
+.ipic .av{width:56px;height:56px}
+.ipic .cube{width:30px;height:30px}
+#shopReel{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:rgba(10,8,7,.86);backdrop-filter:blur(3px)}
+#shopReel[hidden]{display:none}
+#shopReel .rin{width:min(900px,94vw);display:flex;flex-direction:column;align-items:center;gap:18px}
+#shopReel h3{font:700 28px "Barlow Condensed",sans-serif;margin:0;color:var(--ink)}
+#reelView{position:relative;width:100%;height:150px;overflow:hidden;border-radius:14px;border:1px solid #3d352d;background:#0f0d0b;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+#reelStrip{position:absolute;left:0;top:15px;display:flex;gap:10px;will-change:transform}
+.rtile{flex:0 0 150px;height:120px;border-radius:10px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--rar) 55%,#2c2722);
+  background:linear-gradient(180deg,#1d1a17,color-mix(in srgb,var(--rar) 22%,#14110f));box-shadow:inset 0 -4px 0 var(--rar)}
+.rtile .ipic{width:136px;height:96px;background:none}
+.rtile .ipic .av{width:80px;height:80px}.rtile .ipic .cube{width:44px;height:44px}
+.rtile.win{animation:rwin 1.2s ease-out both}
+@keyframes rwin{0%{box-shadow:inset 0 -4px 0 var(--rar),0 0 0 0 var(--rar)}40%{box-shadow:inset 0 -4px 0 var(--rar),0 0 34px 8px var(--rar)}100%{box-shadow:inset 0 -4px 0 var(--rar),0 0 16px 2px var(--rar)}}
+#reelView .mark{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--brass);box-shadow:0 0 10px var(--brass)}
+#reelRes[hidden]{display:flex!important;visibility:hidden}
+.rbtns button[disabled]{opacity:.4}
+#reelRes{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;animation:rres .5s ease-out both}
+@keyframes rres{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#resRar{font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--rar)}
+#resName{font:700 36px/1.05 "Barlow Condensed",sans-serif;margin:0;color:var(--ink);text-shadow:0 0 18px color-mix(in srgb,var(--rar) 60%,transparent)}
+#resDup{margin:0;color:var(--dim)}
+.rbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 /* New-version notice (section 15): a small bar near the bottom, never in the way of a shot */
 #upd{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:12px;background:rgba(27,24,21,.96);border:1px solid var(--brass);border-radius:10px;padding:8px 10px 8px 16px;box-shadow:0 6px 24px rgba(0,0,0,.45);width:max-content;max-width:calc(100% - 24px);font-size:15px;line-height:1.3}
 #upd[hidden]{display:none}
@@ -752,7 +832,7 @@ body.home #netCard{z-index:22}
       <button class="tile" data-h="local"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5M13.5 15.3c1-.9 2.2-1.3 3.5-1.3 2.4 0 4.3 1.7 4.8 5"/></svg><b>Local play</b><span>Two people, one screen: take turns at the table.</span></button>
       <button class="tile" data-h="cpu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="2"/><path d="M12 3v4M9 12h.01M15 12h.01M9 15.5h6M2 12h3M19 12h3"/></svg><b>Vs CPU</b><span>Blackball against the computer: easy, medium or hard.</span></button>
     </div>
-    <div class="hsub"><button id="homeCust" class="dotted">Customise<b id="custDot" class="dot" hidden></b></button></div>
+    <div class="hsub"><button id="homeCust" class="dotted">Customise<b id="custDot" class="dot" hidden></b></button><button id="homeShop" title="Spend your coins on boxes of tables, cues and more">Shop<b id="homeCoins"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e9b93a" stroke="#a87a1a" stroke-width="1.6"/><path d="M12 8.2v7.6" stroke="#8a5e10" stroke-width="2" stroke-linecap="round"/></svg><span id="homeCoinN">0</span></b></button></div>
     <p id="homeInfo" aria-live="polite"></p>
   </nav>
 </div>
@@ -774,7 +854,7 @@ body.home #netCard{z-index:22}
     <div class="mh"><h1>Pool</h1><button id="menuClose" aria-label="Close menu" title="Close (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <section><h3>Game</h3>
       <div class="mrow"><button id="homeBtn" title="Back to the main menu">Main menu</button><button id="matchBtn" title="Game mode, players, table and rules, and inviting a friend">Match lobby</button><button id="setBtn" title="Push-in, tips and frame rate cap">Settings</button></div>
-      <button id="custBtn" class="dotted" title="Cloths and cues, and the challenges that unlock them">Customise<b id="custDot2" class="dot" hidden></b></button>
+      <div class="mrow"><button id="custBtn" class="dotted" title="Cloths and cues, and the challenges that unlock them">Customise<b id="custDot2" class="dot" hidden></b></button><button id="shopBtn" title="Spend your coins on boxes of tables, cues and more">Shop</button></div>
       <button id="watchLinkBtn" hidden title="A link for anyone who wants to watch this game">Copy watch link</button>
       <button id="fbBtn" hidden title="Report a bug or suggest an idea">Send feedback</button>
     </section>
@@ -894,7 +974,7 @@ body.home #netCard{z-index:22}
   </div>
   <div id="vsCard" hidden aria-hidden="true"></div>
   <div id="winFx" hidden aria-hidden="true"></div>
-  <div id="over" hidden><div class="card"><div id="overAvs" aria-hidden="true"></div><h2 id="overTitle">Player 1 wins</h2><p id="overWhy"></p><p id="overScore" class="score"></p><p id="overSaved" hidden></p><p id="overUnlock" hidden></p><p id="overAsk" hidden></p><button id="overReplay" hidden>Watch the last shot</button><button id="nextBtn">Rematch</button><button id="overBoard" hidden>Today's leaderboard</button><button id="overHome">Main menu</button></div></div>
+  <div id="over" hidden><div class="card"><div id="overAvs" aria-hidden="true"></div><h2 id="overTitle">Player 1 wins</h2><p id="overWhy"></p><p id="overScore" class="score"></p><p id="overSaved" hidden></p><p id="overUnlock" hidden></p><p id="overCoins" hidden></p><p id="overAsk" hidden></p><button id="overReplay" hidden>Watch the last shot</button><button id="nextBtn">Rematch</button><button id="overBoard" hidden>Today's leaderboard</button><button id="overHome">Main menu</button></div></div>
   <div id="acctCard" class="page" hidden role="dialog" aria-labelledby="acctTitle">
     <div class="ph"><button class="back" id="acctClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="acctTitle">Sign in</h2><span class="grow"></span><button id="acctOut" data-m="me">Sign out</button></div>
     <div class="pbody"><div class="pin">
@@ -925,7 +1005,7 @@ body.home #netCard{z-index:22}
     </div></div>
   </div>
   <div id="custCard" class="page" hidden role="dialog" aria-labelledby="custTitle">
-    <div class="ph"><button class="back" id="custClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="custTitle">Customise</h2></div>
+    <div class="ph"><button class="back" id="custClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="custTitle">Customise</h2><span class="grow"></span><span class="coins" title="Your coins"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e9b93a" stroke="#a87a1a" stroke-width="1.6"/><path d="M12 8.2v7.6" stroke="#8a5e10" stroke-width="2" stroke-linecap="round"/></svg><b id="custCoins">0</b></span><button id="custShop" class="main">Shop</button></div>
     <div class="pbody"><div class="pin">
       <p class="small" id="custIntro">Green and the classic cue are yours from the start. Everything else is unlocked by a challenge below.</p>
       <p class="small" id="custSign" hidden>You're not signed in, so progress is only kept in this browser. <button class="link" id="custSignBtn">Sign in</button> to keep it with your account.</p>
@@ -933,11 +1013,30 @@ body.home #netCard{z-index:22}
       <p class="small">Your face next to your name is made in the avatar maker. <button class="link" id="custAvBtn">Make your avatar</button></p>
       <section><h3>Table</h3><div class="cgrid" id="custCloths"></div></section>
       <section><h3>Cue</h3><div class="cgrid cues" id="custCues"></div></section>
+      <section><h3>Chalk</h3><div id="custChalk"></div></section>
       <section><h3>Mastery finishes</h3>
         <p class="small">Every cue has its own challenge for each finish, played with that cue. Beat it with any 2 cues and that finish is yours on every cue, and the next one opens: Gold, then Platinum, Diamond and Dark Matter. Pick an earned finish to put it on that cue; online, your opponent sees it too.</p>
         <div id="custTiers"></div><div id="custMast"></div></section>
       <section><h3>Challenges</h3><div id="custChal"></div></section>
     </div></div>
+  </div>
+  <div id="shopCard" class="page" hidden role="dialog" aria-labelledby="shopTitle">
+    <div class="ph"><button class="back" id="shopClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="shopTitle">Shop</h2><span class="grow"></span>
+      <span class="coins big" title="Your coins"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e9b93a" stroke="#a87a1a" stroke-width="1.6"/><path d="M12 8.2v7.6" stroke="#8a5e10" stroke-width="2" stroke-linecap="round"/></svg><b id="shopCoins">0</b></span></div>
+    <div class="pbody"><div class="pin">
+      <p class="small">Win coins by playing: every frame against the computer or online (a win is worth more, and more again on hard and online), every ball you pot, clearances, and training pots. Spend them on boxes. Each box has one table, cue, chalk or avatar hat in it, and you won't get one you already have until you've got everything of that rarity.</p>
+      <p class="small" id="shopSign" hidden>You're not signed in, so your coins and what you get are only kept in this browser. <button class="link" id="shopSignBtn">Sign in</button> to keep them with your account (and get coins for every frame you've already saved).</p>
+      <div class="shoptop"><button id="shopDaily"></button><p class="small" id="shopNote" role="status"></p></div>
+      <div id="shopBoxes"></div>
+      <section><h3>Your collection</h3><div id="shopCol"></div><div id="shopGot"></div></section>
+    </div></div>
+    <div id="shopReel" hidden>
+      <div class="rin"><h3 id="reelTitle">Box</h3>
+        <div id="reelView"><div id="reelStrip"></div><i class="mark"></i></div>
+        <div id="reelRes" hidden><b id="resRar"></b><h2 id="resName"></h2><p id="resDup"></p>
+          <div class="rbtns"><button id="resUse" class="main">Use it now</button><button id="resAgain"></button><button id="resDone">Done</button></div></div>
+      </div>
+    </div>
   </div>
   <div id="avCard" class="page" hidden role="dialog" aria-labelledby="avTitle">
     <div class="ph"><button class="back" id="avClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="avTitle">Your avatar</h2><span class="grow"></span>
@@ -1278,7 +1377,42 @@ const OPTS = { call: true, brk: 'toss' };
 const CLOTHS = { green: { name: 'Green', hex: '#12583a' }, blue: { name: 'Blue', hex: '#17476e' }, red: { name: 'Red', hex: '#6a1c22' },
                  grey: { name: 'Grey', hex: '#3a4046' }, purple: { name: 'Purple', hex: '#46295f' }, teal: { name: 'Teal', hex: '#0f5658' },
                  xmas: { name: 'Christmas', hex: '#14583a', theme: 'xmas',
-                         swatch: 'radial-gradient(circle at 30% 30%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 70% 62%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 42% 78%,#fff 0 1px,transparent 1.5px),#14583a' } };
+                         swatch: 'radial-gradient(circle at 30% 30%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 70% 62%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 42% 78%,#fff 0 1px,transparent 1.5px),#14583a' },
+  // From boxes (section 16b). box: how rare (RARITY). rail: the wood (RAILS) round a table that has its own;
+  // pattern: printed into the cloth (drawFelt). Online the host's table goes to both of you, like any cloth.
+  navy:    { name: 'Navy', hex: '#18305e', box: 0 },
+  orange:  { name: 'Burnt orange', hex: '#7e3a14', box: 0 },
+  rose:    { name: 'Rose', hex: '#7a2a4c', box: 0 },
+  char:    { name: 'Charcoal', hex: '#222528', box: 0 },
+  sand:    { name: 'Sand', hex: '#7d6844', box: 0 },
+  oak:     { name: 'Oak', hex: '#1d5277', rail: 'oak', box: 1 },
+  ebony:   { name: 'Ebony', hex: '#6e1820', rail: 'ebony', box: 1 },
+  arctic:  { name: 'Arctic', hex: '#3d7d96', rail: 'birch', box: 1 },
+  mahog:   { name: 'Mahogany', hex: '#0f4b3b', rail: 'mahogany', box: 1 },
+  tartan:  { name: 'Tartan', hex: '#173a28', rail: 'mahogany', pattern: 'tartan', box: 2,
+             swatch: 'repeating-linear-gradient(0deg,transparent 0 9px,rgba(40,60,140,.6) 9px 15px),repeating-linear-gradient(90deg,transparent 0 9px,rgba(40,60,140,.6) 9px 15px),#173a28' },
+  camo:    { name: 'Camo', hex: '#3b4a2a', rail: 'olive', pattern: 'camo', box: 2,
+             swatch: 'radial-gradient(circle at 30% 35%,#253018 0 7px,transparent 8px),radial-gradient(circle at 68% 64%,#6b5a3a 0 8px,transparent 9px),radial-gradient(circle at 72% 25%,#55603a 0 6px,transparent 7px),#3b4a2a' },
+  galaxy:  { name: 'Galaxy', hex: '#1d1238', rail: 'ebony', pattern: 'galaxy', box: 2,
+             swatch: 'radial-gradient(circle at 30% 30%,#fff 0 1px,transparent 1.5px),radial-gradient(circle at 66% 58%,#fff 0 1.2px,transparent 1.8px),radial-gradient(circle at 60% 40%,rgba(180,90,255,.55),transparent 60%),#1d1238' },
+  gilded:  { name: 'Gilded', hex: '#151515', rail: 'gold', box: 3 },
+  molten:  { name: 'Molten', hex: '#1a1210', rail: 'obsidian', pattern: 'lava', box: 3,
+             swatch: 'linear-gradient(35deg,transparent 45%,#ff7a1a 47%,#ffcf4a 49%,transparent 52%),linear-gradient(120deg,transparent 60%,#ff5a10 62%,transparent 65%),#1a1210' } };
+// The wood round a table: its colour (base, lighter and darker grain as r,g,b) and, for the gold one, metal.
+// svg: the colour the little drawings use.
+const RAILS = {
+  walnut:   { base: '#52280f', lt: [130, 66, 28], dk: [18, 6, 1], svg: '#5a2e14' },
+  oak:      { base: '#a0743e', lt: [214, 170, 110], dk: [90, 56, 24], svg: '#b08250' },
+  ebony:    { base: '#151211', lt: [64, 56, 52], dk: [0, 0, 0], svg: '#1f1a18' },
+  birch:    { base: '#d2c6ae', lt: [245, 240, 228], dk: [150, 138, 118], svg: '#d6cbb6' },
+  mahogany: { base: '#5a160e', lt: [150, 48, 30], dk: [20, 2, 0], svg: '#6a2014' },
+  olive:    { base: '#3a3a22', lt: [92, 90, 56], dk: [12, 12, 4], svg: '#44442a' },
+  gold:     { base: '#b88a2e', lt: [250, 214, 120], dk: [110, 74, 14], svg: '#c99a3a', metal: 1 },
+  obsidian: { base: '#0c0a0c', lt: [80, 34, 24], dk: [0, 0, 0], svg: '#171214' },
+};
+const railOf = k => RAILS[(CLOTHS[k] || {}).rail] || RAILS.walnut;
+// A cloth with its own wood (or decorations) is a whole table
+const clothLabel = (k, short) => CLOTHS[k].theme || CLOTHS[k].rail ? CLOTHS[k].name + ' table' : CLOTHS[k].name + (short ? '' : ' cloth');
 let clothKey = 'green';
 // Christmas: the festive table is free for everyone and every match starts on it (Oscar, 2026-12-04). You can still
 // pick another cloth in the lobby for that match. Set to false after Christmas: Green goes back to being the default.
@@ -1286,9 +1420,34 @@ const FESTIVE = true;
 const defaultCloth = () => FESTIVE ? 'xmas' : 'green';
 // Cue finishes (section 6 paints them). Classic is everyone's; the rest are unlocked by challenges.
 const CUES = { classic: { name: 'Classic' }, ebony: { name: 'Ebony & maple' }, birdseye: { name: "Bird's-eye" },
-               champion: { name: 'Champion' }, candy: { name: 'Candy cane' } };
+               champion: { name: 'Champion' }, candy: { name: 'Candy cane' },
+               // from boxes (section 16b); box = how rare (RARITY)
+               walnut: { name: 'Walnut', box: 0 }, maple: { name: 'Blonde maple', box: 0 }, midnight: { name: 'Midnight', box: 0 },
+               cobalt: { name: 'Cobalt', box: 1 }, jade: { name: 'Jade', box: 1 }, crimson: { name: 'Crimson', box: 1 },
+               tiger: { name: 'Tiger maple', box: 2 }, carbon: { name: 'Carbon', box: 2 }, sakura: { name: 'Sakura', box: 2 },
+               dragon: { name: 'Dragon', box: 3 }, inferno: { name: 'Inferno', box: 3 } };
 let cueKey = 'classic';
 try { const c = localStorage.getItem('pool-cue'); if (CUES[c]) cueKey = c; } catch (e) {}
+// Chalk: the colour on your cue's tip and the puff when you hit the white. Blue is everyone's; the rest are from boxes.
+const CHALKS = { blue: { name: 'Blue', rgb: [52, 92, 150] }, green: { name: 'Green', rgb: [40, 130, 70], box: 0 },
+                 red: { name: 'Red', rgb: [170, 40, 40], box: 0 }, white: { name: 'White', rgb: [210, 210, 204], box: 0 },
+                 pink: { name: 'Pink', rgb: [214, 90, 150], box: 1 }, purple: { name: 'Purple', rgb: [110, 60, 180], box: 1 },
+                 orange: { name: 'Orange', rgb: [220, 110, 30], box: 1 }, black: { name: 'Black', rgb: [26, 26, 30], box: 2 },
+                 gold: { name: 'Gold', rgb: [226, 180, 60], box: 3 } };
+let chalkKey = 'blue';
+try { const c = localStorage.getItem('pool-chalk'); if (CHALKS[c]) chalkKey = c; } catch (e) {}
+// How rare a box item is (section 16b)
+const RARITY = [{ name: 'Common', col: '#b8c2cc' }, { name: 'Rare', col: '#4aa3ff' }, { name: 'Epic', col: '#b46cff' }, { name: 'Legendary', col: '#ffb52e' }];
+// Avatar hats from boxes (section 1d draws them): hat number → rarity
+const BOX_HATS = { 8: 0, 9: 1, 10: 1, 11: 2, 12: 2, 13: 3 };
+// Everything a box can give, as ids 'kind:key' with its rarity. The same list is in the database (box_items,
+// supabase/migrations/20261211140000_coins_boxes.sql): add an item to both.
+const BOX_ITEMS = [
+  ...Object.keys(CLOTHS).filter(k => CLOTHS[k].box != null).map(k => ({ id: 'cloth:' + k, r: CLOTHS[k].box })),
+  ...Object.keys(CUES).filter(k => CUES[k].box != null).map(k => ({ id: 'cue:' + k, r: CUES[k].box })),
+  ...Object.keys(CHALKS).filter(k => CHALKS[k].box != null).map(k => ({ id: 'chalk:' + k, r: CHALKS[k].box })),
+  ...Object.keys(BOX_HATS).map(k => ({ id: 'hat:' + k, r: BOX_HATS[k] })) ];
+const BOX_RARITY = Object.fromEntries(BOX_ITEMS.map(i => [i.id, i.r]));
 // Challenges (section 16): each unlocks cloths and cues. Progress comes from your saved stats when you're signed in
 // (the same numbers as the leaderboards, so the same rules: no admin-panel frames, no two-people-on-one-screen
 // frames) and from this browser's own count, so you get credit signed out too. The higher of the two counts.
@@ -1326,8 +1485,24 @@ function chalVal(c) {
 const chalDone = c => chalVal(c) >= c.need;
 const chalFor = (kind, k) => CHALLENGES.find(c => (c[kind] || []).includes(k));
 // Can you use this cloth / cue? (the first of each is everyone's)
-const clothOwned = k => k === 'green' || (FESTIVE && k === 'xmas') || (!!CLOTHS[k] && !!chalFor('cloth', k) && chalDone(chalFor('cloth', k)));
-const cueOwned = k => k === 'classic' || (!!CUES[k] && !!chalFor('cue', k) && chalDone(chalFor('cue', k)));
+const clothOwned = k => k === 'green' || (FESTIVE && k === 'xmas') || (!!CLOTHS[k] && !!chalFor('cloth', k) && chalDone(chalFor('cloth', k)))
+  || (!!CLOTHS[k] && CLOTHS[k].box != null && walHas('cloth:' + k));
+const cueOwned = k => k === 'classic' || (!!CUES[k] && !!chalFor('cue', k) && chalDone(chalFor('cue', k))) || (!!CUES[k] && CUES[k].box != null && walHas('cue:' + k));
+const chalkOwned = k => k === 'blue' || (!!CHALKS[k] && walHas('chalk:' + k));
+const hatOwned = v => !(v in BOX_HATS) || walHas('hat:' + v);
+// Coins (section 16b). Signed in, the database works them out from your saved stats (coins_earned in
+// supabase/migrations/20261211140000_coins_boxes.sql), so every frame you've ever saved counts. Keep the two the same.
+//   a win: 30 online, 25 hard computer, 15 medium, 8 easy   a loss: 5 online or hard, 4 medium, 2 easy
+//   every ball you pot: 1   a clearance: 25   training: 1 for every 5 pots
+const COIN_WIN = { online: 30, cpu_hard: 25, cpu_medium: 15, cpu_easy: 8 }, COIN_LOSS = { online: 5, cpu_hard: 5, cpu_medium: 4, cpu_easy: 2 };
+function coinsFrom(S) {
+  if (!S) return 0;
+  let c = 0;
+  for (const k of ALL_KINDS) c += (+S[k + '_w'] || 0) * COIN_WIN[k] + (+S[k + '_l'] || 0) * COIN_LOSS[k] + (+S[k + '_pots'] || 0) + 25 * (+S[k + '_clears'] || 0);
+  return c + Math.floor(['easy', 'medium', 'hard'].reduce((a, l) => a + (+S['train_' + l + '_made'] || 0), 0) / 5);
+}
+// What one frame is worth (the same sums)
+const frameCoins = (kind, won, pots, clear) => (won ? COIN_WIN[kind] : COIN_LOSS[kind]) + Math.min(16, pots | 0) + (clear ? 25 : 0);
 // Mastery finishes (section 16, painted in section 6): every cue has its own Gold challenge, played with that cue.
 // Beat a tier's challenge on any MAST_CUES cues and that finish is yours on every cue, and the next tier opens:
 // Gold opens the Platinum challenges, Platinum opens Diamond, and Diamond
@@ -1538,7 +1713,7 @@ function newFrame(breaker) {
   game.ballInHand = RULE.training ? null : RULE.baulk ? 'baulk' : 'anywhere';
   game.puSeed = Math.floor(Math.random() * 1e9); game.visit = 0; game.pu = [null, null];
   dealPowerups();
-  document.getElementById('over').hidden = true; document.getElementById('overUnlock').hidden = true;
+  document.getElementById('over').hidden = true; document.getElementById('overUnlock').hidden = true; document.getElementById('overCoins').hidden = true;
   clearTimeout(winT); document.getElementById('winFx').hidden = true;
   pendingView = 'top';   // start each frame overhead so you can place the white for the break
   rack();
@@ -1842,7 +2017,7 @@ const colourOf = n => RULE.ballSet === 'ry' && n !== 8 ? (n < 8 ? RED : YELLOW) 
 // online, so everyone sees the same face. All the art is drawn in code; nothing is copied from any other game.
 // AV_PARTS: key → how many choices it has, and the one a new avatar starts on.
 const AV_PARTS = { fa: [5, 0], sk: [8, 1], ha: [15, 2], hc: [13, 1], ey: [8, 1], ec: [7, 0], es: [5, 2], eg: [5, 2], eh: [5, 2],
-  br: [6, 1], no: [6, 1], mo: [8, 0], mh: [5, 2], fh: [6, 0], gl: [6, 0], gc: [12, 11], hat: [8, 0], tc: [12, 0], mk: [4, 0], sh: [12, 5], bg: [8, 0] };
+  br: [6, 1], no: [6, 1], mo: [8, 0], mh: [5, 2], fh: [6, 0], gl: [6, 0], gc: [12, 11], hat: [14, 0], tc: [12, 0], mk: [4, 0], sh: [12, 5], bg: [8, 0] };
 const AV_SKIN = ['#fbe0cc', '#f1c4a0', '#e3a982', '#c98a5e', '#a86b43', '#87512f', '#633a22', '#432717'];
 const AV_HAIR = ['#1b1512', '#3b2618', '#5e3b22', '#8a5a33', '#b4542a', '#d9893e', '#e6c378', '#efe6cf', '#9a9a9a', '#3a6fd8', '#d14f8e', '#4fae6a', '#8a4fd1'];
 const AV_EYE = ['#4a2f1c', '#7a5530', '#3a74b8', '#4f8a4a', '#7d8a90', '#a8782f', '#8a4fd1'];
@@ -1858,7 +2033,7 @@ const AV_NAMES = {
   mo: ['Smile', 'Grin', 'Straight', 'Smirk', 'Oh', 'Tongue out', 'Frown', 'Laugh'],
   fh: ['None', 'Stubble', 'Moustache', 'Goatee', 'Full beard', 'Curly moustache'],
   gl: ['None', 'Round', 'Square', 'Shades', 'Big round', 'Half rims'],
-  hat: ['None', 'Beanie', 'Cap', 'Headband', 'Flat cap', 'Top hat', 'Bow', 'Crown'],
+  hat: ['None', 'Beanie', 'Cap', 'Headband', 'Flat cap', 'Top hat', 'Bow', 'Crown', 'Party hat', 'Halo', 'Pirate hat', 'Wizard hat', 'Headphones', 'Viking helmet'],
   mk: ['None', 'Rosy cheeks', 'Freckles', 'Beauty spot'] };
 const avDefault = () => Object.fromEntries(Object.entries(AV_PARTS).map(([k, [, d]]) => [k, d]));
 // Tidy up an avatar from anywhere (this browser, the database, the other player): only known parts, whole numbers,
@@ -1877,7 +2052,7 @@ function avRandom() {
   for (const [k, [n]] of Object.entries(AV_PARTS)) a[k] = r(n);
   a.es = a.eg = a.eh = a.mh = 2;
   if (Math.random() < .55) a.gl = 0;
-  if (Math.random() < .6) a.hat = 0;
+  if (Math.random() < .6 || !hatOwned(a.hat)) a.hat = 0;   // (box hats only if they're yours)
   if (Math.random() < .55) a.fh = 0;
   if (Math.random() < .5) a.mk = 0;
   if (Math.random() < .7) a.hc = r(9);
@@ -1997,7 +2172,14 @@ function avatarSVG(a) {
     `<path d="M24 34Q24 14 52 13Q76 14 77 30Q86 32 84 36L24 36Z" fill="${tc}"/><path d="M60 30Q80 28 86 34L60 36Z" fill="${td}"/>`,
     `<rect x="31" y="-2" width="38" height="32" rx="2" fill="${tc}"/><rect x="31" y="22" width="38" height="5" fill="${td}"/><rect x="20" y="28" width="60" height="6" rx="3" fill="${tc}"/>`,
     `<path d="M62 18L52 13L52 23Z M62 18L72 13L72 23Z" fill="${tc}" stroke="${td}" stroke-width="1"/><circle cx="62" cy="18" r="2.6" fill="${td}"/>`,
-    `<path d="M33 30L31 10L40 20L50 6L60 20L69 10L67 30Z" fill="#e9b93a" stroke="#b8862a" stroke-width="1"/><circle cx="50" cy="22" r="2.4" fill="${tc}"/><circle cx="39" cy="25" r="1.6" fill="${tc}"/><circle cx="61" cy="25" r="1.6" fill="${tc}"/>`][a.hat];
+    `<path d="M33 30L31 10L40 20L50 6L60 20L69 10L67 30Z" fill="#e9b93a" stroke="#b8862a" stroke-width="1"/><circle cx="50" cy="22" r="2.4" fill="${tc}"/><circle cx="39" cy="25" r="1.6" fill="${tc}"/><circle cx="61" cy="25" r="1.6" fill="${tc}"/>`,
+    // from boxes (BOX_HATS)
+    `<path d="M37 30L50 1L63 30Z" fill="${tc}"/><path d="M41 21L53 14M39 27L57 17M46 29L60 22" stroke="#fff" stroke-opacity=".7" stroke-width="2.2"/><circle cx="50" cy="2" r="4" fill="#fff"/>`,
+    `<ellipse cx="50" cy="9" rx="18" ry="5" fill="none" stroke="#fff3b0" stroke-width="5" opacity=".35"/><ellipse cx="50" cy="9" rx="18" ry="5" fill="none" stroke="#ffd84a" stroke-width="2.6"/>`,
+    `<path d="M16 30Q30 18 50 22Q70 18 84 30Q74 10 50 8Q26 10 16 30Z" fill="#1c1a18"/><path d="M18 29Q34 21 50 25Q66 21 82 29" fill="none" stroke="#d9b24a" stroke-width="1.6"/><circle cx="50" cy="16" r="3.4" fill="#efe9e1"/><path d="M46 21l8-3M46 18l8 3" stroke="#efe9e1" stroke-width="1.2"/>`,
+    `<path d="M33 30Q44 18 46 4Q52 -2 62 4Q56 10 58 30Z" fill="${tc}"/><path d="M20 32Q50 22 80 32Q50 38 20 32Z" fill="${td}"/><path d="M48 16l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="#ffe27a"/><circle cx="54" cy="8" r="1.2" fill="#ffe27a"/>`,
+    `<path d="M24 46Q22 12 50 12Q78 12 76 46" fill="none" stroke="${td}" stroke-width="5"/><rect x="16" y="38" width="12" height="20" rx="5" fill="${tc}"/><rect x="72" y="38" width="12" height="20" rx="5" fill="${tc}"/>`,
+    `<path d="M24 34Q24 10 50 10Q76 10 76 34Z" fill="#9aa3ab"/><rect x="22" y="29" width="56" height="7" rx="3" fill="#7a5a2a"/><path d="M48 10h4v24h-4z" fill="#7d868e"/><path d="M26 26Q12 22 10 6Q18 18 28 20Z" fill="#efe6cf"/><path d="M74 26Q88 22 90 6Q82 18 72 20Z" fill="#efe6cf"/>`][a.hat];
   if (HAT) s += a.hat === 6 ? HAT : wide(HAT);
   return s + '</svg>';
 }
@@ -2115,6 +2297,7 @@ function drawFelt(g, w, h) {
       g.fillStyle = gr; g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2);
     }
   }
+  if (CLOTHS[clothKey].pattern) clothPattern(g, w, h, CLOTHS[clothKey].pattern);
   // fine fibres: short strokes mostly running down the table, the way a brushed nap lies
   for (let i = 0; i < 56000; i++) {
     g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.07)';
@@ -2143,6 +2326,48 @@ function drawFelt(g, w, h) {
     }
   }
 }
+// Printed cloths from boxes (CLOTHS pattern). Everything repeats without a seam: shapes near an edge are drawn
+// again on the far side. Kept soft, so the balls still stand out.
+function clothPattern(g, w, h, pat) {
+  const rnd = (() => { let x = 12345; return () => (x = (x * 16807) % 2147483647) / 2147483647; })();   // the same every time
+  const wrap = fn => { for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) fn(ox, oy); };
+  if (pat === 'tartan') {   // a plaid of see-through bands every 128 pixels (1024 is 8 of them, so it tiles)
+    const bands = [[0, 34, 'rgba(30,50,120,.34)'], [52, 10, 'rgba(10,20,12,.4)'], [70, 34, 'rgba(30,50,120,.34)'], [112, 3, 'rgba(200,40,40,.4)'], [120, 2, 'rgba(230,200,80,.3)']];
+    for (let o = 0; o < w; o += 128) for (const [a, b, c] of bands) { g.fillStyle = c; g.fillRect(o + a, 0, b, h); g.fillRect(0, o + a, w, b); }
+  } else if (pat === 'camo') {   // blotches in three colours, each made of a few overlapping circles
+    for (const col of ['#55603a', '#24301a', '#6b5a3a', '#1c2414']) {
+      g.fillStyle = col; g.globalAlpha = 0.42;
+      for (let i = 0; i < 26; i++) {
+        const x = rnd() * w, y = rnd() * h, r = 26 + rnd() * 40, parts = [];
+        for (let j = 0; j < 5; j++) parts.push([x + (rnd() - 0.5) * r * 1.6, y + (rnd() - 0.5) * r * 1.2, r * (0.45 + rnd() * 0.5)]);
+        wrap((ox, oy) => { g.beginPath(); for (const [px, py, pr] of parts) { g.moveTo(px + ox + pr, py + oy); g.arc(px + ox, py + oy, pr, 0, 7); } g.fill(); });
+      }
+    }
+    g.globalAlpha = 1;
+  } else if (pat === 'galaxy') {   // soft violet and blue clouds, then stars
+    for (let i = 0; i < 18; i++) {
+      const x = rnd() * w, y = rnd() * h, r = 90 + rnd() * 200, c = ['150,70,255', '60,110,255', '255,80,190'][i % 3], a = 0.06 + rnd() * 0.08;
+      wrap((ox, oy) => { const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(x + ox - r, y + oy - r, 2 * r, 2 * r); });
+    }
+    for (let i = 0; i < 900; i++) {
+      const x = rnd() * w, y = rnd() * h, big = rnd() < 0.06;
+      g.fillStyle = `rgba(255,255,255,${big ? 0.75 : 0.2 + rnd() * 0.35})`;
+      g.fillRect(x, y, big ? 2.2 : 1.2, big ? 2.2 : 1.2);
+      if (big) { g.fillStyle = 'rgba(200,180,255,.18)'; g.fillRect(x - 3, y + 0.6, 8.2, 1); g.fillRect(x + 0.6, y - 3, 1, 8.2); }
+    }
+  } else if (pat === 'lava') {   // dark rock with glowing orange cracks
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let i = 0; i < 30; i++) {
+      let x = rnd() * w, y = rnd() * h, a = rnd() * 6.28;
+      const pts = [[x, y]];
+      for (let j = 0; j < 9; j++) { a += (rnd() - 0.5) * 1.3; x += Math.cos(a) * 22; y += Math.sin(a) * 22; pts.push([x, y]); }
+      for (const [lw, col] of [[9, 'rgba(255,70,10,.13)'], [4, 'rgba(255,110,20,.4)'], [1.4, 'rgba(255,210,90,.75)']]) {
+        g.lineWidth = lw; g.strokeStyle = col;
+        wrap((ox, oy) => { g.beginPath(); pts.forEach(([px, py], k) => k ? g.lineTo(px + ox, py + oy) : g.moveTo(px + ox, py + oy)); g.stroke(); });
+      }
+    }
+  }
+}
 const feltTex = canvasTexture(1024, 1024, drawFelt, 1.5);
 // The weave's tiny bumps (grey = flat): the lamp catches them at low angles, so the cloth reads as cloth up close
 const feltBump = canvasTexture(256, 256, (g, w, h) => {
@@ -2154,36 +2379,41 @@ const feltBump = canvasTexture(256, 256, (g, w, h) => {
 }, 7);
 function useCloth(k) {
   if (!CLOTHS[k] || k === clothKey) return;
-  const themed = CLOTHS[k].theme !== CLOTHS[clothKey].theme;
+  const themed = CLOTHS[k].theme !== CLOTHS[clothKey].theme, railed = railOf(k) !== railOf(clothKey);
   clothKey = k;
   drawFelt(feltTex.image.getContext('2d'), feltTex.image.width, feltTex.image.height);
   feltTex.needsUpdate = true;
+  if (railed && typeof railTex !== 'undefined') railPaint();   // a table with its own wood
   if (themed && typeof tableReady !== 'undefined') { buildTable(); renderer.shadowMap.needsUpdate = true; }   // a table with its own decorations
 }
-// Wood: dark walnut with long grain streaks running along the rail
-const woodTex = canvasTexture(1024, 256, (g, w, h) => {
-  g.fillStyle = '#52280f'; g.fillRect(0, 0, w, h);
+// Wood: dark walnut with long grain streaks running along the rail (R: another wood's colours, RAILS)
+function drawWood(g, w, h, R = RAILS.walnut) {
+  const lt = R.lt.join(','), dk = R.dk.join(',');
+  g.fillStyle = R.base; g.fillRect(0, 0, w, h);
   // broad bands of lighter and darker wood, like the growth rings seen along a plank
   for (let y = 0; y < h; y += 4) {
     const k = Math.sin(y * 0.11) * 0.5 + Math.sin(y * 0.037 + 1.3) * 0.5;
-    g.fillStyle = k > 0 ? `rgba(130,66,28,${0.12 * k})` : `rgba(18,6,1,${-0.18 * k})`;
+    g.fillStyle = k > 0 ? `rgba(${lt},${0.12 * k})` : `rgba(${dk},${-0.18 * k})`;
     g.fillRect(0, y, w, 4);
   }
   // tiny pores in the grain
   for (let i = 0; i < 3000; i++) {
-    g.fillStyle = `rgba(15,5,0,${0.05 + Math.random() * 0.1})`;
+    g.fillStyle = `rgba(${dk},${0.05 + Math.random() * 0.1})`;
     g.fillRect(Math.random() * w, Math.random() * h, 3 + Math.random() * 8, 0.6);
   }
   for (let i = 0; i < 140; i++) {
     // whole number of waves across the width, so the texture repeats without a visible seam
     const y = Math.random() * h, amp = 1 + Math.random() * 4, f = (1 + Math.floor(Math.random() * 3)) * 2 * Math.PI / w;
-    g.strokeStyle = `rgba(${Math.random() < 0.5 ? '20,8,2' : '120,62,30'},${0.08 + Math.random() * 0.18})`;
+    g.strokeStyle = `rgba(${Math.random() < 0.5 ? dk : lt},${0.08 + Math.random() * 0.18})`;
     g.lineWidth = 0.5 + Math.random() * 2;
     g.beginPath();
     for (let x = 0; x <= w; x += 8) g.lineTo(x, y + Math.sin(x * f + i) * amp);
     g.stroke();
   }
-}, 0.9);
+}
+const woodTex = canvasTexture(1024, 256, (g, w, h) => drawWood(g, w, h), 0.9);   // the room's wood (always walnut)
+// The table's own wood: walnut, unless the table from a box has its own (CLOTHS rail)
+const railTex = canvasTexture(1024, 256, (g, w, h) => drawWood(g, w, h, railOf(clothKey)), 0.9);
 
 const mat = (color, rough = 0.8) => new THREE.MeshStandardMaterial({ color: new THREE.Color(color).convertSRGBToLinear(), roughness: rough });
 
@@ -2240,7 +2470,7 @@ const feltMat = new THREE.MeshStandardMaterial({ map: feltTex, bumpMap: feltBump
 const cushionMat = new THREE.MeshStandardMaterial({ map: feltTex, bumpMap: feltBump, bumpScale: 0.0006, roughness: 1, color: 0xb4b4b4,
                                                    envMap: roomEnv, envMapIntensity: 0.9 });
 // Varnished wood: a glossy clear coat that picks up the lamp, over a satin wood underneath
-const woodMat = new THREE.MeshPhysicalMaterial({ map: woodTex, color: new THREE.Color(0xe0c8b8).convertSRGBToLinear(), roughness: 0.6, clearcoat: 0.12, clearcoatRoughness: 0.35,
+const woodMat = new THREE.MeshPhysicalMaterial({ map: railTex, color: new THREE.Color(0xe0c8b8).convertSRGBToLinear(), roughness: 0.6, clearcoat: 0.12, clearcoatRoughness: 0.35,
                                                  envMap: roomEnv, envMapIntensity: 0.35 });
 const pearl = new THREE.MeshStandardMaterial({ color: new THREE.Color(0xe9dfcc).convertSRGBToLinear(), roughness: 0.25, emissive: 0x1a1712,
                                                envMap: roomEnv, envMapIntensity: 1.2 });
@@ -2377,7 +2607,7 @@ function feltAOUpdate() {
 const spotMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x0e4630).convertSRGBToLinear() });
 const lineMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x4f8f6c).convertSRGBToLinear() });   // chalky baulk line
 const RAIL_H = 0.031, BEVEL = 0.006, RAIL_TOP = RAIL_H + 0.008;
-const apronMat = new THREE.MeshPhysicalMaterial({ map: woodTex, color: new THREE.Color(0x8a6a58).convertSRGBToLinear(), roughness: 0.6,
+const apronMat = new THREE.MeshPhysicalMaterial({ map: railTex, color: new THREE.Color(0x8a6a58).convertSRGBToLinear(), roughness: 0.6,
                                                   clearcoat: 0.6, clearcoatRoughness: 0.25, envMap: roomEnv, envMapIntensity: 0.6 });   // darker wood for the sides
 
 // The room: a dark floor well below the table, so the cue view isn't floating in a black void
@@ -2890,6 +3120,17 @@ var tableReady = true;   // useCloth may rebuild the table from here on
 // side of the rail on a fir garland (low down on the side, so from the cue view it never sits in your line of sight), little gold stars in place of the diamonds, holly at the corners and a red apron.
 // It's all on the rail and the table's sides, never on the cloth, so it can't get in the way of a shot.
 const APRON = apronMat.color.clone(), XMAS_APRON = new THREE.Color(0x6e1a1f).convertSRGBToLinear();
+// Repaint the table's wood for the cloth in use (useCloth): its colours, and the gold table's polished metal
+const RAIL_MAT = { rough: woodMat.roughness, env: woodMat.envMapIntensity, col: woodMat.color.clone() };
+function railPaint() {
+  const R = railOf(clothKey);
+  drawWood(railTex.image.getContext('2d'), railTex.image.width, railTex.image.height, R);
+  railTex.needsUpdate = true;
+  for (const m of [woodMat, apronMat]) { m.metalness = R.metal ? 0.9 : 0; m.envMapIntensity = R.metal ? 1.1 : m === woodMat ? RAIL_MAT.env : 0.6; }
+  woodMat.roughness = R.metal ? 0.3 : RAIL_MAT.rough;
+  woodMat.color.copy(R.metal ? new THREE.Color(0xffffff) : RAIL_MAT.col);
+}
+railPaint();
 const xmasMats = {
   bulbs: [0xff3b30, 0xffc940, 0x3fdc6a, 0x4aa3ff, 0xfff4dc].map(c => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).convertSRGBToLinear() })),
   fir: new THREE.MeshStandardMaterial({ color: new THREE.Color(0x173d22).convertSRGBToLinear(), roughness: 0.9 }),
@@ -3627,9 +3868,9 @@ const cueRadius = d => 0.0065 + 0.0075 * d / CUE_LEN;   // straight taper, ~13 m
 // its own material (the shaft so you see it when you're down on a shot) and keeps the cue's points, veneers, rings
 // and wrap, so you can still tell which cue it is. Dark Matter takes over all of it.
 const cueTexs = {};
-const cueTexFor = (k, fin) => {
-  const id = fin ? k + ':' + fin : k, S = CUE_LOOKS[k] || CUE_LOOKS.classic;
-  return cueTexs[id] || (cueTexs[id] = paintCue(fin ? Object.assign({}, S, { fin: FINISHES[fin] }) : S));
+const cueTexFor = (k, fin, chalk) => {
+  const ch = CHALKS[chalk] && chalk !== 'blue' ? chalk : '', id = k + ':' + (fin || '') + ':' + ch, S = CUE_LOOKS[k] || CUE_LOOKS.classic;
+  return cueTexs[id] || (cueTexs[id] = paintCue(Object.assign({}, S, fin ? { fin: FINISHES[fin] } : {}, ch ? { chalk: CHALKS[ch].rgb } : {})));
 };
 // What each finish looks like. wood(k) = forearm/sleeve colour from the grain value k; point = the inlaid points;
 // veneer = [outer, middle] lines round each point; wrap = the linen; rings = the thin rings by the joint and wrap;
@@ -3651,7 +3892,81 @@ const CUE_LOOKS = {
   candy:    { wood: k => [238 - 10 * k, 232 - 10 * k, 222 - 10 * k], sleeve: k => [238 - 10 * k, 232 - 10 * k, 222 - 10 * k],
               point: k => [176 - 20 * k, 22 - 6 * k, 30 - 8 * k], veneer: [[24, 92, 46], [238, 232, 222]],
               wrap: [22, 70, 40], rings: [[176, 22, 30], [238, 232, 222]], dots: [214, 176, 72], stripe: [184, 24, 34] },
+  // From boxes (section 16b). wood and sleeve get (k, u, d) so a pattern can follow the cue round and along.
+  walnut:   { wood: k => [150 - 50 * k, 100 - 38 * k, 58 - 22 * k], sleeve: k => [140 - 48 * k, 92 - 36 * k, 54 - 20 * k],
+              point: k => [24 - 8 * k, 18 - 6 * k, 16 - 6 * k], veneer: [[236, 226, 206], [24, 18, 16]],
+              wrap: [58, 40, 26], rings: [[24, 18, 16], [236, 226, 206]], dots: [236, 226, 206] },
+  maple:    { wood: k => [232 - 24 * k, 204 - 26 * k, 150 - 26 * k], sleeve: k => [86 - 30 * k, 48 - 18 * k, 26 - 10 * k],
+              point: k => [86 - 30 * k, 48 - 18 * k, 26 - 10 * k], veneer: [[30, 24, 20], [236, 226, 206]],
+              wrap: [40, 38, 36], rings: [[30, 24, 20], [236, 226, 206]], dots: [30, 24, 20] },
+  midnight: { wood: k => [26 - 8 * k, 32 - 10 * k, 62 - 18 * k], sleeve: k => [26 - 8 * k, 32 - 10 * k, 62 - 18 * k],
+              point: k => [204 - 30 * k, 208 - 30 * k, 218 - 30 * k], veneer: [[14, 16, 26], [204, 208, 218]],
+              wrap: [18, 20, 34], rings: [[204, 208, 218], [14, 16, 26]], dots: [204, 208, 218] },
+  cobalt:   { wood: k => [24 - 8 * k, 84 - 24 * k, 190 - 40 * k], sleeve: k => [18 - 6 * k, 42 - 12 * k, 116 - 30 * k],
+              point: k => [238 - 20 * k, 238 - 20 * k, 242 - 20 * k], veneer: [[12, 22, 60], [238, 238, 242]],
+              wrap: [190, 196, 210], rings: [[12, 22, 60], [232, 234, 242]], dots: [238, 238, 242] },
+  jade:     { wood: k => [30 - 10 * k, 124 - 34 * k, 88 - 26 * k], sleeve: k => [14 - 4 * k, 58 - 16 * k, 42 - 12 * k],
+              point: k => [214 - 34 * k, 164 - 34 * k, 62 - 20 * k], veneer: [[14, 40, 28], [236, 210, 140]],
+              wrap: [14, 40, 28], wrapFleck: [190, 150, 60], rings: [[200, 156, 62], [14, 40, 28]], dots: [232, 190, 90] },
+  crimson:  { wood: k => [172 - 50 * k, 22 - 8 * k, 30 - 10 * k], sleeve: k => [112 - 36 * k, 16 - 6 * k, 22 - 8 * k],
+              point: k => [22 - 8 * k, 20 - 8 * k, 20 - 8 * k], veneer: [[236, 226, 206], [22, 20, 20]],
+              wrap: [26, 24, 24], wrapFleck: [170, 22, 30], rings: [[22, 20, 20], [236, 226, 206]], dots: [236, 226, 206] },
+  tiger:    { wood: (k, u, d) => { const f = tigerFlame(u, d); return [226 - 36 * k - 96 * f, 142 - 30 * k - 76 * f, 58 - 16 * k - 40 * f]; },
+              sleeve: (k, u, d) => { const f = tigerFlame(u, d); return [206 - 36 * k - 90 * f, 124 - 30 * k - 70 * f, 50 - 16 * k - 36 * f]; },
+              point: k => [26 - 8 * k, 20 - 6 * k, 18 - 6 * k], veneer: [[236, 226, 206], [26, 20, 18]],
+              wrap: [30, 26, 22], rings: [[26, 20, 18], [236, 226, 206]], dots: [236, 226, 206] },
+  carbon:   { wood: (k, u, d) => { const c = carbonWeave(u, d); return [26 + 34 * c, 26 + 34 * c, 30 + 38 * c]; },
+              sleeve: (k, u, d) => { const c = carbonWeave(u, d); return [26 + 34 * c, 26 + 34 * c, 30 + 38 * c]; },
+              point: k => [196 - 30 * k, 26, 32], veneer: [[206, 206, 210], [20, 20, 22]],
+              wrap: [20, 20, 22], wrapFleck: [196, 26, 32], rings: [[196, 26, 32], [20, 20, 22]], dots: [196, 26, 32] },
+  sakura:   { wood: (k, u, d) => { const b = blossom(u, d, 7, 60); return b === 2 ? [240, 200, 90] : b ? [255, 246, 250] : [244 - 14 * k, 206 - 20 * k, 216 - 18 * k]; },
+              sleeve: (k, u, d) => { const b = blossom(u, d, 5, 46); return b === 2 ? [240, 200, 90] : b ? [250, 196, 216] : [96 - 20 * k, 42 - 10 * k, 64 - 14 * k]; },
+              point: k => [122 - 30 * k, 42 - 10 * k, 72 - 16 * k], veneer: [[250, 240, 244], [206, 92, 134]],
+              wrap: [72, 30, 52], rings: [[206, 92, 134], [250, 240, 244]], dots: [250, 240, 244] },
+  dragon:   { wood: (k, u, d) => dragonScale(u, d, 1), sleeve: (k, u, d) => dragonScale(u, d, 0.8),
+              point: k => [16 - 4 * k, 12 - 4 * k, 12 - 4 * k], veneer: [[218, 168, 64], [130, 16, 22]],
+              wrap: [18, 12, 12], wrapFleck: [218, 168, 64], rings: [[218, 168, 64], [18, 12, 12]], dots: [236, 190, 80] },
+  inferno:  { wood: (k, u, d) => fire(u, d, k), sleeve: (k, u, d) => fire(u, d, k),
+              point: k => [22 - 6 * k, 14 - 4 * k, 12 - 4 * k], veneer: [[255, 180, 60], [22, 14, 12]],
+              wrap: [22, 14, 12], wrapFleck: [255, 120, 30], rings: [[255, 140, 30], [22, 14, 12]], dots: [255, 206, 90] },
 };
+// Patterns for the cues from boxes. u: 0..1 round the cue, d: metres from the tip.
+const fract = x => x - Math.floor(x);
+// Tiger maple: wavy dark bands across the grain (0 = light, 1 = dark)
+function tigerFlame(u, d) {
+  const w = Math.sin(d * 310 + 1.4 * Math.sin(u * 6.2832 * 2) + 0.8 * Math.sin(u * 6.2832 * 5 + d * 40));
+  return Math.pow(Math.max(0, w), 3) * 0.8;
+}
+// Carbon fibre: a woven check, each square lit across its strands (0..1)
+function carbonWeave(u, d) {
+  const X = u * 48, Y = d * 600, dir = (Math.floor(X) + Math.floor(Y)) & 1, t = dir ? fract(X) : fract(Y);
+  return Math.sin(t * Math.PI) * (dir ? 0.8 : 0.55);
+}
+// Sakura: little five-petal blossoms on a staggered grid (0 none, 1 petal, 2 the middle)
+function blossom(u, d, nu, nd) {
+  const Y = d * nd, row = Math.floor(Y), X = u * nu + (row & 1) * 0.5;
+  const cx = Math.floor(X) + 0.5, cy = row + 0.5, h = fract(Math.sin(cx * 91.7 + row * 47.3) * 43758.5);
+  if (h < 0.35) return 0;
+  const circ = 2 * Math.PI * cueRadius(d) / nu, dx = (X - cx) * circ, dy = (Y - cy) / nd, r = Math.hypot(dx, dy) / Math.min(circ, 1 / nd);
+  if (r < 0.09) return 2;
+  const a = Math.atan2(dy, dx) + h * 6;
+  return r < 0.44 * (0.5 + 0.5 * Math.abs(Math.cos(2.5 * a))) ? 1 : 0;
+}
+// Dragon: overlapping scales, deep red fading to black at each scale's edge, rimmed in gold
+function dragonScale(u, d, k) {
+  const Y = d * 120, row = Math.floor(Y), X = u * 10 + (row & 1) * 0.5, fx = fract(X) - 0.5, fy = fract(Y);
+  const e = Math.hypot(fx, fy * 0.9) / 0.62;
+  if (e > 0.9 && e < 1.02) return [206 * k, 150 * k, 56 * k];
+  const t = Math.min(1, e);
+  return [k * (150 - 120 * t), k * (16 - 10 * t), k * (22 - 14 * t)];
+}
+// Inferno: flames licking up the cue from the butt (black at the joint, through red and orange to yellow)
+function fire(u, d, k) {
+  const a = u * 6.2832;
+  const heat = Math.max(0, Math.min(1, (d - 0.86) / 0.5 + 0.16 * Math.sin(a * 5 + d * 38) + 0.09 * Math.sin(a * 11 - d * 70) - 0.06 * k));
+  const ramp = [[16, 10, 10], [150, 22, 8], [236, 96, 18], [255, 214, 90]], x = heat * 3, i = Math.min(2, Math.floor(x)), f = x - i;
+  return ramp[i].map((c, j) => c + (ramp[i + 1][j] - c) * f);
+}
 // The mastery finishes: our own designs. Each gives, at u (0..1 round the cue) and d (metres from the tip):
 //   base: the colour   rm: [roughness, metalness]   glow: what lights up (the shader below sweeps, scrolls and
 //   twinkles it). h holds the painter's noise: n2(x, y, per, seed) is 2D noise that repeats every `per` round the cue.
@@ -3756,9 +4071,9 @@ function paintCue(S) {
   const FA = F && F.all;
   // colour of the cue at u (0..1 round it) and d (metres from the tip); x, y are the canvas pixel
   const col = (u, d, x, y) => {
-    if (d < P.tip) {                             // leather tip, chalked blue
-      const n = noise(u * 32 + y * 0.7, 32, 9) * 0.3;
-      return [52 + 40 * n, 92 + 50 * n, 150 + 50 * n];
+    if (d < P.tip) {                             // leather tip, chalked (blue unless you've picked another chalk)
+      const n = noise(u * 32 + y * 0.7, 32, 9) * 0.3, C = S.chalk || CHALKS.blue.rgb;
+      return [C[0] + 40 * n, C[1] + 50 * n, C[2] + 50 * n];
     }
     if (d < P.ferrule) {                         // ivory-coloured ferrule
       const n = noise(u * 16, 16, 4) * 0.06;
@@ -3811,7 +4126,7 @@ function paintCue(S) {
       if (F) return finCol(u, d, 'wood');
       if (S.stripe && ((u * 3 + d * 22) % 1 + 1) % 1 < 0.28) return S.stripe;
       const k = grain(u, d, 10, 5);
-      return S.sleeve(k);
+      return S.sleeve(k, u, d);
     }
     return [14, 14, 14];                         // rubber bumper
   };
@@ -3896,7 +4211,9 @@ function cueLook() {
   const sp = net.spec && game.players[game.turn] || {};   // spectators: the host sends both players' cues (section 9e)
   const k = mine ? cueKey : net.spec ? sp.cue || 'classic' : net.on ? net.friendCue || 'classic' : 'classic';
   const fin = mine ? finOf(k) : net.spec ? sp.fin || '' : net.on ? net.friendFin || '' : '';
-  const t = cueTexFor(k, fin);
+  const ch = mine ? chalkKey : net.spec ? sp.chalk || 'blue' : net.on ? net.friendChalk || 'blue' : 'blue';   // and its chalk
+  if (ch !== puffChalk) { puffChalk = ch; const c = CHALKS[ch].rgb; puff.material.color.setRGB(...c.map(v => Math.min(1, (v + 70) / 255))).convertSRGBToLinear(); }
+  const t = cueTexFor(k, fin, ch);
   if (fin) { const m = finMat(t, fin); if (stick.material !== m) stick.material = m; return; }
   const p = stick.userData.plain;
   if (stick.material !== p) stick.material = p;
@@ -4058,10 +4375,11 @@ function startFollow(p) {
   follow = { t0: performance.now(), x: cue.x, z: cue.z, ax: p.ax, az: p.az, sx: p.sx, sy: p.sy,
              dist: Math.min(0.12, Math.max(0.012, vc * FOLLOW_GO / 2)) };
 }
-// ---- Chalk puff: a little blue dust where the tip met the white ----
+// ---- Chalk puff: a little dust where the tip met the white, in the shooter's chalk colour (cueLook tints it) ----
+var puffChalk = '';
 const puffTex = canvasTexture(64, 64, g => {
   const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  r.addColorStop(0, 'rgba(150,185,230,0.9)'); r.addColorStop(0.5, 'rgba(140,175,225,0.35)'); r.addColorStop(1, 'rgba(140,175,225,0)');
+  r.addColorStop(0, 'rgba(255,255,255,0.9)'); r.addColorStop(0.5, 'rgba(255,255,255,0.35)'); r.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
 });
 const puff = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false, opacity: 0 }));
@@ -5768,6 +6086,7 @@ function onData(m) {
         net.friendUid = m.signed ? uidClean(m.uid) : '';   // their account, for the online rating (section 13)
         net.friendCue = CUES[m.cue] ? m.cue : 'classic';   // their cue (section 16), drawn on their shots
         net.friendFin = m.fin in TIER_IX || m.fin === 'owner' ? m.fin : '';     // and its mastery finish
+        net.friendChalk = CHALKS[m.chalk] ? m.chalk : 'blue';   // and their chalk (section 16b)
         friendAv(m.av);   // and their avatar (section 17)
         break;   // online frames only count when both of you are signed in
       case 'hello': {   // the guest says who they are (host only)
@@ -5906,7 +6225,7 @@ function netTick(now) {
   if (w && w.result && (w.done || now - w.at > 2500)) applyResult(w.result);
   if (net.host) specTick(now);   // section 9e
   if (!net.connected) return;
-  if (now - net.lastPing > 2000) { net.lastPing = now; if (troll.mine) trollSend(); netSend({ t: 'ping', signed: !!(acct.user && acct.name), uid: acctUid(), cue: cueKey, fin: finOf(cueKey), av: myAv }); }   // signed: whether you're signed in (section 13)
+  if (now - net.lastPing > 2000) { net.lastPing = now; if (troll.mine) trollSend(); netSend({ t: 'ping', signed: !!(acct.user && acct.name), uid: acctUid(), cue: cueKey, fin: finOf(cueKey), chalk: chalkKey, av: myAv }); }   // signed: whether you're signed in (section 13)
   if (now - net.lastHeard > 9000) { try { net.conn.close(); } catch (e) {} dropped(false); return; }
   if (myTurn() && state === 'aim' && !game.over && now - net.lastAim > 66) {
     net.lastAim = now;
@@ -6260,9 +6579,9 @@ function specTick(now) {
   }
 }
 // Host: which cue (and mastery finish) each player is using, so spectators see them on each shot (cueLook)
-const plCue = i => i === net.me ? { cue: cueKey, fin: finOf(cueKey) } : { cue: net.friendCue || 'classic', fin: net.friendFin || '' };
+const plCue = i => i === net.me ? { cue: cueKey, fin: finOf(cueKey), chalk: chalkKey } : { cue: net.friendCue || 'classic', fin: net.friendFin || '', chalk: net.friendChalk || 'blue' };
 // Spectator: only cues and finishes this page knows
-const cueClean = c => ({ cue: c && CUES[c.cue] ? c.cue : 'classic', fin: c && (c.fin in TIER_IX || c.fin === 'owner') ? c.fin : '' });
+const cueClean = c => ({ cue: c && CUES[c.cue] ? c.cue : 'classic', fin: c && (c.fin in TIER_IX || c.fin === 'owner') ? c.fin : '', chalk: c && CHALKS[c.chalk] ? c.chalk : 'blue' });
 // Host: is the other player gone right now? (sent with every ping too, so spectators never keep a stale answer)
 const specAway = () => !!(net.started && !net.pending && !net.connected);
 // Host: tell everyone who's watching (and the spectators whether the other player is still there)
@@ -6437,9 +6756,10 @@ function tablePreview(k) {
   const cush = CUSHIONS.map(p => p.map(q => [...q])), pockets = POCKETS.map(p => ({ x: p.x, z: p.z, r: p.r })), ca = CA, cb = CB;
   applySpec(tableKey);
   const pts = poly => poly.map(([x, z]) => X(x) + ',' + Y(z)).join(' ');
-  const rail = `<rect x="${X(-ow / 2)}" y="${Y(-oh / 2)}" width="${(ow * s).toFixed(1)}" height="${(oh * s).toFixed(1)}" rx="${(0.03 * s).toFixed(1)}" fill="#5a2e14" stroke="#2a1508"/>`;
+  const ck = (lob && lob.cloth) || clothKey;
+  const rail = `<rect x="${X(-ow / 2)}" y="${Y(-oh / 2)}" width="${(ow * s).toFixed(1)}" height="${(oh * s).toFixed(1)}" rx="${(0.03 * s).toFixed(1)}" fill="${railOf(ck).svg}" stroke="#2a1508"/>`;
   // Cloth bed out to the backs of the cushions, the pocket holes cut through it (and into the rail), then the cushions
-  const bed = `<rect x="${X(-ca)}" y="${Y(-cb)}" width="${(2 * ca * s).toFixed(1)}" height="${(2 * cb * s).toFixed(1)}" fill="${col}"/>`;
+  const bed = `<rect x="${X(-ca)}" y="${Y(-cb)}" width="${(2 * ca * s).toFixed(1)}" height="${(2 * cb * s).toFixed(1)}" fill="${col}"/>` + clothSVGDeco(ck, +X(-ca), +Y(-cb), 2 * ca * s, 2 * cb * s);
   const pk = pockets.map(p => `<circle cx="${X(p.x)}" cy="${Y(p.z)}" r="${(p.r * s).toFixed(2)}" fill="#050403"/>`).join('');
   const cu = cush.map(poly => `<polygon points="${pts(poly)}" fill="${col}" stroke="rgba(0,0,0,.45)" stroke-width=".6"/><polygon points="${pts(poly)}" fill="rgba(0,0,0,.22)"/>`).join('');
   // Baulk line (UK) or head string, and the rack on the foot spot
@@ -6477,7 +6797,7 @@ lbTableEl.addEventListener('focusout', () => previewAt(null));
 // Cloths still locked behind a challenge (section 16) show a padlock and can't be picked
 const LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 lobEl('lbCloth').innerHTML = Object.entries(CLOTHS).map(([k, c]) =>
-  `<button data-c="${k}" style="background:${c.swatch || c.hex}" title="${c.name} cloth" aria-label="${c.name} cloth">${LOCK_SVG}</button>`).join('');
+  `<button data-c="${k}" style="background:${c.swatch || c.hex}${c.rail ? ';box-shadow:inset 0 0 0 6px ' + RAILS[c.rail].svg + ',inset 0 0 0 7px rgba(0,0,0,.4)' : ''}" title="${clothLabel(k)}" aria-label="${clothLabel(k)}">${LOCK_SVG}</button>`).join('');
 
 function lobbyRender() {
   browseAdvert();   // section 9d: list (or unlist) your hosted game
@@ -6558,7 +6878,8 @@ function lobbyRender() {
     const k = b.dataset.c, locked = !ro && !clothOwned(k), c = chalFor('cloth', k);
     press(b, k === L.cloth); b.disabled = ro;
     b.classList.toggle('locked', locked);
-    b.title = CLOTHS[k].name + ' cloth' + (locked && c ? ' · locked: ' + c.text + ' (' + chalVal(c) + '/' + c.need + ')' : '');
+    b.hidden = CLOTHS[k].box != null && !clothOwned(k) && k !== L.cloth;   // from boxes (section 16b): only once you have it
+    b.title = clothLabel(k) + (locked && c ? ' · locked: ' + c.text + ' (' + chalVal(c) + '/' + c.need + ')' : '');
   }
   lobEl('lbClothNote').textContent = lobClothNote || '';
 
@@ -9239,6 +9560,7 @@ async function acctLoadMe() {
   if (!acct.user || acct.user.id !== id) return;
   acct.stats = st || null;
   chalChanged();   // section 16: your account's progress may unlock something
+  walLoad();   // section 16b: your coins and what you've got from boxes
   // Signed in: use the account name online too, unless a name has already been typed there
   lobbySignedIn();   // section 9b: your account name becomes your player name if you haven't typed one
   acctShow();
@@ -9249,6 +9571,7 @@ function acctShow() {
   if (admin.open && !isAdmin()) adminOpen(false);
   if (!isAdmin()) fbEl('fbInbox').hidden = true;   // signed out of an admin account: the feedback inbox shuts too
   setTimeout(chalChanged);   // section 16: who is signed in decides your challenge progress
+  if (!acct.user && wal && wal.srv) { wal.srv = null; wal.loaded = false; setTimeout(walChanged); }   // section 16b: signed out, this browser's coins
   setTimeout(homeAcct);   // the main menu's account button follows this one (section 9c)   // signed out (or someone else signed in): the admin panel closes
   if (!acctOn()) return;
   const line = acctEl('acctLine'), btn = acctEl('acctBtn');
@@ -9320,7 +9643,11 @@ async function acctFrameEnd() {
   }
   if (error) say("Couldn't save to your stats: " + error.message);
   else if (!data) say('Not saved: that was too quick after the last one.', 'too quick');
-  else { say((won ? 'Win' : 'Loss') + ' ' + KIND_NAMES[kind] + ' saved to your stats.', 'saved'); board.k = kind; acctLoadMe(); }   // the leaderboards open on this one next
+  else {
+    say((won ? 'Win' : 'Loss') + ' ' + KIND_NAMES[kind] + ' saved to your stats.', 'saved'); board.k = kind;   // the leaderboards open on this one next
+    const coins = walServer() && frameCoins(kind, won, full.pots, full.clears);   // section 16b: your account's coins come from these stats
+    acctLoadMe().then(() => { if (coins && !custEl('over').hidden) walFrameNote(coins); });
+  }
   if (kind === 'online') acctRate(won, String(game.puSeed), net.friendUid, note);
 }
 // Online rating (Elo, supabase/migrations/20261208150000_elo.sql). Both games report the frame: its id (puSeed, which
@@ -10031,6 +10358,7 @@ function chalFrame(kind, won) {
   if (won && kind === 'cpu_hard') mi('big', 1);
   if (won && f.visit >= 8) mi('clears', 1);
   chalSave(); chalChanged();
+  walFrame(kind, won, f.pots, won && f.visit >= 8);   // section 16b: coins (this browser's, when you're not using your account's)
 }
 // A training shot
 function chalTrain(potted) {
@@ -10039,9 +10367,10 @@ function chalTrain(potted) {
   L[p + '_run'] = potted ? (+L[p + '_run'] || 0) + 1 : 0;
   L[p + '_best'] = Math.max(+L[p + '_best'] || 0, L[p + '_run']);
   chalSave(); chalChanged();
+  walTrain(potted);
 }
 // Every item a challenge gives, as [kind, key, name]
-const chalItems = c => [...(c.cloth || []).map(k => ['cloth', k, CLOTHS[k].theme ? CLOTHS[k].name + ' table' : CLOTHS[k].name + ' cloth']),
+const chalItems = c => [...(c.cloth || []).map(k => ['cloth', k, clothLabel(k)]),
                         ...(c.cue || []).map(k => ['cue', k, CUES[k].name + ' cue'])];
 // Mastery (section 1, TIERS) as ids like the challenges': 'm:gold:ebony' = a finish earned, 'o:plat' = a tier opened
 function mDone() {
@@ -10077,6 +10406,7 @@ function chalChanged() {
   if (chalKnown()) {
     if (!clothOwned(clothKey) && !net.on && state !== 'moving') { useCloth(defaultCloth()); custSaveCloth(); }
     if (!cueOwned(cueKey)) custPickCue('classic');
+    if (!chalkOwned(chalkKey) && walKnown()) custPickChalk('blue');
   }
   if (!custEl('custCard').hidden) custRender();
   if (lobbyIsOpen()) lobbyRender();
@@ -10103,6 +10433,12 @@ function custPickCue(k) {
   try { localStorage.setItem('pool-cue', k); } catch (e) {}
   if (!custEl('custCard').hidden) custRender();
 }
+function custPickChalk(k) {
+  if (!chalkOwned(k)) return;
+  chalkKey = k;
+  try { localStorage.setItem('pool-chalk', k); } catch (e) {}
+  if (!custEl('custCard').hidden) custRender();
+}
 // A small drawing of a table from above in that cloth (the Christmas one with its lights and red sides)
 function custTableSVG(k) {
   const c = CLOTHS[k], xmas = c.theme === 'xmas';
@@ -10115,8 +10451,23 @@ function custTableSVG(k) {
   }
   const flakes = xmas ? [[40, 30], [110, 55], [75, 68], [128, 26]].map(([x, y]) => `<path d="M${x - 3} ${y}h6M${x - 1.5} ${y - 2.6}l3 5.2M${x + 1.5} ${y - 2.6}l-3 5.2" stroke="rgba(255,255,255,.28)" stroke-width=".8"/>`).join('') : '';
   const pk = [[12, 12], [80, 10], [148, 12], [12, 78], [80, 80], [148, 78]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.2" fill="#070605"/>`).join('');
-  return `<svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0.5" y="0.5" width="159" height="89" rx="7" fill="${xmas ? '#6e1a1f' : '#5a2e14'}"/>`
-    + `<rect x="3" y="3" width="154" height="84" rx="6" fill="#4a250f"/><rect x="11" y="11" width="138" height="68" fill="${c.hex}"/>${flakes}${pk}${lights}</svg>`;
+  const R = railOf(k), deco = clothSVGDeco(k, 11, 11, 138, 68);
+  return `<svg viewBox="0 0 160 90" aria-hidden="true"><rect x="0.5" y="0.5" width="159" height="89" rx="7" fill="${xmas ? '#6e1a1f' : R.svg}"/>`
+    + `<rect x="3" y="3" width="154" height="84" rx="6" fill="rgba(0,0,0,.18)"/><rect x="11" y="11" width="138" height="68" fill="${c.hex}"/>${deco}${flakes}${pk}${lights}</svg>`;
+}
+// A printed cloth's pattern in a little drawing: the box x, y, w, h it fills
+function clothSVGDeco(k, x, y, w, h) {
+  const p = CLOTHS[k].pattern;
+  if (!p) return '';
+  let r = 7, o = '';
+  const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  const id = 'cp' + k + Math.round(w);
+  o += `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#${id})">`;
+  if (p === 'tartan') for (let i = 0; i < w; i += 18) o += `<rect x="${x + i}" y="${y}" width="5" height="${h}" fill="rgba(30,50,120,.45)"/><rect x="${x}" y="${y + i}" width="${w}" height="5" fill="rgba(30,50,120,.45)"/><rect x="${x + i + 14}" y="${y}" width="1" height="${h}" fill="rgba(200,40,40,.5)"/>`;
+  if (p === 'camo') for (let i = 0; i < 22; i++) o += `<ellipse cx="${x + rnd() * w}" cy="${y + rnd() * h}" rx="${4 + rnd() * 7}" ry="${3 + rnd() * 5}" fill="${['#55603a', '#24301a', '#6b5a3a'][i % 3]}" opacity=".8"/>`;
+  if (p === 'galaxy') { o += `<ellipse cx="${x + w * .6}" cy="${y + h * .4}" rx="${w * .35}" ry="${h * .3}" fill="rgba(150,70,255,.22)"/>`; for (let i = 0; i < 40; i++) o += `<circle cx="${x + rnd() * w}" cy="${y + rnd() * h}" r="${rnd() < .15 ? 0.9 : 0.45}" fill="#fff"/>`; }
+  if (p === 'lava') for (let i = 0; i < 6; i++) { let px = x + rnd() * w, py = y + rnd() * h, d = `M${px} ${py}`; for (let j = 0; j < 5; j++) { px += (rnd() - .5) * 18; py += (rnd() - .5) * 12; d += `L${px.toFixed(1)} ${py.toFixed(1)}`; } o += `<path d="${d}" fill="none" stroke="#ff8a20" stroke-width="1.2"/>`; }
+  return o + '</g>';
 }
 // The butt half of the cue, drawn from its painted texture
 function custCueCanvas(k, fin) {
@@ -10152,8 +10503,13 @@ function custItem(kind, k, name, on, owned, c) {
   const nm = document.createElement('b'); nm.textContent = name;
   const st = document.createElement('span');
   const fn = kind === 'cue' && owned && finOf(k) ? ' · ' + (finOf(k) === 'owner' ? 'Owner' : TIERS[TIER_IX[finOf(k)]].name) + ' finish' : '';
+  const box = (kind === 'cloth' ? CLOTHS : CUES)[k].box;
+  if (box != null) { b.classList.add('boxed'); b.style.setProperty('--rar', RARITY[box].col); }
   if (owned) st.textContent = (on ? 'In use' : 'Use this') + fn;
-  else {
+  else if (box != null) {   // from boxes (section 16b)
+    st.innerHTML = LOCK_SVG + '<i></i>';
+    st.querySelector('i').textContent = RARITY[box].name + ' · from boxes';
+  } else {
     st.innerHTML = LOCK_SVG + '<i></i>';
     st.querySelector('i').textContent = c.text;
     const bar = document.createElement('div'); bar.className = 'cprog';
@@ -10169,8 +10525,22 @@ function custRender() {
   const cl = custEl('custCloths'), cu = custEl('custCues'), ch = custEl('custChal');
   const clothNow = custPending || clothKey;
   cl.textContent = ''; cu.textContent = ''; ch.textContent = '';
-  for (const k in CLOTHS) cl.append(custItem('cloth', k, CLOTHS[k].theme ? CLOTHS[k].name + ' table' : CLOTHS[k].name, k === clothNow, clothOwned(k), chalFor('cloth', k)));
-  for (const k in CUES) cu.append(custItem('cue', k, CUES[k].name, k === cueKey, cueOwned(k), chalFor('cue', k)));
+  // yours first, then the ones still to get (challenges, then boxes from common to legendary)
+  const order = (L, own) => Object.keys(L).map((k, i) => [k, (own(k) ? 0 : L[k].box == null ? 1 : 2 + L[k].box) * 100 + i]).sort((a, b) => a[1] - b[1]).map(a => a[0]);
+  for (const k of order(CLOTHS, clothOwned)) cl.append(custItem('cloth', k, clothLabel(k, true), k === clothNow, clothOwned(k), chalFor('cloth', k)));
+  for (const k of order(CUES, cueOwned)) cu.append(custItem('cue', k, CUES[k].name, k === cueKey, cueOwned(k), chalFor('cue', k)));
+  const chk = custEl('custChalk'); chk.textContent = '';
+  for (const k of order(CHALKS, chalkOwned)) {
+    const b = document.createElement('button'), own = chalkOwned(k), c = CHALKS[k];
+    b.className = 'chalkb' + (own ? '' : ' locked') + (k === chalkKey ? ' on' : '');
+    b.dataset.ch = k; b.setAttribute('aria-pressed', k === chalkKey);
+    if (c.box != null) b.style.setProperty('--rar', RARITY[c.box].col);
+    b.innerHTML = `<span class="cube" style="background:rgb(${c.rgb})"></span><b></b><small></small>`;
+    b.querySelector('b').textContent = c.name;
+    b.querySelector('small').innerHTML = own ? (k === chalkKey ? 'In use' : 'Use this') : LOCK_SVG + RARITY[c.box].name;
+    chk.append(b);
+  }
+  custEl('custCoins').textContent = walCoins().toLocaleString();
   for (const c of CHALLENGES) {
     const v = chalVal(c), row = document.createElement('div');
     row.className = 'crow' + (v >= c.need ? ' done' : '');
@@ -10257,9 +10627,9 @@ function custOpen(on) {
   if (!on) return;
   setMenu(false);
   custEl('custNote').textContent = '';
-  custEl('custIntro').textContent = FESTIVE
-    ? 'For Christmas, the festive table is free for everyone and every match starts on it (you can switch cloth in the match lobby). Green and the classic cue are yours too; everything else is unlocked by a challenge below.'
-    : 'Green and the classic cue are yours from the start. Everything else is unlocked by a challenge below.';
+  custEl('custIntro').textContent = (FESTIVE
+    ? 'For Christmas, the festive table is free for everyone and every match starts on it (you can switch cloth in the match lobby). Green and the classic cue are yours too. '
+    : 'Green and the classic cue are yours from the start. ') + 'Some things are unlocked by a challenge below; the rest come from boxes in the Shop, bought with the coins you win.';
   custRender();
   // Everything unlocked so far has now been seen: the dot goes
   try { localStorage.setItem('pool-chal-seen', JSON.stringify(doneIds())); } catch (e) {}
@@ -10269,9 +10639,18 @@ function custOpen(on) {
 custEl('custCard').addEventListener('click', e => {
   const f = e.target.closest('.fchip');
   if (f) { custPickFin(f.dataset.k, f.dataset.t); return; }
+  const ch = e.target.closest('.chalkb');
+  if (ch) {
+    if (!chalkOwned(ch.dataset.ch)) { custEl('custNote').textContent = CHALKS[ch.dataset.ch].name + ' chalk comes from boxes. Open them in the Shop.'; return; }
+    custEl('custNote').textContent = ''; custPickChalk(ch.dataset.ch); return;
+  }
   const b = e.target.closest('.citem');
   if (!b) return;
-  if (b.classList.contains('locked')) { const c = chalFor(b.dataset.kind, b.dataset.k); custEl('custNote').textContent = 'Locked. ' + c.text + ' to unlock it.'; return; }
+  if (b.classList.contains('locked')) {
+    const c = chalFor(b.dataset.kind, b.dataset.k);
+    custEl('custNote').textContent = c ? 'Locked. ' + c.text + ' to unlock it.' : 'This one comes from boxes. Open them in the Shop with the coins you win.';
+    return;
+  }
   custEl('custNote').textContent = '';
   if (b.dataset.kind === 'cloth') custPickCloth(b.dataset.k); else custPickCue(b.dataset.k);
 });
@@ -10281,6 +10660,322 @@ for (const id of ['homeCust', 'custBtn']) custEl(id).addEventListener('click', (
 addEventListener('keydown', e => {
   if (e.key === 'Escape' && !custEl('custCard').hidden) { e.stopImmediatePropagation(); custOpen(false); }
 }, true);
+
+// ================================================================
+// 16b. COINS, BOXES AND THE SHOP (Main menu → Shop)
+// ================================================================
+// You win coins by playing: the same frames that go on your stats (against the computer or online, never two people
+// on one screen or a frame that doesn't count), and training pots. COIN_WIN / coinsFrom in section 1 say how many.
+// Coins buy boxes, and each box gives one cosmetic (BOX_ITEMS: tables, cues, chalk and avatar hats), with a rarity.
+// You never get something you already have while there's anything of that rarity left to get; after that a
+// duplicate gives some coins back (BOX_DUP).
+// Signed in, it's all kept by the database (supabase/migrations/20261211140000_coins_boxes.sql): your coins are worked
+// out there from your saved stats, so every frame you've ever saved counts, and the box is opened there, so the
+// browser can't pick what comes out. Signed out (or before the database has had its update), it's kept in this
+// browser instead ('pool-wallet'), and it only counts frames played while you're not using your account's.
+// Either way, what you've got from boxes in this browser stays yours.
+const BOXES = {
+  standard: { name: 'Standard box', cost: 100, odds: [60, 28, 10, 2] },   // % common, rare, epic, legendary
+  premium:  { name: 'Premium box',  cost: 300, odds: [0, 55, 33, 12] },
+};
+const BOX_DUP = [25, 50, 100, 250];   // coins back for a duplicate, by rarity
+const DAILY = 50;                     // the daily reward
+var wal = { srv: null, loaded: false, busy: false };   // srv: your account's wallet { bonus, spent, items, daily }
+var walL = null;                                       // this browser's: { earned, tp, bonus, spent, items, daily }
+function walLocal() {
+  if (walL) return walL;
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem('pool-wallet') || 'null'); } catch (e) {}
+  if (!o || typeof o !== 'object') o = {};
+  return walL = { earned: +o.earned || 0, tp: +o.tp || 0, bonus: o.bonus == null ? 100 : +o.bonus || 0, spent: +o.spent || 0,   // 100 to start you off
+                  items: Array.isArray(o.items) ? o.items.filter(i => i in BOX_RARITY) : [], daily: String(o.daily || '') };
+}
+function walLocalSave() { try { localStorage.setItem('pool-wallet', JSON.stringify(walLocal())); } catch (e) {} }
+const walServer = () => !!(acct.user && wal && wal.srv);
+// Is it yours (from a box, on your account or in this browser)?
+function walHas(id) { return walLocal().items.includes(id) || !!(wal && wal.srv && acct.user && wal.srv.items.includes(id)); }
+// Has your account's wallet come in yet? (until then, a pick isn't taken away)
+const walKnown = () => !acctOn() || (acct.ready && (!acct.user || !!(wal && wal.loaded)));
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+function walCoins() {
+  if (walServer()) return Math.max(0, coinsFrom(acct.stats) + wal.srv.bonus - wal.srv.spent);
+  const L = walLocal();
+  return Math.max(0, L.earned + Math.floor(L.tp / 5) + L.bonus - L.spent);
+}
+const walDailyReady = () => walServer() ? !!wal.srv.dailyReady : walLocal().daily !== today();
+function walTake(d) {   // the database's answer → wal.srv
+  if (!d || typeof d !== 'object') return;
+  wal.srv = { bonus: +d.bonus || 0, spent: +d.spent || 0, items: Array.isArray(d.items) ? d.items.filter(i => i in BOX_RARITY) : [],
+              dailyReady: !!d.daily_ready, earned: +d.earned || 0 };
+}
+// Your account's wallet (after signing in, and after each saved frame)
+async function walLoad() {
+  if (!acct.sb || !acct.user) { wal.srv = null; wal.loaded = true; walChanged(); return; }
+  const id = acct.user.id;
+  let r;
+  try { r = await acct.sb.rpc('wallet'); } catch (e) { r = { error: e }; }
+  if (!acct.user || acct.user.id !== id) return;
+  if (r.error) { wal.srv = null; if (!/wallet|function|schema cache/i.test(r.error.message || '')) console.warn('wallet:', r.error.message || r.error); }   // no coins in the database yet: this browser's wallet
+  else walTake(r.data);
+  wal.loaded = true;
+  walChanged();
+}
+// Coins or items changed: the coin counts everywhere, and anything that shows what you own
+function walChanged() {
+  const c = walCoins().toLocaleString();
+  for (const id of ['homeCoinN', 'shopCoins', 'custCoins']) { const el = document.getElementById(id); if (el) el.textContent = c; }
+  if (!document.getElementById('shopCard').hidden) shopRender();
+  if (typeof chalChanged === 'function') chalChanged();
+}
+// A frame you played ended and counted (section 16's chalFrame): signed out, this browser's wallet gets the coins.
+// Signed in, the database already has them from your stats (acctFrameEnd tells you).
+function walFrame(kind, won, pots, clear) {
+  if (walServer() || !COIN_WIN[kind]) return;
+  const n = frameCoins(kind, won, pots, clear);
+  walLocal().earned += n; walLocalSave();
+  walFrameNote(n);
+  walChanged();
+}
+function walTrain(potted) {
+  if (!potted || walServer()) return;
+  walLocal().tp++; walLocalSave(); walChanged();
+}
+// "+30 coins" on the end-of-frame card
+function walFrameNote(n) {
+  const el = document.getElementById('overCoins');
+  el.innerHTML = COIN_SVG + '<span></span>';
+  el.lastChild.textContent = '+' + n + ' coins · ' + walCoins().toLocaleString() + ' in all';
+  el.hidden = false;
+}
+const COIN_SVG = '<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e9b93a" stroke="#a87a1a" stroke-width="1.6"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="#fff2b8" stroke-opacity=".55" stroke-width="1.3"/><path d="M12 8.2v7.6" stroke="#8a5e10" stroke-width="2" stroke-linecap="round"/></svg>';
+
+// ---- What an item is and how it looks ----
+const itemKind = id => id.split(':')[0], itemKey = id => id.split(':').slice(1).join(':');
+function itemName(id) {
+  const k = itemKey(id);
+  switch (itemKind(id)) {
+    case 'cloth': return clothLabel(k);
+    case 'cue': return CUES[k].name + ' cue';
+    case 'chalk': return CHALKS[k].name + ' chalk';
+    case 'hat': return AV_NAMES.hat[+k] + ' (avatar hat)';
+  }
+  return id;
+}
+// A picture of it: a table from above, the butt of the cue, a cube of chalk, or your avatar wearing the hat
+const shopCueCv = {};
+function itemPic(id) {
+  const k = itemKey(id), el = document.createElement('div');
+  el.className = 'ipic ' + itemKind(id);
+  switch (itemKind(id)) {
+    case 'cloth': el.innerHTML = custTableSVG(k); break;
+    case 'cue': {
+      const src = shopCueCv[k] || (shopCueCv[k] = custCueCanvas(k, '')), cv = document.createElement('canvas');
+      cv.width = src.width; cv.height = src.height; cv.getContext('2d').drawImage(src, 0, 0);
+      el.append(cv); break;
+    }
+    case 'chalk': el.innerHTML = `<span class="cube" style="background:rgb(${CHALKS[k].rgb})"></span>`; break;
+    case 'hat': el.innerHTML = avHTML({ ...(myAv || avDefault()), hat: +k }); break;
+  }
+  return el;
+}
+// Put it to use straight away (the button after opening a box)
+function itemUse(id) {
+  const k = itemKey(id);
+  switch (itemKind(id)) {
+    case 'cloth': custPickCloth(k); if (lob && !lobbyGuest()) { lob.cloth = k; lobbyChanged(); } break;
+    case 'cue': custPickCue(k); break;
+    case 'chalk': custPickChalk(k); break;
+    case 'hat': {
+      myAv = avClean({ ...(myAv || avDefault()), hat: +k });
+      try { localStorage.setItem('pool-avatar', JSON.stringify(myAv)); } catch (e) {}
+      avChanged();
+      if (acct.user && acct.sb) avPush();
+      break;
+    }
+  }
+}
+const itemInUse = id => { const k = itemKey(id);
+  return { cloth: () => (custPending || clothKey) === k, cue: () => cueKey === k, chalk: () => chalkKey === k, hat: () => !!myAv && myAv.hat === +k }[itemKind(id)](); };
+
+// ---- Opening a box ----
+const rollRarity = odds => { let r = Math.random() * 100; for (let i = 0; i < 4; i++) { if ((r -= odds[i]) < 0) return i; } return 3; };
+const ofRarity = r => BOX_ITEMS.filter(i => i.r === r).map(i => i.id);
+// This browser's box (signed out): the same rules as the database's open_box
+function walOpenLocal(box) {
+  const L = walLocal(), B = BOXES[box];
+  if (walCoins() < B.cost) return { error: 'Not enough coins' };
+  const r = rollRarity(B.odds), all = ofRarity(r), left = all.filter(id => !walHas(id));
+  const item = (left.length ? left : all)[Math.floor(Math.random() * (left.length || all.length))], dup = !left.length;
+  L.spent += B.cost;
+  if (dup) L.bonus += BOX_DUP[r]; else L.items.push(item);
+  walLocalSave();
+  return { item, rarity: r, dup, refund: dup ? BOX_DUP[r] : 0 };
+}
+async function walOpen(box) {
+  if (!walServer()) return walOpenLocal(box);
+  let r;
+  try { r = await acct.sb.rpc('open_box', { box }); } catch (e) { r = { error: e }; }
+  if (r.error && !/not enough/i.test(r.error.message || '')) {   // an expired sign-in after the page sat open: refresh it and try once more
+    try { await acct.sb.auth.refreshSession(); } catch (e) {}
+    try { r = await acct.sb.rpc('open_box', { box }); } catch (e) { r = { error: e }; }
+  }
+  if (r.error) return { error: /not enough/i.test(r.error.message || '') ? 'Not enough coins' : r.error.message || 'Something went wrong' };
+  const d = r.data || {};
+  walTake(d.wallet);
+  if (!(d.item in BOX_RARITY)) return { error: 'This game doesn\'t know that item yet. Reload the page to get the newest version.' };
+  return { item: d.item, rarity: BOX_RARITY[d.item], dup: !!d.dup, refund: +d.refund || 0 };
+}
+async function walDaily() {
+  if (!walDailyReady()) return;
+  if (walServer()) {
+    let r;
+    try { r = await acct.sb.rpc('claim_daily'); } catch (e) { r = { error: e }; }
+    if (r.error) { shopEl('shopNote').textContent = "Couldn't get your daily coins: " + (r.error.message || r.error); return; }
+    walTake(r.data);
+  } else { const L = walLocal(); L.daily = today(); L.bonus += DAILY; walLocalSave(); }
+  shopEl('shopNote').textContent = '+' + DAILY + ' coins. Come back tomorrow for more.';
+  walChanged();
+}
+
+// ---- The Shop page ----
+const shopEl = id => document.getElementById(id);
+function shopOpen(on) {
+  shopEl('shopCard').hidden = !on;
+  if (!on) { if (shopEl('shopReel').dataset.state !== 'spin') shopEl('shopReel').hidden = true; return; }
+  setMenu(false);
+  shopEl('shopNote').textContent = '';
+  shopEl('shopReel').hidden = true;
+  shopRender();
+  if (acct.user && !wal.loaded) walLoad();
+  shopEl('shopClose').focus({ preventScroll: true });
+}
+function shopRender() {
+  shopEl('shopCoins').textContent = walCoins().toLocaleString();
+  shopEl('shopSign').hidden = !acctOn() || !!acct.user;
+  const d = shopEl('shopDaily'), ready = walDailyReady();
+  d.disabled = !ready || wal.busy;
+  d.innerHTML = COIN_SVG + (ready ? 'Get your daily ' + DAILY + ' coins' : 'Daily coins taken · back tomorrow');
+  for (const b of document.querySelectorAll('#shopBoxes .bopen')) {
+    const B = BOXES[b.dataset.box];
+    b.disabled = wal.busy || walCoins() < B.cost;
+    b.title = walCoins() < B.cost ? 'You need ' + (B.cost - walCoins()) + ' more coins' : '';
+  }
+  // Your collection: how many of each rarity you have
+  const col = shopEl('shopCol');
+  col.innerHTML = RARITY.map((R, r) => { const all = ofRarity(r), got = all.filter(walHas).length;
+    return `<div class="rar" style="--rar:${R.col}"><b>${R.name}</b><span>${got} / ${all.length}</span><div class="trk"><div style="width:${100 * got / all.length}%"></div></div></div>`; }).join('');
+  const got = shopEl('shopGot'), mine = BOX_ITEMS.filter(i => walHas(i.id)).sort((a, b) => b.r - a.r);
+  got.textContent = '';
+  if (!mine.length) got.innerHTML = '<p class="small">Nothing yet. Open a box!</p>';
+  for (const i of mine) {
+    const b = document.createElement('button');
+    b.className = 'sitem'; b.dataset.id = i.id; b.style.setProperty('--rar', RARITY[i.r].col);
+    b.append(itemPic(i.id));
+    b.insertAdjacentHTML('beforeend', '<b></b><small></small>');
+    b.querySelector('b').textContent = itemName(i.id);
+    b.querySelector('small').textContent = RARITY[i.r].name + (itemInUse(i.id) ? ' · in use' : ' · use this');
+    got.append(b);
+  }
+}
+// Ticks as the reel goes past, and a little rising chime when it stops (louder for the rarer ones). Made here, like all the game's sound.
+function shopSound(kind, r) {
+  if (!audioReady()) return;
+  const ctx = sound.ctx, t = ctx.currentTime, out = ctx.createGain();
+  out.connect(sound.master);
+  if (kind === 'tick') {
+    const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = 2400;
+    out.gain.setValueAtTime(0.05, t); out.gain.exponentialRampToValueAtTime(0.0005, t + 0.012);
+    o.connect(out); o.start(t); o.stop(t + 0.015);
+    return;
+  }
+  const notes = [[523, 659, 784], [587, 740, 880], [659, 831, 988, 1319], [523, 659, 784, 1047, 1319, 1568]][r];
+  notes.forEach((f, i) => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), at = t + i * 0.07;
+    o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(0.09 + 0.02 * r, at + 0.01); g.gain.exponentialRampToValueAtTime(0.0005, at + 0.5 + 0.15 * r);
+    o.connect(g).connect(out); o.start(at); o.stop(at + 0.7 + 0.15 * r);
+  });
+}
+const REEL_N = 46, REEL_WIN = 38;
+async function shopOpenBox(box) {
+  if (wal.busy || walCoins() < BOXES[box].cost) return;
+  wal.busy = true; shopRender();
+  shopEl('shopNote').textContent = '';
+  const res = await walOpen(box);
+  if (res.error) { wal.busy = false; shopEl('shopNote').textContent = res.error === 'Not enough coins' ? 'Not enough coins for that box yet.' : "Couldn't open it: " + res.error; walChanged(); return; }
+  // The reel: random items (as likely as the box makes them), with what you got in the winning spot
+  const reel = shopEl('shopReel'), strip = shopEl('reelStrip'), res2 = shopEl('reelRes');
+  reel.hidden = false; reel.dataset.state = 'spin'; res2.hidden = true;
+  reel.style.setProperty('--rar', RARITY[res.rarity].col);
+  shopEl('reelTitle').textContent = BOXES[box].name;
+  strip.textContent = ''; strip.style.transition = 'none'; strip.style.transform = 'translateX(0)';
+  for (let i = 0; i < REEL_N; i++) {
+    const r = i === REEL_WIN ? res.rarity : rollRarity(BOXES[box].odds), pool = ofRarity(r);
+    const id = i === REEL_WIN ? res.item : pool[Math.floor(Math.random() * pool.length)];
+    const t = document.createElement('div');
+    t.className = 'rtile'; t.style.setProperty('--rar', RARITY[r].col);
+    t.append(itemPic(id));
+    strip.append(t);
+  }
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const tile = strip.children[0], step = tile.offsetWidth + 10, view = shopEl('reelView').clientWidth;
+  const end = REEL_WIN * step + tile.offsetWidth / 2 - view / 2 + (Math.random() - 0.5) * tile.offsetWidth * 0.7;
+  const DUR = 5200;
+  strip.style.transition = `transform ${DUR}ms cubic-bezier(.12,.62,.08,1)`;
+  strip.style.transform = `translateX(${-end}px)`;
+  // tick each time a tile passes the middle
+  let last = -1, t0 = performance.now();
+  const ticker = () => {
+    if (reel.dataset.state !== 'spin') return;
+    const m = new DOMMatrixReadOnly(getComputedStyle(strip).transform), at = Math.floor((-m.m41 + view / 2) / step);
+    if (at !== last) { if (last >= 0) shopSound('tick'); last = at; }
+    if (performance.now() - t0 < DUR + 100) requestAnimationFrame(ticker);
+  };
+  requestAnimationFrame(ticker);
+  await new Promise(r => setTimeout(r, DUR + 150));
+  reel.dataset.state = 'done';
+  strip.children[REEL_WIN].classList.add('win');
+  shopSound('win', res.rarity);
+  // What you got
+  shopEl('resRar').textContent = RARITY[res.rarity].name;
+  shopEl('resName').textContent = itemName(res.item);
+  shopEl('resDup').textContent = res.dup ? 'You already have this one, so you get ' + res.refund + ' coins back.' : 'New! It\'s yours to keep.';
+  shopEl('resUse').hidden = res.dup || itemInUse(res.item);
+  shopEl('resUse').dataset.id = res.item;
+  shopEl('resAgain').dataset.box = box;
+  res2.hidden = false; res2.style.animation = 'none'; void res2.offsetWidth; res2.style.animation = '';
+  wal.busy = false;
+  walChanged();
+  shopEl('resAgain').disabled = walCoins() < BOXES[box].cost;
+  shopEl('resAgain').textContent = 'Open another (' + BOXES[box].cost + ')';
+  (shopEl('resUse').hidden ? shopEl('resDone') : shopEl('resUse')).focus({ preventScroll: true });
+}
+shopEl('shopBoxes').innerHTML = Object.entries(BOXES).map(([k, B]) => `<div class="sbox ${k}"><div class="crate" aria-hidden="true"><i></i><i></i></div>
+  <b>${B.name}</b><ul>${B.odds.map((o, r) => o ? `<li style="--rar:${RARITY[r].col}"><span>${RARITY[r].name}</span><span>${o}%</span></li>` : '').join('')}</ul>
+  <button class="bopen main" data-box="${k}">${COIN_SVG}Open for ${B.cost}</button></div>`).join('');
+shopEl('shopBoxes').addEventListener('click', e => { const b = e.target.closest('.bopen'); if (b) shopOpenBox(b.dataset.box); });
+shopEl('shopDaily').addEventListener('click', async () => { wal.busy = true; shopRender(); await walDaily(); wal.busy = false; shopRender(); });
+shopEl('shopGot').addEventListener('click', e => {
+  const b = e.target.closest('.sitem');
+  if (!b) return;
+  itemUse(b.dataset.id);
+  shopEl('shopNote').textContent = itemKind(b.dataset.id) === 'cloth' && net.on ? '' : itemName(b.dataset.id) + ' is now in use.';
+  if (itemKind(b.dataset.id) === 'cloth' && net.on) shopEl('shopNote').textContent = custEl('custNote').textContent;
+  shopRender();
+});
+shopEl('resUse').addEventListener('click', e => { itemUse(e.target.dataset.id); e.target.hidden = true; shopEl('resDup').textContent = itemName(e.target.dataset.id) + ' is now in use.'; shopRender(); });
+shopEl('resAgain').addEventListener('click', e => shopOpenBox(e.target.dataset.box));
+shopEl('resDone').addEventListener('click', () => { shopEl('shopReel').hidden = true; shopEl('shopReel').dataset.state = ''; shopRender(); });
+shopEl('shopClose').addEventListener('click', () => shopOpen(false));
+shopEl('shopSignBtn').addEventListener('click', () => { shopOpen(false); acctOpen('in'); });
+for (const id of ['homeShop', 'shopBtn', 'custShop']) shopEl(id).addEventListener('click', () => { custOpen(false); shopOpen(true); });
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || shopEl('shopCard').hidden) return;
+  e.stopImmediatePropagation();
+  if (!shopEl('shopReel').hidden) { if (shopEl('shopReel').dataset.state === 'done') shopEl('resDone').click(); return; }
+  shopOpen(false);
+}, true);
+walChanged();
 chalChanged();
 
 // ================================================================
@@ -10348,7 +11043,9 @@ function avRender() {
   avEl('avRows').innerHTML = t.rows.map(([k, kind, label, pal]) => {
     let body = '';
     if (kind === 'opt') body = '<div class="avopts">' + Array.from({ length: AV_PARTS[k][0] }, (_, v) =>
-      `<button class="avopt" data-k="${k}" data-v="${v}" aria-pressed="${a[k] === v}" title="${AV_NAMES[k][v]}" aria-label="${AV_NAMES[k][v]}">${avHTML({ ...a, [k]: v })}</button>`).join('') + '</div>';
+      k === 'hat' && !hatOwned(v)   // a hat from boxes you haven't got yet (section 16b)
+        ? `<button class="avopt locked" data-k="${k}" data-v="${v}" data-lock="1" style="--rar:${RARITY[BOX_HATS[v]].col}" title="${AV_NAMES[k][v]}: ${RARITY[BOX_HATS[v]].name}, from boxes" aria-label="${AV_NAMES[k][v]} (locked)">${avHTML({ ...a, [k]: v })}${LOCK_SVG}</button>`
+        : `<button class="avopt${v in BOX_HATS && k === 'hat' ? ' boxed' : ''}" data-k="${k}" data-v="${v}" aria-pressed="${a[k] === v}" ${v in BOX_HATS && k === 'hat' ? `style="--rar:${RARITY[BOX_HATS[v]].col}"` : ''} title="${AV_NAMES[k][v]}" aria-label="${AV_NAMES[k][v]}">${avHTML({ ...a, [k]: v })}</button>`).join('') + '</div>';
     else if (kind === 'col') body = '<div class="avcols">' + pal.map((c, v) =>
       `<button class="avcol" data-k="${k}" data-v="${v}" aria-pressed="${a[k] === v}" style="background:${c}" aria-label="${label} ${v + 1}"></button>`).join('') + '</div>';
     else {
@@ -10423,6 +11120,7 @@ avEl('avCard').addEventListener('click', e => {
   const b = e.target.closest('button[data-k]');
   if (!b) return;
   if (b.dataset.d) { avStep(b.dataset.k, +b.dataset.d); return; }
+  if (b.dataset.lock) { avEl('avNote').textContent = 'The ' + AV_NAMES.hat[+b.dataset.v].toLowerCase() + ' comes from boxes. Open them in the Shop with the coins you win.'; return; }
   avEd.a[b.dataset.k] = +b.dataset.v; avEd.armed = false;
   avEl('avNote').textContent = '';
   avRender();
