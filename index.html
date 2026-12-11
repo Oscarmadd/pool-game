@@ -203,33 +203,47 @@ body.notips #hint.tip{display:none}
 #menu .mnote{margin:0;font-size:13px;line-height:1.35;color:var(--dim)}
 #menu .mnote b{color:var(--ink);font-weight:600}
 /* Main menu (section 9c): full screen when the page opens. The pool hall shows through behind it, the camera
-   drifting slowly along the table (homeCam); the shading keeps the title and tiles easy to read. */
-#home{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;overflow:auto;
-  background:linear-gradient(180deg,rgba(14,12,10,.55) 0,rgba(14,12,10,.15) 30%,rgba(14,12,10,.35) 55%,rgba(14,12,10,.85) 100%)}
-#home h1{text-shadow:0 4px 24px rgba(0,0,0,.7)}
-#home .ht p{text-shadow:0 2px 8px rgba(0,0,0,.9)}
-#home .tile{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#home .tile,#home .hrow button{box-shadow:0 8px 24px rgba(0,0,0,.35)}
+   drifting slowly along the table (homeCam). Laid out like a console game's front end: the modes in one list
+   down the left over a dark fade, a line about the one you're on under it, and the extras small in the top right. */
+#home{position:fixed;inset:0;z-index:20;display:block;overflow:auto;
+  background:linear-gradient(90deg,rgba(10,9,8,.92) 0,rgba(10,9,8,.78) 22%,rgba(10,9,8,.25) 46%,rgba(10,9,8,0) 62%),
+    linear-gradient(180deg,rgba(10,9,8,.5) 0,rgba(10,9,8,0) 18%,rgba(10,9,8,0) 75%,rgba(10,9,8,.6) 100%)}
 /* With the menu up, none of the game's own buttons or readouts show over the table */
 body.home #stage>:not(canvas):not(.page):not(#matchCard):not(#setCard):not(#netCard):not(#notesCard):not(#fbCard):not(#bwCard),body.home footer{visibility:hidden}
 #home[hidden]{display:none}
-#home .ht{text-align:center}
-#home h1{font:700 clamp(56px,9vw,96px)/.9 "Barlow Condensed",sans-serif;letter-spacing:.01em;margin:0}
-#home .ht p{margin:10px 0 0;color:var(--dim)}
-#home .tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;width:min(1320px,100%)}
-#home .tile.daily{border-color:rgba(214,168,90,.6);box-shadow:0 0 0 1px rgba(214,168,90,.25),0 8px 24px rgba(0,0,0,.35)}
-#home .tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;min-height:190px;padding:20px;border-radius:14px;border:1px solid #3d352d;background:linear-gradient(180deg,rgba(34,30,25,.88),rgba(25,22,19,.92))}
-#home .tile:hover{border-color:var(--brass);background:linear-gradient(180deg,rgba(42,36,29,.92),rgba(28,25,21,.95))}
-#home .tile svg{width:40px;height:40px;fill:none;stroke:var(--brass);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#home .tile b{font:700 28px/1 "Barlow Condensed",sans-serif}
-#home .tile span{font:400 14px/1.35 Barlow,sans-serif;color:var(--dim)}
-#home .hrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-#home .hrow button{min-width:140px}
+#home .htop{position:absolute;top:22px;right:26px;display:flex;gap:8px;align-items:center}
+#home .htop button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;
+  background:rgba(22,19,16,.72);border-color:rgba(255,255,255,.1);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#home .htop button:hover{background:rgba(42,36,29,.9);border-color:var(--brass)}
+#home .htop button.signup{background:#f2c230;border-color:#ffd95a;color:#1b1610}
+#home .htop svg{width:20px;height:20px;fill:none;stroke:var(--brass);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#home .htop .ico{width:40px;padding:0;justify-content:center;position:relative}
+#home .htop .avbtn{padding-left:5px;text-transform:none;letter-spacing:.02em}
+#home .htop .avbtn .av{--avs:30px}
+#home .hl{position:absolute;left:clamp(28px,6vw,96px);top:0;bottom:0;width:min(400px,80vw);display:flex;flex-direction:column;justify-content:center;gap:0;padding:80px 0 40px}
+#home h1{font:700 clamp(64px,8vw,104px)/.85 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0 0 26px;text-shadow:0 4px 24px rgba(0,0,0,.7)}
+#home .tiles,#home .hsub{display:flex;flex-direction:column;gap:2px}
+#home .hsub{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+#home .tile,#home .hsub button{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:0 18px;text-align:left;
+  font:700 28px/1 "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:rgba(239,230,216,.72);
+  background:transparent;border:0;border-radius:0;transition:color .15s,background .2s,padding .2s}
+#home .hsub button{font-size:20px;min-height:40px;color:rgba(239,230,216,.55)}
+#home .tile b{font:inherit}
+#home .tile span{display:none}
+#home .tile svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+#home .tile::before,#home .hsub button::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;background:var(--brass);transform:scaleY(0);transition:transform .18s}
+#home .tile:hover,#home .tile:focus-visible,#home .tile.sel,#home .hsub button:hover,#home .hsub button:focus-visible{color:#fff;padding-left:26px;
+  background:linear-gradient(90deg,rgba(214,168,90,.28),rgba(214,168,90,.06) 70%,transparent)}
+#home .tile:hover::before,#home .tile:focus-visible::before,#home .tile.sel::before,#home .hsub button:hover::before,#home .hsub button:focus-visible::before{transform:none}
+#home .tile:focus-visible,#home .hsub button:focus-visible{outline:none}
+#home .tile.daily{color:#e9c785}
+#home .tile.daily::after{content:"Today";margin-left:auto;font:600 12px/1 Barlow,sans-serif;letter-spacing:.1em;padding:4px 7px;border:1px solid rgba(214,168,90,.6);border-radius:4px;color:var(--brass)}
+#home .hsub .dot{top:50%;right:auto;left:calc(100% - 20px);margin-top:-4px}
+#homeInfo{margin:22px 0 0;min-height:3.9em;padding-left:18px;font:400 15px/1.3 Barlow,sans-serif;color:var(--dim);max-width:340px;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+@media(prefers-reduced-motion:reduce){#home .tile,#home .hsub button,#home .tile::before,#home .hsub button::before{transition:none}}
 /* Signed out: the Sign in buttons glow yellow so new players see they can make an account */
 button.signup{background:#f2c230;border-color:#ffd95a;color:#1b1610;box-shadow:0 0 14px rgba(242,194,48,.45)}
 button.signup:hover{background:#ffd447}
-@media(max-width:1000px){#home .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:820px){#home .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#home .tile{min-height:140px}}
 body.home #matchCard,body.home #setCard,body.home #netCard,body.home #notesCard,body.home #fbCard{position:fixed;z-index:21}
 body.home #matchCard{background:var(--bg)}
 #setCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.6);z-index:5}
@@ -242,7 +256,7 @@ body.home #matchCard{background:var(--bg)}
 #setCard h3{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin:6px 0 0}
 /* Patch notes (section 9c): a scrollable list of changes by day, newest first; the notes themselves are in patch-notes.js */
 #homeNotes{position:relative}
-#notesDot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--brass)}
+#notesDot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--brass)}
 #notesCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.6);z-index:5}
 #notesCard[hidden]{display:none}
 #notesCard .card{display:flex;flex-direction:column;gap:12px;align-items:stretch;text-align:left;width:520px;max-width:92%;max-height:min(680px,86vh)}
@@ -720,16 +734,27 @@ body.home #netCard{z-index:22}
 </head>
 <body class="home">
 <div id="home" role="dialog" aria-label="Main menu">
-  <div class="ht"><h1>Pool</h1><p>Pick how you want to play.</p></div>
-  <div class="tiles">
-    <button class="tile daily" data-h="daily"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="2.2"/></svg><b>Daily shot</b><span id="dailyTileLine">One shot, the same for everyone today. Pot it and stop the white on the target.</span></button>
-    <button class="tile" data-h="training"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="3"/><circle cx="16" cy="8" r="3"/><path d="M9.2 14.8l4.6-4.6" stroke-dasharray="2 2"/><path d="M18 4l2-2M20 6h2"/></svg><b>Training</b><span>Pot practice on your own. One ball and the white, set up for a pot.</span></button>
-    <button class="tile" data-h="free"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="8" r="2.6"/><circle cx="12" cy="15" r="2.6"/><circle cx="18" cy="7" r="2.6"/><path d="M3 21h18"/></svg><b>Free play</b><span>No turns and no rules. Just knock balls round.</span></button>
-    <button class="tile" data-h="local"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5M13.5 15.3c1-.9 2.2-1.3 3.5-1.3 2.4 0 4.3 1.7 4.8 5"/></svg><b>Local play</b><span>Two people, one screen: take turns at the table.</span></button>
-    <button class="tile" data-h="cpu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="2"/><path d="M12 3v4M9 12h.01M15 12h.01M9 15.5h6M2 12h3M19 12h3"/></svg><b>Vs CPU</b><span>Blackball against the computer: easy, medium or hard.</span></button>
-    <button class="tile" data-h="online"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><b>Online</b><span>Invite a friend with a code, or join theirs.</span></button>
+  <div class="htop">
+    <button id="homeBoard" hidden title="Leaderboards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5c0 3 1.5 4.5 3.7 4.7M16 6h3.5c0 3-1.5 4.5-3.7 4.7M12 13v4M8.5 20h7M10 17h4"/></svg>Leaderboards</button>
+    <button id="homeAv" class="avbtn" title="Make the face that goes next to your name"><span id="homeAvPic"></span><span id="homeName">Avatar</span></button>
+    <button id="homeAcct" hidden>Sign in</button>
+    <button id="homeNotes" class="ico" title="Patch notes: what's new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg><b id="notesDot" hidden></b></button>
+    <button id="homeFb" class="ico" hidden title="Send feedback: report a bug or suggest an idea"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button>
+    <button id="homeSet" class="ico" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
   </div>
-  <div class="hrow"><button id="homeAv" class="avbtn" title="Make the face that goes next to your name"><span id="homeAvPic"></span>Avatar</button><button id="homeSet">Settings</button><button id="homeAcct" hidden>Sign in</button><button id="homeBoard" hidden>Leaderboards</button><button id="homeCust" class="dotted">Customise<b id="custDot" class="dot" hidden></b></button><button id="homeNotes">Patch notes<b id="notesDot" hidden></b></button><button id="homeFb" hidden>Feedback</button></div>
+  <nav class="hl" aria-label="Game modes">
+    <div class="ht"><h1>Pool</h1></div>
+    <div class="tiles">
+      <button class="tile daily" data-h="daily"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="2.2"/></svg><b>Daily shot</b><span id="dailyTileLine">One shot, the same for everyone today. Pot it and stop the white on the target.</span></button>
+      <button class="tile" data-h="training"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="3"/><circle cx="16" cy="8" r="3"/><path d="M9.2 14.8l4.6-4.6" stroke-dasharray="2 2"/><path d="M18 4l2-2M20 6h2"/></svg><b>Training</b><span>Pot practice on your own. One ball and the white, set up for a pot.</span></button>
+      <button class="tile" data-h="free"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="8" r="2.6"/><circle cx="12" cy="15" r="2.6"/><circle cx="18" cy="7" r="2.6"/><path d="M3 21h18"/></svg><b>Free play</b><span>No turns and no rules. Just knock balls round.</span></button>
+      <button class="tile" data-h="local"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5M13.5 15.3c1-.9 2.2-1.3 3.5-1.3 2.4 0 4.3 1.7 4.8 5"/></svg><b>Local play</b><span>Two people, one screen: take turns at the table.</span></button>
+      <button class="tile" data-h="cpu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="2"/><path d="M12 3v4M9 12h.01M15 12h.01M9 15.5h6M2 12h3M19 12h3"/></svg><b>Vs CPU</b><span>Blackball against the computer: easy, medium or hard.</span></button>
+      <button class="tile" data-h="online"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><b>Online</b><span>Invite a friend with a code, or join theirs.</span></button>
+    </div>
+    <div class="hsub"><button id="homeCust" class="dotted">Customise<b id="custDot" class="dot" hidden></b></button></div>
+    <p id="homeInfo" aria-live="polite"></p>
+  </nav>
 </div>
 <div id="stage">
   <button id="menuBtn" class="corner" aria-expanded="false" aria-controls="menu" title="Menu (Esc or M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span><kbd>Esc</kbd></button>
@@ -6750,7 +6775,7 @@ function lobbyKey(e) {
       && document.getElementById('netCard').hidden && document.getElementById('acctCard').hidden) { e.stopImmediatePropagation(); bwShow(false); return; }
   if (document.getElementById('matchCard').hidden) {
     // On the main menu the game's keys do nothing (Esc still closes the sign-in / leaderboard cards)
-    if (homeOn() && e.key !== 'Escape' && !(e.target.closest && e.target.closest('input'))) e.stopImmediatePropagation();
+    if (homeOn() && e.key !== 'Escape' && !(e.target.closest && e.target.closest('input'))) { e.stopImmediatePropagation(); homeNav(e); }
     return;
   }
   if (e.key === 'Escape') { e.stopImmediatePropagation(); lobbyClose(); return; }
@@ -6939,6 +6964,26 @@ function homePick(kind, direct) {
   lobbyChanged();
 }
 homeEl.querySelector('.tiles').addEventListener('click', e => { const b = e.target.closest('.tile'); if (!b) return; if (b.dataset.h === 'daily') dailyStart(); else homePick(b.dataset.h); });
+// The list down the left: the mode you point at (or move to with the arrow keys) is lit, and its line shows under the list
+const homeItems = () => [...homeEl.querySelectorAll('.hl button')];
+function homeSel(b) {
+  if (!b) return;
+  for (const t of homeItems()) t.classList.toggle('sel', t === b);
+  const line = b.querySelector('span');
+  document.getElementById('homeInfo').textContent = line ? line.textContent : b.id === 'homeCust' ? 'Cloths and cues, and the challenges that unlock them.' : '';
+}
+homeEl.querySelector('.hl').addEventListener('pointerover', e => homeSel(e.target.closest('.hl button')));
+homeEl.querySelector('.hl').addEventListener('focusin', e => homeSel(e.target.closest('.hl button')));
+function homeNav(e) {   // called from lobbyKey while the main menu is up, before it swallows the key
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return false;
+  if (e.target !== document.body && !(e.target.closest && e.target.closest('#home .hl'))) return false;
+  const items = homeItems(), cur = items.findIndex(t => t.classList.contains('sel'));
+  const b = items[(Math.max(cur, 0) + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
+  b.focus({ preventScroll: true }); homeSel(b);
+  e.preventDefault();
+  return true;
+}
+homeSel(homeEl.querySelector('.tile'));
 // Account buttons on the main menu mirror the menu's Account section (section 13)
 function homeAcct() {
   const sec = document.getElementById('acctSec'), ab = document.getElementById('acctBtn');
@@ -6946,6 +6991,7 @@ function homeAcct() {
   document.getElementById('homeAcct').textContent = ab.textContent;
   document.getElementById('homeAcct').disabled = ab.disabled;
   document.getElementById('homeAcct').classList.toggle('signup', ab.classList.contains('signup'));
+  try { homeAv(); } catch (e) {}   // the name on the avatar button (section 13b loads after this)
 }
 document.getElementById('homeAcct').addEventListener('click', () => document.getElementById('acctBtn').click());
 document.getElementById('homeBoard').addEventListener('click', () => document.getElementById('boardBtn').click());
@@ -9110,6 +9156,8 @@ function dailyTile() {
   if (el) el.textContent = daily.tries >= DAILY_TRIES ? 'Done for today. Your best: ' + daily.best + '. New shot tomorrow.'
     : daily.tries ? 'Try ' + (daily.tries + 1) + ' of ' + DAILY_TRIES + ' · best so far ' + daily.best + '.'
     : 'One shot, the same for everyone today. Pot it and stop the white on the target.';
+  const sel = homeEl.querySelector('.hl .sel');
+  if (sel) homeSel(sel);   // the line under the list follows
 }
 dailyTile();
 
@@ -10364,7 +10412,10 @@ function avChanged() {
   if (net.on) { net.lastPing = 0; browseAdvert(); }
 }
 // The main menu's Avatar button wears your face
-function homeAv() { avEl('homeAvPic').innerHTML = avHTML(myAv, 'sm'); }
+function homeAv() {
+  avEl('homeAvPic').innerHTML = avHTML(myAv, 'sm');
+  avEl('homeName').textContent = (acct.user && acct.name) || myName || 'Avatar';
+}
 function acctAvShow() { avEl('acctAv').innerHTML = avHTML(myAv, 'big'); avEl('acctAvBtn').textContent = myAv ? 'Change avatar' : 'Make your avatar'; }
 avEl('avCard').addEventListener('click', e => {
   const tab = e.target.closest('[data-t]');
