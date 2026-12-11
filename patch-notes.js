@@ -3,6 +3,7 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-11', notes: [
+    ['new', 'Daily shot: a new tile on the main menu. Every day there\'s one set-up, the same for everyone. Pot the ball and stop the white in the gold target ring: a pot scores 100, plus up to 900 more the closer the white stops to the middle (1000 is dead centre). You get three tries a day and your best counts. Signed in, it goes on the new Daily shot leaderboard. A new shot is up every day at midnight (UK time in winter).'],
     ['change', 'The main menu now shows the pool hall behind it, with the view gliding slowly along the table and back.'],
   ] },
   { date: '2026-12-11', notes: [
