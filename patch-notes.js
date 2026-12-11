@@ -3,6 +3,9 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-11', notes: [
+    ['new', 'Coins and the Shop. You now win coins for every frame you play against the computer or online (more for a win, more again on hard and online), for every ball you pot, for clearances and for training pots. Signed in, you get coins for every frame you\'ve already saved too. Everyone starts with 100, and there\'s a free 50 every day in the Shop.'],
+    ['new', 'Boxes: spend coins in the Shop on a Standard box (100) or a Premium box (300, better odds). Each one spins a reel and gives you one item: common, rare, epic or legendary. You won\'t get a duplicate until you have everything of that rarity, and a duplicate gives some coins back.'],
+    ['new', 'Lots of new things to collect from boxes: 11 new cues (including Tiger maple, Carbon, Sakura, Dragon and Inferno), 14 new tables (new cloth colours, tables with oak, ebony, birch, mahogany or gold rails, and printed Tartan, Camo, Galaxy and Molten cloths), chalk colours for your cue tip, and six new avatar hats. Pick them in Customise or the avatar maker. Online, your opponent sees your cue and chalk.'],
     ['change', 'When your opponent leaves or loses connection in an online game, the card now just has a Leave game button that takes you back to the main menu. The Play on locally option is gone.'],
   ] },
   { date: '2026-12-10', notes: [
