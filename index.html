@@ -42,6 +42,37 @@ select:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#turnText.swap,#banner.foul,#report.flash{animation:none}}
 #hint{font-size:13px;color:var(--dim)}
 #over{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.55)}
+/* The frame-over card eases in (after the win moment) instead of popping up */
+#over.ease{animation:overIn .45s ease-out}#over.ease .card{animation:overCard .45s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes overIn{from{background:rgba(10,8,7,0)}}@keyframes overCard{from{opacity:0;transform:translateY(14px) scale(.94)}}
+/* Start of a frame: the two players face off for a moment, then it clears (never blocks the table) */
+#vsCard{position:absolute;inset:0;z-index:6;display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:1fr auto auto 1fr;align-items:center;column-gap:clamp(18px,4vw,60px);pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(10,8,7,.72),rgba(10,8,7,.35) 60%,rgba(10,8,7,0));animation:vsFade 2.7s ease forwards}
+#vsCard[hidden]{display:none}
+#vsCard .vs-side{grid-row:2;display:flex;flex-direction:column;align-items:center;gap:10px;font:700 clamp(22px,2.6vw,34px)/1.1 "Barlow Condensed",sans-serif;color:var(--ink);text-shadow:0 2px 8px rgba(0,0,0,.8)}
+#vsCard .l{justify-self:end;animation:vsL .5s cubic-bezier(.2,.9,.3,1.1) both}#vsCard .r{justify-self:start;animation:vsR .5s cubic-bezier(.2,.9,.3,1.1) both}
+#vsCard .av{box-shadow:0 0 0 3px var(--brass),0 8px 24px rgba(0,0,0,.6)}
+#vsCard .vs-mid{grid-row:2;display:flex;flex-direction:column;align-items:center;gap:4px;animation:vsPop .45s .25s cubic-bezier(.2,.9,.3,1.3) both}
+#vsCard .vs-mid i{font:italic 800 clamp(40px,5vw,64px)/1 "Barlow Condensed",sans-serif;color:var(--brass);text-shadow:0 0 18px rgba(214,168,90,.45),0 3px 8px rgba(0,0,0,.8)}
+#vsCard .vs-mid small{font:600 14px Barlow,sans-serif;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+#vsCard p{grid-row:3;grid-column:1/4;justify-self:center;margin:18px 0 0;font:600 18px Barlow,sans-serif;color:var(--ink);background:rgba(18,16,14,.85);border:1px solid rgba(214,168,90,.4);padding:6px 16px;border-radius:20px;animation:vsPop .4s .45s ease-out both}
+@keyframes vsFade{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@keyframes vsL{from{opacity:0;transform:translateX(-60px)}}@keyframes vsR{from{opacity:0;transform:translateX(60px)}}
+@keyframes vsPop{from{opacity:0;transform:scale(.6)}}
+/* The win moment: the winner's face and a gold burst, before the frame-over card */
+#winFx{position:absolute;inset:0;z-index:6;display:grid;place-items:center;pointer-events:none;overflow:hidden;animation:winFade 2s ease forwards}
+#winFx[hidden]{display:none}
+#winFx .glow{position:absolute;left:50%;top:50%;width:70vmin;height:70vmin;margin:-35vmin 0 0 -35vmin;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,214,140,.5),rgba(214,168,90,.18) 40%,rgba(214,168,90,0) 70%);animation:winGlow 1.2s ease-out both}
+#winFx .wf{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;animation:vsPop .5s cubic-bezier(.2,.9,.3,1.3) both}
+#winFx .av{box-shadow:0 0 0 4px var(--brass),0 0 40px rgba(255,200,110,.6)}
+#winFx b{font:800 clamp(30px,4vw,52px)/1 "Barlow Condensed",sans-serif;color:#ffe2a8;text-shadow:0 0 20px rgba(214,168,90,.7),0 3px 10px rgba(0,0,0,.9)}
+#winFx small{font:600 16px Barlow,sans-serif;color:var(--ink);text-shadow:0 2px 6px rgba(0,0,0,.9)}
+#winFx .cf{position:absolute;left:50%;top:50%;width:8px;height:14px;border-radius:2px;background:var(--c);opacity:0;animation:conf var(--d) var(--w) cubic-bezier(.15,.7,.4,1) forwards}
+@keyframes conf{0%{opacity:1;transform:translate(0,0) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+@keyframes winGlow{from{opacity:0;transform:scale(.3)}}
+@keyframes winFade{0%{opacity:0}8%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#vsCard,#vsCard *,#winFx,#winFx *,#over.ease,#over.ease .card{animation-duration:.01s!important;animation-delay:0s!important}#winFx .cf{display:none}}
 #spinBox{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:6px;touch-action:none;
   padding:8px 10px 10px;border-radius:14px;background:rgba(18,16,14,.8);border:1px solid rgba(214,168,90,.35);box-shadow:0 6px 18px rgba(0,0,0,.4)}
 #spinBox .cap,#powerBox b{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
@@ -828,6 +859,8 @@ body.home #netCard{z-index:22}
     </section>
     <section><h3>Readout</h3><pre id="admRead"></pre></section>
   </div>
+  <div id="vsCard" hidden aria-hidden="true"></div>
+  <div id="winFx" hidden aria-hidden="true"></div>
   <div id="over" hidden><div class="card"><div id="overAvs" aria-hidden="true"></div><h2 id="overTitle">Player 1 wins</h2><p id="overWhy"></p><p id="overScore" class="score"></p><p id="overSaved" hidden></p><p id="overUnlock" hidden></p><p id="overAsk" hidden></p><button id="overReplay" hidden>Watch the last shot</button><button id="nextBtn">Rematch</button><button id="overHome">Main menu</button></div></div>
   <div id="acctCard" class="page" hidden role="dialog" aria-labelledby="acctTitle">
     <div class="ph"><button class="back" id="acctClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="acctTitle">Sign in</h2><span class="grow"></span><button id="acctOut" data-m="me">Sign out</button></div>
@@ -1409,6 +1442,7 @@ function takeMatch(g) {
 const tossBreaker = () => Math.random() < 0.5 ? 0 : 1;
 // Fresh start from the lobby: the tally goes back to 0–0, then a new frame
 function newMatch() {
+  game.matchNo = (game.matchNo || 0) + 1;   // so the face-off shows for the first frame of every match
   for (const p of game.players) p.frames = 0;
   game.history = [];
   newFrame(OPTS.brk === 'toss' ? tossBreaker() : OPTS.brk);   // the lobby can pick who breaks first
@@ -1469,6 +1503,7 @@ function newFrame(breaker) {
   game.puSeed = Math.floor(Math.random() * 1e9); game.visit = 0; game.pu = [null, null];
   dealPowerups();
   document.getElementById('over').hidden = true; document.getElementById('overUnlock').hidden = true;
+  clearTimeout(winT); document.getElementById('winFx').hidden = true;
   pendingView = 'top';   // start each frame overhead so you can place the white for the break
   rack();
   setReport(RULE.training ? 'Pot the <strong>' + train.n + '</strong> in any pocket.' : RULE.baulk ? game.players[breaker].name + ' to break from baulk.' : 'Break when ready.');
@@ -1503,7 +1538,7 @@ function applyVerdict(v) {
     document.getElementById('overTitle').textContent = winner.name + ' wins';
     document.getElementById('overWhy').textContent = (v.result === 'win' ? '' : me.name + ' loses: ') + v.msg;
     document.getElementById('overScore').textContent = a.name + '  ' + a.frames + ' – ' + b.frames + '  ' + b.name;
-    document.getElementById('over').hidden = false;
+    winMoment(game.players.indexOf(winner));   // a moment for the winner, then the frame-over card eases in
     acctFrameEnd();   // section 13: save it to your stats if you're signed in
     pendingView = 'top';
     setReport('<strong>' + v.msg + '</strong>');
@@ -1686,6 +1721,43 @@ function drawScore() {
   const hm = document.getElementById('overHome');
   hm.textContent = net.spec ? 'Stop watching' : net.on ? 'Leave' : 'Main menu';
   hm.disabled = state === 'moving';
+  // A new frame has started (on any screen: yours, your opponent's, a spectator's): the face-off
+  if (!game.over && game.isBreak && !RULE.training && !document.body.classList.contains('home')) {
+    const k = (game.matchNo || 0) + ':' + game.history.length + ':' + a.name + ':' + b.name;
+    if (k !== vsSeen) { vsSeen = k; versusIntro(); }
+  }
+}
+let vsSeen = '', winT = 0;
+// Start of a frame: both faces slide in either side of a VS, with the frame number and who breaks. About 2.7 s,
+// over the table but it doesn't take clicks, so you can get on with placing the white straight away.
+function versusIntro() {
+  const el = document.getElementById('vsCard'), [a, b] = game.players, n = game.history.length;
+  const brk = game.players[game.breaker].name + (OPTS.brk === 'toss' && n === 0 ? ' wins the toss and breaks' : ' breaks');
+  el.innerHTML = `<div class="vs-side l">${avHTML(plAv(0), 'big')}<span>${a.name}</span></div>`
+    + `<div class="vs-mid"><i>VS</i><small>Frame ${n + 1}</small></div>`
+    + `<div class="vs-side r">${avHTML(plAv(1), 'big')}<span>${b.name}</span></div><p>${brk}</p>`;
+  el.hidden = true; void el.offsetWidth; el.hidden = false;   // restart the animation
+  clearTimeout(el.t); el.t = setTimeout(() => { el.hidden = true; }, 2800);
+}
+// End of a frame: the winner's face in a gold burst with confetti, then the frame-over card eases in
+function winMoment(w) {
+  const el = document.getElementById('winFx'), p = game.players[w], cols = ['#d6a85a', '#ffe2a8', RED, YELLOW, '#f4efe6'];
+  let cf = '';
+  for (let i = 0; i < 46; i++) {
+    const ang = Math.random() * Math.PI * 2, dist = 160 + Math.random() * 360;
+    cf += `<i class="cf" style="--c:${cols[i % cols.length]};--x:${Math.round(Math.cos(ang) * dist)}px;--y:${Math.round(Math.sin(ang) * dist * 0.7 + 120 + Math.random() * 140)}px;`
+      + `--r:${Math.round(Math.random() * 720 - 360)}deg;--d:${(1.2 + Math.random() * 0.6).toFixed(2)}s;--w:${(0.1 + Math.random() * 0.25).toFixed(2)}s"></i>`;
+  }
+  const you = net.on && w === net.me;
+  el.innerHTML = `<div class="glow"></div>${cf}<div class="wf">${avHTML(plAv(w), 'big')}<b>${you ? 'You win!' : p.name + ' wins'}</b><small>Frame ${game.history.length}</small></div>`;
+  const over = document.getElementById('over');
+  over.hidden = true; over.classList.remove('ease');
+  el.hidden = true; void el.offsetWidth; el.hidden = false;
+  clearTimeout(winT);
+  winT = setTimeout(() => {
+    el.hidden = true;
+    if (game.over && !(typeof replay !== 'undefined' && replay && replay.on)) { over.hidden = false; void over.offsetWidth; over.classList.add('ease'); }
+  }, 1900);
 }
 
 // Physics tuning – play with these to change the feel
