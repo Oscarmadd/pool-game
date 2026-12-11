@@ -216,7 +216,8 @@ body.home #stage>:not(canvas):not(.page):not(#matchCard):not(#setCard):not(#netC
 #home .ht{text-align:center}
 #home h1{font:700 clamp(56px,9vw,96px)/.9 "Barlow Condensed",sans-serif;letter-spacing:.01em;margin:0}
 #home .ht p{margin:10px 0 0;color:var(--dim)}
-#home .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;width:min(1180px,100%)}
+#home .tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;width:min(1320px,100%)}
+#home .tile.daily{border-color:rgba(214,168,90,.6);box-shadow:0 0 0 1px rgba(214,168,90,.25),0 8px 24px rgba(0,0,0,.35)}
 #home .tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;min-height:190px;padding:20px;border-radius:14px;border:1px solid #3d352d;background:linear-gradient(180deg,rgba(34,30,25,.88),rgba(25,22,19,.92))}
 #home .tile:hover{border-color:var(--brass);background:linear-gradient(180deg,rgba(42,36,29,.92),rgba(28,25,21,.95))}
 #home .tile svg{width:40px;height:40px;fill:none;stroke:var(--brass);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -721,6 +722,7 @@ body.home #netCard{z-index:22}
 <div id="home" role="dialog" aria-label="Main menu">
   <div class="ht"><h1>Pool</h1><p>Pick how you want to play.</p></div>
   <div class="tiles">
+    <button class="tile daily" data-h="daily"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="2.2"/></svg><b>Daily shot</b><span id="dailyTileLine">One shot, the same for everyone today. Pot it and stop the white on the target.</span></button>
     <button class="tile" data-h="training"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17" r="3"/><circle cx="16" cy="8" r="3"/><path d="M9.2 14.8l4.6-4.6" stroke-dasharray="2 2"/><path d="M18 4l2-2M20 6h2"/></svg><b>Training</b><span>Pot practice on your own. One ball and the white, set up for a pot.</span></button>
     <button class="tile" data-h="free"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="8" r="2.6"/><circle cx="12" cy="15" r="2.6"/><circle cx="18" cy="7" r="2.6"/><path d="M3 21h18"/></svg><b>Free play</b><span>No turns and no rules. Just knock balls round.</span></button>
     <button class="tile" data-h="local"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.6-3.6 2.8-5.5 5.5-5.5s4.9 1.9 5.5 5.5M13.5 15.3c1-.9 2.2-1.3 3.5-1.3 2.4 0 4.3 1.7 4.8 5"/></svg><b>Local play</b><span>Two people, one screen: take turns at the table.</span></button>
@@ -867,7 +869,7 @@ body.home #netCard{z-index:22}
   </div>
   <div id="vsCard" hidden aria-hidden="true"></div>
   <div id="winFx" hidden aria-hidden="true"></div>
-  <div id="over" hidden><div class="card"><div id="overAvs" aria-hidden="true"></div><h2 id="overTitle">Player 1 wins</h2><p id="overWhy"></p><p id="overScore" class="score"></p><p id="overSaved" hidden></p><p id="overUnlock" hidden></p><p id="overAsk" hidden></p><button id="overReplay" hidden>Watch the last shot</button><button id="nextBtn">Rematch</button><button id="overHome">Main menu</button></div></div>
+  <div id="over" hidden><div class="card"><div id="overAvs" aria-hidden="true"></div><h2 id="overTitle">Player 1 wins</h2><p id="overWhy"></p><p id="overScore" class="score"></p><p id="overSaved" hidden></p><p id="overUnlock" hidden></p><p id="overAsk" hidden></p><button id="overReplay" hidden>Watch the last shot</button><button id="nextBtn">Rematch</button><button id="overBoard" hidden>Today's leaderboard</button><button id="overHome">Main menu</button></div></div>
   <div id="acctCard" class="page" hidden role="dialog" aria-labelledby="acctTitle">
     <div class="ph"><button class="back" id="acctClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="acctTitle">Sign in</h2><span class="grow"></span><button id="acctOut" data-m="me">Sign out</button></div>
     <div class="pbody"><div class="pin">
@@ -891,7 +893,7 @@ body.home #netCard{z-index:22}
   <div id="boardCard" class="page" hidden role="dialog" aria-labelledby="boardTitle">
     <div class="ph"><button class="back" id="boardClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="boardTitle">Leaderboards</h2></div>
     <div class="pbody"><div class="pin">
-      <div class="seg" id="boardTabs" role="group" aria-label="Which leaderboard"><button data-k="online">Online</button><button data-k="cpu_hard">CPU hard</button><button data-k="cpu_medium">CPU medium</button><button data-k="cpu_easy">CPU easy</button><button data-k="train">Training</button></div>
+      <div class="seg" id="boardTabs" role="group" aria-label="Which leaderboard"><button data-k="online">Online</button><button data-k="cpu_hard">CPU hard</button><button data-k="cpu_medium">CPU medium</button><button data-k="cpu_easy">CPU easy</button><button data-k="daily">Daily shot</button><button data-k="train">Training</button></div>
       <div class="seg sub" id="boardLv" role="group" aria-label="Training level" hidden><button data-l="easy">Easy pots</button><button data-l="medium">Medium pots</button><button data-l="hard">Hard pots</button></div>
       <p class="small" id="boardNote"></p>
       <div id="boardWrap"><table id="boardTable"><thead></thead><tbody></tbody></table></div>
@@ -1235,6 +1237,9 @@ RULESETS.training = {
   name: 'Training', ballSet: 'numbers', baulk: false, training: true, rack: [],
   judge(s) { return { result: 'train', potted: s.potted.includes(train.n) && !s.cuePotted, cueIn: s.cuePotted, hit: s.firstHit !== null }; },
 };
+// Daily shot (section 12c): the same set-up for everyone each day (seeded from the date), on the 7ft UK table.
+// Pot the ball and stop the white as close to the target ring as you can. Three tries a day; your best counts.
+RULESETS.daily = { ...RULESETS.training, name: 'Daily shot', daily: true };
 // n = the object ball, setup = where both balls start, missed = this setup has been missed at least once (only then
 // can the path be shown), pathOn = the player switched it on, pocket = which pocket it shows
 const train = { n: 0, setup: null, missed: false, pathOn: false, pocket: -1, made: 0, tries: 0, streak: 0, level: 'medium' };
@@ -1602,7 +1607,8 @@ function updateUI() {
   }
   drawScore();
   let t;
-  if (RULE.training) t = 'Training · ' + train.made + ' potted from ' + train.tries + (train.streak > 1 ? ' · <em>' + train.streak + ' in a row</em>' : '');
+  if (RULE.daily) t = 'Daily shot · ' + (daily.tries >= DAILY_TRIES ? 'done for today' : 'try ' + (daily.tries + 1) + ' of ' + DAILY_TRIES) + (daily.best ? ' · best <em>' + daily.best + '</em>' : '');
+  else if (RULE.training) t = 'Training · ' + train.made + ' potted from ' + train.tries + (train.streak > 1 ? ' · <em>' + train.streak + ' in a row</em>' : '');
   else if (!RULE.groupNames) t = 'Free play';
   else if (game.over) t = 'Frame over';
   else {
@@ -1643,7 +1649,8 @@ function updateUI() {
   if (net.spec) { hb.disabled = false; hb.title = 'Stop watching and go back to the main menu'; }
   hb.textContent = net.spec ? 'Stop watching' : 'Main menu';
   document.getElementById('watchLinkBtn').hidden = !(net.on && !net.spec && net.code);
-  document.getElementById('nextBtn').hidden = net.spec;
+  document.getElementById('nextBtn').hidden = net.spec || !!RULE.daily;
+  document.getElementById('overBoard').hidden = !RULE.daily;
   if (typeof watchUI !== 'undefined') watchUI();
   if (!net.on && cpuAt(game.turn)) {
     const them = game.players[game.turn].name, mine = game.pu[1 - game.turn];
@@ -6898,7 +6905,7 @@ function homeShow(on) {
   document.body.classList.toggle('home', on);
   homeEl.hidden = !on;
   if (!on) lobEl('bwCard').hidden = true;
-  if (on) { setMenu(false); homeAcct(); }
+  if (on) { setMenu(false); homeAcct(); if (typeof dailyTile === 'function') dailyTile(); }
   updateUI();
 }
 // A choice on the main menu: open the lobby with that mode (and opponent) already picked
@@ -6931,7 +6938,7 @@ function homePick(kind, direct) {
   if (lob.who[0] && kind !== 'cpu') lob.who[0] = '';
   lobbyChanged();
 }
-homeEl.querySelector('.tiles').addEventListener('click', e => { const b = e.target.closest('.tile'); if (b) homePick(b.dataset.h); });
+homeEl.querySelector('.tiles').addEventListener('click', e => { const b = e.target.closest('.tile'); if (!b) return; if (b.dataset.h === 'daily') dailyStart(); else homePick(b.dataset.h); });
 // Account buttons on the main menu mirror the menu's Account section (section 13)
 function homeAcct() {
   const sec = document.getElementById('acctSec'), ab = document.getElementById('acctBtn');
@@ -8334,11 +8341,12 @@ requestAnimationFrame(cpuTick);
 // and the object ball's line into the pocket, plus the weight to play it at.
 const TRAIN_LEVELS = { easy: [0.6, 0.97], medium: [0.3, 0.65], hard: [0.08, 0.35] };   // range of pot chance (cpuPair e)
 function trainRack() {
-  train.n = 1 + Math.floor(Math.random() * 15);
+  const rand = RULE.daily ? dailyRng() : Math.random;   // the daily shot: the same "random" set-up for everyone today
+  train.n = 1 + Math.floor(rand() * 15);
   const b = makeBall(train.n, 0, 0);
   cue = makeBall(0, 0, 0);
   balls.push(b, cue);
-  const [lo, hi] = TRAIN_LEVELS[train.level], m = 2.5 * R, rnd = (a, c) => a + Math.random() * (c - a);
+  const [lo, hi] = RULE.daily ? DAILY_LEVEL : TRAIN_LEVELS[train.level], m = 2.5 * R, rnd = (a, c) => a + rand() * (c - a);
   let best = null;
   for (let i = 0; i < 2000; i++) {
     b.x = rnd(-HX + m, HX - m); b.z = rnd(-HZ + m, HZ - m);
@@ -8356,10 +8364,12 @@ function trainRack() {
   if (best) { b.x = best.bx; b.z = best.bz; cue.x = best.cx; cue.z = best.cz; }
   train.setup = [[train.n, b.x, b.z, 0], [0, cue.x, cue.z, 0]];
   train.missed = false; train.pathOn = false; train.pocket = -1;
+  if (RULE.daily) dailyPlaceTarget(rand, b);
   trainClearPath();
 }
 // What the rules said about the shot (applyVerdict hands it straight here)
 function trainResult(v) {
+  if (RULE.daily) return dailyResult(v);   // section 12c
   acctTrain(v.potted);   // section 13
   train.tries++;
   if (v.potted) {
@@ -8391,7 +8401,7 @@ function trainResult(v) {
 const trainCanPick = () => RULE.training && train.missed && train.pathOn && state === 'aim' && !game.over && !pendingView && !(replay && replay.on) && myTurn();
 // Show path on/off. It stays in whatever view you're in (down on the shot or overhead), so you can shoot straight away.
 function setTrainPath(on) {
-  if (!RULE.training || !train.missed || state !== 'aim' || game.over) return;
+  if (!RULE.training || RULE.daily || !train.missed || state !== 'aim' || game.over) return;   // no path help on the daily shot
   train.pathOn = on;
   if (on) {
     // Start on the easiest pocket, so there's something to see straight away; click another to change it
@@ -8614,13 +8624,15 @@ const pathBtn = document.getElementById('pathBtn'), trainSec = document.getEleme
 trainSel.value = train.level;
 function trainUI(h, v, look) {
   const on = !!RULE.training;
-  trainSec.hidden = !on;
+  trainSec.hidden = !on || !!RULE.daily;
   const replaying = typeof replay !== 'undefined' && replay && replay.on;
-  pathBtn.hidden = !on || !train.missed || state !== 'aim' || game.over || replaying;
+  if (typeof dailyMark !== 'undefined') dailyMark.visible = !!RULE.daily && !replaying;
+  pathBtn.hidden = !on || RULE.daily || !train.missed || state !== 'aim' || game.over || replaying;
   pathBtn.setAttribute('aria-pressed', train.pathOn);
-  skipBtn.hidden = !on || state !== 'moving' || replaying;
+  skipBtn.hidden = !on || RULE.daily || state !== 'moving' || replaying;
   trainGroup.visible = on && state === 'aim' && !replaying;
   if (!on || state !== 'aim' || replaying || look) return;
+  if (RULE.daily) { if (v === 'top' && !game.over) { h.hidden = false; h.textContent = 'Pot the ' + train.n + ' and stop the white in the gold ring · click anywhere to get down on the shot'; } return; }
   if (v === 'top') {
     h.hidden = false;
     h.textContent = train.pathOn ? 'Click a pocket to see the path into it · click anywhere else to get down on the shot · P hides the path'
@@ -8631,7 +8643,7 @@ pathBtn.addEventListener('click', () => { audioInit(); setTrainPath(!train.pathO
 // Skip: you can see it's missed, so stop the balls now and set the same shot up again (Space or the Skip button).
 // Not once the ball has already dropped: then the pot counts.
 const skipBtn = document.getElementById('skipBtn');
-const trainCanSkip = () => RULE.training && state === 'moving' && shot && !shot.potted.includes(train.n) && !(replay && replay.on);
+const trainCanSkip = () => RULE.training && !RULE.daily && state === 'moving' && shot && !shot.potted.includes(train.n) && !(replay && replay.on);
 function trainSkip() {
   if (!trainCanSkip()) return;
   for (const b of balls) b.vx = b.vz = b.ux = b.uz = b.side = 0;
@@ -8951,6 +8963,155 @@ addEventListener('keydown', e => {
   else if (k === 's') setReplaySlow(!replay.slow);
   else if (k === 'escape' || k === ' ' || k === 'enter') stopReplay();
 }, true);
+
+// ================================================================
+// 12c. DAILY SHOT (main menu → Daily shot)
+// One set-up a day, the same for everyone: the date seeds the "random" set-up (always the 7ft UK table). Pot the
+// ball and stop the white as close as you can to the gold target ring. A pot scores 100, plus up to 900 more the
+// closer the white stops to the middle of the target (1000 = dead centre, 9 points lost per cm). A miss or an
+// in-off scores 0. Three tries a day, best one counts. Signed in, each try goes to the daily_scores table
+// (record_daily), which also holds you to three, and the best goes on the Daily shot leaderboard.
+// ================================================================
+var DAILY_TRIES = 3, DAILY_LEVEL = [0.25, 0.55];
+var daily = { day: '', tries: 0, best: 0 };
+const dailyDay = () => new Date().toISOString().slice(0, 10);   // UTC, so the day changes at the same moment for everyone
+function dailyRng() {
+  let h = 2166136261;
+  for (const c of 'pool-daily:' + dailyDay()) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function dailyLoad() {
+  try { const d = JSON.parse(localStorage.getItem('pool-daily') || 'null'); daily = d && d.day === dailyDay() ? d : { day: dailyDay(), tries: 0, best: 0 }; }
+  catch (e) { daily = { day: dailyDay(), tries: 0, best: 0 }; }
+}
+function dailySave() { try { localStorage.setItem('pool-daily', JSON.stringify(daily)); } catch (e) {} }
+// The target: a gold ring on the cloth, somewhere clear of both balls, the cushions and the pockets
+const dailyTarget = { x: 0, z: 0 }, DAILY_RING = 0.1;
+const dailyMark = new THREE.Group();
+{
+  const gold = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xe8c070).convertSRGBToLinear(), transparent: true, opacity: 0.85, depthWrite: false });
+  const soft = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xe8c070).convertSRGBToLinear(), transparent: true, opacity: 0.12, depthWrite: false });
+  for (const [geo, m] of [[new THREE.CircleGeometry(DAILY_RING, 48), soft], [new THREE.RingGeometry(DAILY_RING - 0.004, DAILY_RING, 64), gold],
+                          [new THREE.RingGeometry(DAILY_RING / 2 - 0.003, DAILY_RING / 2, 48), gold], [new THREE.CircleGeometry(0.006, 16), gold]]) {
+    const mesh = new THREE.Mesh(geo, m); mesh.rotation.x = -Math.PI / 2; dailyMark.add(mesh);
+  }
+  dailyMark.position.y = 0.0007; dailyMark.visible = false;
+  scene.add(dailyMark);
+}
+function dailyPlaceTarget(rand, b) {
+  const m = 0.16;
+  let best = null;
+  for (let i = 0; i < 400; i++) {
+    const x = -HX + m + rand() * (L - 2 * m), z = -HZ + m + rand() * (W - 2 * m);
+    const clear = Math.min(Math.hypot(x - b.x, z - b.z), Math.hypot(x - cue.x, z - cue.z), ...POCKETS.map(q => Math.hypot(x - q.x, z - q.z)));
+    if (!best || clear > best.c) best = { x, z, c: clear };
+    if (clear > 0.3) break;
+  }
+  dailyTarget.x = best.x; dailyTarget.z = best.z;
+  dailyMark.position.set(best.x, 0.0007, best.z);
+}
+const dailyScore = (potted, cueIn) => potted && !cueIn
+  ? 100 + Math.max(0, Math.round(900 - Math.hypot(cue.x - dailyTarget.x, cue.z - dailyTarget.z) * 900)) : 0;
+// Start (or come back to) today's shot from the main menu
+function dailyStart() {
+  audioInit();
+  if (net.on) return;
+  dailyLoad();
+  RULE = RULESETS.daily;
+  game.cpu = [null, null];
+  tableKey = 'uk7'; tableSel.value = 'uk7';
+  applySpec('uk7'); buildTable(); fitCamera();
+  homeShow(false);
+  document.getElementById('lastShot').textContent = '';
+  newMatch();
+  setReport(daily.tries >= DAILY_TRIES ? "You've had your three tries today. A new shot is up tomorrow."
+    : '<strong>Daily shot.</strong> Pot the <strong>' + train.n + '</strong> and stop the white in the gold ring. Try ' + (daily.tries + 1) + ' of ' + DAILY_TRIES + '.');
+  if (daily.tries >= DAILY_TRIES) dailyDone();
+  dailySync();
+  updateUI();
+}
+// Signed in: the server's count of today's tries wins (so a new browser doesn't give you three more)
+async function dailySync() {
+  if (!acctOn() || !acct.sb || !acct.user) return;
+  const { data, error } = await acct.sb.from('daily_scores').select('tries,best').eq('user_id', acct.user.id).eq('day', dailyDay()).maybeSingle();
+  if (error || !data || !RULE.daily) return;
+  if (data.tries > daily.tries || data.best > daily.best) {
+    daily.tries = Math.max(daily.tries, data.tries); daily.best = Math.max(daily.best, data.best); dailySave();
+    if (daily.tries >= DAILY_TRIES && game && !game.over) dailyDone();
+    updateUI();
+  }
+}
+function dailyResult(v) {
+  const sc = v.skipped ? 0 : dailyScore(v.potted, v.cueIn);
+  const cm = Math.round(Math.hypot(cue.x - dailyTarget.x, cue.z - dailyTarget.z) * 100);
+  daily.tries++; daily.best = Math.max(daily.best, sc); dailySave();
+  dailySend(sc);
+  const left = DAILY_TRIES - daily.tries;
+  const what = v.potted && !v.cueIn ? '<strong>Potted, ' + sc + ' points.</strong> The white stopped ' + cm + ' cm from the middle of the target.'
+    : '<strong>0 points.</strong> ' + (v.cueIn ? 'The white went in-off.' : !v.hit ? 'The white missed it.' : "It didn't go in.");
+  if (left > 0) {
+    applyBalls(train.setup);   // same set-up again for the next try
+    for (const b of balls) { b.mesh.visible = true; b.mesh.scale.setScalar(1); b.mesh.material.color.setScalar(1); }
+    game.ballInHand = null; shotCount = 0; autoAim();
+    setReport(what + ' ' + left + (left === 1 ? ' try' : ' tries') + ' left. Best so far: <strong>' + daily.best + '</strong>.', !sc);
+    pendingView = 'top';
+  } else {
+    setReport(what + ' That was your last try today. Best: <strong>' + daily.best + '</strong>.', !sc);
+    dailyDone();
+  }
+  updateUI();
+}
+// All three tries used: the end card with today's best and the leaderboard
+function dailyDone() {
+  game.over = true;
+  document.getElementById('overTitle').textContent = 'Daily shot done';
+  document.getElementById('overWhy').textContent = "Your best today: " + daily.best + (daily.best >= 1000 ? ' (perfect!)' : '') + '. A new shot is up tomorrow.';
+  document.getElementById('overScore').textContent = '';
+  const oa = document.getElementById('overAvs'); oa.dataset.h = ''; oa.innerHTML = '';
+  const over = document.getElementById('over');
+  over.hidden = false; over.classList.remove('ease'); void over.offsetWidth; over.classList.add('ease');
+  pendingView = 'top';
+}
+async function dailySend(score) {
+  if (!acctOn() || !acct.sb || !acct.user || !acct.name) return;
+  const args = { p_day: daily.day, p_score: score };
+  let { error } = await acct.sb.rpc('record_daily', args);
+  if (error && !/tries/.test(error.message)) { try { await acct.sb.auth.refreshSession(); } catch (e) {} ({ error } = await acct.sb.rpc('record_daily', args)); }
+  if (error) console.warn('Daily shot not saved:', error.message);
+  board.k = 'daily';
+}
+// The Daily shot leaderboard: today's best scores
+async function dailyBoard(req) {
+  const tb = acctEl('boardTable'), note = acctEl('boardNote');
+  note.textContent = 'Loading…';
+  let { data, error } = await acct.sb.from('daily_scores').select('user_id,best,tries,updated_at,profiles(name,avatar)').eq('day', dailyDay()).order('best', { ascending: false }).order('updated_at').limit(500);
+  if (req !== board.req) return;
+  if (error) { note.textContent = /daily_scores/.test(error.message) ? "The daily leaderboard isn't switched on yet." : "Couldn't load the leaderboard: " + error.message; tb.tHead.innerHTML = tb.tBodies[0].innerHTML = ''; acctEl('boardWrap').hidden = true; return; }
+  const rows = data.filter(r => r.tries > 0);
+  tb.tHead.innerHTML = '<tr><th>#</th><th>Name</th><th title="Best of three tries: 100 for the pot, up to 900 more for stopping the white on the target">Score</th><th>Tries</th></tr>';
+  tb.tBodies[0].innerHTML = '';
+  const me = acct.user && acct.user.id;
+  rows.forEach((r, i) => {
+    const row = document.createElement('tr');
+    if (r.user_id === me) row.className = 'me';
+    for (const v of [i + 1, (r.profiles && r.profiles.name) || '?', r.best, r.tries]) { const td = document.createElement('td'); td.textContent = v; row.append(td); }
+    row.children[1].insertAdjacentHTML('afterbegin', avHTML(r.profiles && avClean(r.profiles.avatar)));
+    tb.tBodies[0].append(row);
+  });
+  acctEl('boardWrap').hidden = !rows.length;
+  note.textContent = (rows.length ? '' : 'Nobody yet today. ') + "Today's shot (" + dailyDay() + ', resets at midnight UTC). '
+    + (acct.user ? '' : 'Sign in to get on here.');
+}
+document.getElementById('overBoard').addEventListener('click', () => { board.k = 'daily'; boardOpen(true); });
+// The main menu tile says how today's going
+function dailyTile() {
+  dailyLoad();
+  const el = document.getElementById('dailyTileLine');
+  if (el) el.textContent = daily.tries >= DAILY_TRIES ? 'Done for today. Your best: ' + daily.best + '. New shot tomorrow.'
+    : daily.tries ? 'Try ' + (daily.tries + 1) + ' of ' + DAILY_TRIES + ' · best so far ' + daily.best + '.'
+    : 'One shot, the same for everyone today. Pot it and stop the white on the target.';
+}
+dailyTile();
 
 // ================================================================
 // 13. ACCOUNTS AND LEADERBOARDS (Menu → Account)
@@ -9319,6 +9480,7 @@ async function boardLoad(fetchAgain) {
   for (const b of acctEl('boardLv').children) b.setAttribute('aria-pressed', b.dataset.l === board.lv);
   acctEl('boardLv').hidden = board.k !== 'train';   // the levels are only for the training board
   if (!acct.sb) { note.textContent = acct.err ? 'Leaderboards are unavailable right now (' + acct.err + ').' : 'Loading…'; tb.tHead.innerHTML = tb.tBodies[0].innerHTML = ''; return; }
+  if (board.k === 'daily') return dailyBoard(req);
   if (!board.rows || fetchAgain) {
     note.textContent = 'Loading…';
     let { data, error } = await acct.sb.from('stats').select('*,profiles(name,avatar)').limit(1000);
