@@ -823,8 +823,7 @@ body.home #netCard{z-index:22}
     <div id="netCodeBox" hidden><div class="big" id="netCode"></div></div>
     <p class="err" id="netErr"></p>
     <button id="copyBtn" hidden>Copy invite link</button>
-    <button id="localBtn" hidden>Play on locally</button>
-    <button id="leaveBtn" hidden>Leave online game</button>
+    <button id="leaveBtn" hidden>Leave game</button>
     <button id="netClose">Cancel</button>
   </div></div>
   <div id="admin" hidden role="dialog" aria-labelledby="admTitle">
@@ -5973,18 +5972,18 @@ function dropped(left) {
   if (net.host) {
     showCard(left ? who + ' left' : 'Connection lost',
       'Waiting for ' + who + ' to come back. They can open the invite link again or rejoin with this code.',
-      ['copyBtn', 'localBtn', 'leaveBtn'], true);
+      ['copyBtn', 'leaveBtn'], true);
   } else if (left) {
     netEl('matchCard').hidden = true;
-    showCard(who + ' ended the game', 'You can carry on here, playing both sides.', ['localBtn']);
+    showCard(who + ' ended the game', game.over ? '' : 'The frame was left unfinished.', ['leaveBtn']);
   } else {
-    showCard('Connection lost', 'Trying to reconnect to ' + who + '…', ['localBtn', 'leaveBtn']);
+    showCard('Connection lost', 'Trying to reconnect to ' + who + '…', ['leaveBtn']);
     scheduleRetry();
   }
   updateUI();
 }
 
-// Stop playing online. The table stays as it is and you carry on locally, playing both sides.
+// Stop playing online. The table stays as it is (Leave game then goes back to the main menu).
 function leaveOnline(tell) {
   if (tell) netSend({ t: 'bye' });
   else if (net.host) specSend({ t: 'bye' });   // the spectators always hear that the game's over
@@ -6021,8 +6020,8 @@ function showCard(title, text, buttons, code) {
   netEl('netCodeBox').hidden = !code;
   netEl('netCode').textContent = net.code;
   netError('');
-  for (const id of ['copyBtn', 'localBtn', 'leaveBtn']) netEl(id).hidden = !buttons.includes(id);
-  netEl('leaveBtn').textContent = net.spec ? 'Stop watching' : 'Leave online game';
+  for (const id of ['copyBtn', 'leaveBtn']) netEl(id).hidden = !buttons.includes(id);
+  netEl('leaveBtn').textContent = net.spec ? 'Stop watching' : 'Leave game';
   // Close just hides the card while connected; otherwise it cancels
   netEl('netClose').textContent = net.on && net.connected ? 'Close' : 'Cancel';
   netEl('netClose').hidden = net.on && !net.connected && net.started;
@@ -6065,8 +6064,14 @@ async function copyInvite(btn) {
 }
 netEl('copyBtn').addEventListener('click', () => copyInvite(netEl('copyBtn')));
 netEl('lbCopy').addEventListener('click', () => copyInvite(netEl('lbCopy')));
-netEl('localBtn').addEventListener('click', () => leaveOnline(false));
-netEl('leaveBtn').addEventListener('click', () => leaveOnline(true));
+// Leave game: the online game's over for you, so back to the main menu (a spectator goes there anyway)
+netEl('leaveBtn').addEventListener('click', () => {
+  const wasSpec = net.spec, inGame = net.started && !net.pending;
+  leaveOnline(true);
+  if (wasSpec || !inGame) return;   // still in the lobby: stay there, as before
+  netEl('over').hidden = true;
+  homeShow(true);
+});
 netEl('netClose').addEventListener('click', () => {
   if (net.on && net.connected) return hideCard();
   if (net.on || net.peer) leaveOnline(false); else hideCard();

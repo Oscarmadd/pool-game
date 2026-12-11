@@ -2,6 +2,9 @@
 // To add notes: put a new day at the TOP of the list (newest first), or add lines to today's day.
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
+  { date: '2026-12-11', notes: [
+    ['change', 'When your opponent leaves or loses connection in an online game, the card now just has a Leave game button that takes you back to the main menu. The Play on locally option is gone.'],
+  ] },
   { date: '2026-12-10', notes: [
     ['new', 'Every frame now starts with a face-off: both players\' faces slide in either side of a big VS, with the frame number and who breaks. It clears after a couple of seconds and you can place the white straight away. Winning a frame gets its own moment too: the winner\'s face in a gold glow with confetti, then the frame-over card eases in instead of popping up over the last pot.'],
     ['change', 'New scoreboard and controls. Each player now has a panel at the top with their face, name and a row of slots for their balls plus the black. A slot fills in the moment one of their balls drops, and the black slot lights up when they\'re on it. Power is now a tall gauge on the left of the table that fills as you pull the cue back, and the spin ball sits in its own panel.'],
