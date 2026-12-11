@@ -401,6 +401,22 @@ body.home #matchCard{background:var(--bg)}
 /* Customise (section 16): cloths, cues and the challenges that unlock them */
 .dotted{position:relative}.dotted .dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--brass)}
 #custCard section{display:flex;flex-direction:column;gap:10px}
+#custCard .ctop{display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:-22px;z-index:2;margin:-22px calc(-1 * max(2vw,16px)) 0;padding:14px max(2vw,16px);background:rgba(16,14,12,.94);backdrop-filter:blur(4px);border-bottom:1px solid var(--line)}
+#custCard section[data-tab] > p.small{margin-bottom:6px}
+#custTabs{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+#custTabs button{padding:0 18px;min-height:40px;font-size:16px;white-space:nowrap}
+#custTabs button[aria-pressed=true]{background:#342b20;color:var(--ink);border-color:var(--brass)}
+#custCard h3.sub{margin-top:14px;color:var(--dim)}
+.cgrid.mini{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cgrid.cues.mini{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.cgrid.mini .citem{padding:8px 9px;gap:5px;border-radius:10px}
+.cgrid.mini .citem .cpic{height:60px}
+.cgrid.cues.mini .citem .cpic{height:40px}
+.cgrid.mini .citem b{font-size:16px}
+.cgrid.mini .citem > span{font-size:12px}
+.cgrid.mini .citem.locked > span i{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cgrid.mini .citem .cprog small{font-size:11px}
+.chalks{display:flex;flex-wrap:wrap;gap:10px}
 #custCard h3{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin:0}
 #custNote:empty{display:none}
 #custCard .link{background:none;border:none;min-height:0;padding:0;color:var(--brass);font:inherit;text-decoration:underline;text-underline-offset:3px}
@@ -1007,17 +1023,25 @@ svg.coin{width:18px;height:18px;flex:0 0 auto;vertical-align:-3px}
   <div id="custCard" class="page" hidden role="dialog" aria-labelledby="custTitle">
     <div class="ph"><button class="back" id="custClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="custTitle">Customise</h2><span class="grow"></span><span class="coins" title="Your coins"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e9b93a" stroke="#a87a1a" stroke-width="1.6"/><path d="M12 8.2v7.6" stroke="#8a5e10" stroke-width="2" stroke-linecap="round"/></svg><b id="custCoins">0</b></span><button id="custShop" class="main">Shop</button></div>
     <div class="pbody"><div class="pin">
-      <p class="small" id="custIntro">Green and the classic cue are yours from the start. Everything else is unlocked by a challenge below.</p>
+      <div class="ctop">
+        <div class="seg" id="custTabs" role="tablist" aria-label="What to customise"><button data-tab="table" role="tab">Tables</button><button data-tab="cue" role="tab">Cues</button><button data-tab="chalk" role="tab">Chalk</button><button data-tab="mast" role="tab">Mastery</button><button data-tab="chal" role="tab">Challenges</button></div>
+        <button class="link" id="custAvBtn" title="Your face next to your name">Avatar maker</button>
+      </div>
       <p class="small" id="custSign" hidden>You're not signed in, so progress is only kept in this browser. <button class="link" id="custSignBtn">Sign in</button> to keep it with your account.</p>
       <p class="small" id="custNote" role="status"></p>
-      <p class="small">Your face next to your name is made in the avatar maker. <button class="link" id="custAvBtn">Make your avatar</button></p>
-      <section><h3>Table</h3><div class="cgrid" id="custCloths"></div></section>
-      <section><h3>Cue</h3><div class="cgrid cues" id="custCues"></div></section>
-      <section><h3>Chalk</h3><div id="custChalk"></div></section>
-      <section><h3>Mastery finishes</h3>
+      <section data-tab="table"><p class="small" id="custIntro"></p>
+        <h3>Yours</h3><div class="cgrid" id="custCloths"></div>
+        <h3 class="sub">Still to get</h3><div class="cgrid mini" id="custClothsL"></div></section>
+      <section data-tab="cue"><p class="small">Your cue is the one you shoot with. Online, your opponent sees it too.</p>
+        <h3>Yours</h3><div class="cgrid cues" id="custCues"></div>
+        <h3 class="sub">Still to get</h3><div class="cgrid cues mini" id="custCuesL"></div></section>
+      <section data-tab="chalk"><p class="small">The colour on your cue tip and the puff when you hit the white.</p>
+        <h3>Yours</h3><div class="chalks" id="custChalk"></div>
+        <h3 class="sub">Still to get</h3><div class="chalks" id="custChalkL"></div></section>
+      <section data-tab="mast">
         <p class="small">Every cue has its own challenge for each finish, played with that cue. Beat it with any 2 cues and that finish is yours on every cue, and the next one opens: Gold, then Platinum, Diamond and Dark Matter. Pick an earned finish to put it on that cue; online, your opponent sees it too.</p>
         <div id="custTiers"></div><div id="custMast"></div></section>
-      <section><h3>Challenges</h3><div id="custChal"></div></section>
+      <section data-tab="chal"><p class="small">Each challenge unlocks a table or cue. Progress comes from frames against the computer or online, and training.</p><div id="custChal"></div></section>
     </div></div>
   </div>
   <div id="shopCard" class="page" hidden role="dialog" aria-labelledby="shopTitle">
@@ -10511,7 +10535,7 @@ function custItem(kind, k, name, on, owned, c) {
     st.querySelector('i').textContent = RARITY[box].name + ' · from boxes';
   } else {
     st.innerHTML = LOCK_SVG + '<i></i>';
-    st.querySelector('i').textContent = c.text;
+    st.querySelector('i').textContent = c.text; b.title = c.text;
     const bar = document.createElement('div'); bar.className = 'cprog';
     bar.innerHTML = '<div class="trk"><div></div></div><small></small>';
     bar.querySelector('.trk div').style.width = (100 * chalVal(c) / c.need) + '%';
@@ -10524,12 +10548,13 @@ function custItem(kind, k, name, on, owned, c) {
 function custRender() {
   const cl = custEl('custCloths'), cu = custEl('custCues'), ch = custEl('custChal');
   const clothNow = custPending || clothKey;
-  cl.textContent = ''; cu.textContent = ''; ch.textContent = '';
-  // yours first, then the ones still to get (challenges, then boxes from common to legendary)
+  const clL = custEl('custClothsL'), cuL = custEl('custCuesL'), chk = custEl('custChalk'), chkL = custEl('custChalkL');
+  for (const el of [cl, cu, ch, clL, cuL, chk, chkL]) el.textContent = '';
+  // yours on top; the ones still to get underneath, smaller (challenges first, then boxes from common to legendary)
   const order = (L, own) => Object.keys(L).map((k, i) => [k, (own(k) ? 0 : L[k].box == null ? 1 : 2 + L[k].box) * 100 + i]).sort((a, b) => a[1] - b[1]).map(a => a[0]);
-  for (const k of order(CLOTHS, clothOwned)) cl.append(custItem('cloth', k, clothLabel(k, true), k === clothNow, clothOwned(k), chalFor('cloth', k)));
-  for (const k of order(CUES, cueOwned)) cu.append(custItem('cue', k, CUES[k].name, k === cueKey, cueOwned(k), chalFor('cue', k)));
-  const chk = custEl('custChalk'); chk.textContent = '';
+  for (const k of order(CLOTHS, clothOwned)) (clothOwned(k) ? cl : clL).append(custItem('cloth', k, clothLabel(k, true), k === clothNow, clothOwned(k), chalFor('cloth', k)));
+  for (const k of order(CUES, cueOwned)) (cueOwned(k) ? cu : cuL).append(custItem('cue', k, CUES[k].name, k === cueKey, cueOwned(k), chalFor('cue', k)));
+  for (const [el, h] of [[clL, clL.previousElementSibling], [cuL, cuL.previousElementSibling]]) h.hidden = el.hidden = !el.children.length;
   for (const k of order(CHALKS, chalkOwned)) {
     const b = document.createElement('button'), own = chalkOwned(k), c = CHALKS[k];
     b.className = 'chalkb' + (own ? '' : ' locked') + (k === chalkKey ? ' on' : '');
@@ -10538,8 +10563,10 @@ function custRender() {
     b.innerHTML = `<span class="cube" style="background:rgb(${c.rgb})"></span><b></b><small></small>`;
     b.querySelector('b').textContent = c.name;
     b.querySelector('small').innerHTML = own ? (k === chalkKey ? 'In use' : 'Use this') : LOCK_SVG + RARITY[c.box].name;
-    chk.append(b);
+    (own ? chk : chkL).append(b);
   }
+  chkL.hidden = chkL.previousElementSibling.hidden = !chkL.children.length;
+  custTab(custTabNow);
   custEl('custCoins').textContent = walCoins().toLocaleString();
   for (const c of CHALLENGES) {
     const v = chalVal(c), row = document.createElement('div');
@@ -10622,14 +10649,22 @@ function custPickFin(k, t) {
   try { localStorage.setItem('pool-fin', JSON.stringify(cueFin)); } catch (e) {}
   custRender();
 }
+// The page's tabs: tables, cues, chalk, mastery finishes and challenges (the last one you looked at stays picked)
+var custTabNow = 'table';
+function custTab(t) {
+  custTabNow = t;
+  for (const b of custEl('custTabs').children) { b.setAttribute('aria-pressed', b.dataset.tab === t); b.setAttribute('aria-selected', b.dataset.tab === t); }
+  for (const sc of document.querySelectorAll('#custCard section[data-tab]')) sc.hidden = sc.dataset.tab !== t;
+}
+custEl('custTabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) { custEl('custNote').textContent = ''; custTab(b.dataset.tab); } });
 function custOpen(on) {
   custEl('custCard').hidden = !on;
   if (!on) return;
   setMenu(false);
   custEl('custNote').textContent = '';
   custEl('custIntro').textContent = (FESTIVE
-    ? 'For Christmas, the festive table is free for everyone and every match starts on it (you can switch cloth in the match lobby). Green and the classic cue are yours too. '
-    : 'Green and the classic cue are yours from the start. ') + 'Some things are unlocked by a challenge below; the rest come from boxes in the Shop, bought with the coins you win.';
+    ? 'For Christmas, every match starts on the festive table (you can switch in the match lobby). '
+    : 'Green and the classic cue are yours from the start. ') + 'Others are unlocked by challenges, or come from boxes in the Shop.';
   custRender();
   // Everything unlocked so far has now been seen: the dot goes
   try { localStorage.setItem('pool-chal-seen', JSON.stringify(doneIds())); } catch (e) {}
