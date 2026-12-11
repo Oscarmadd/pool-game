@@ -3,6 +3,9 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-11', notes: [
+    ['change', 'The main menu now shows the pool hall behind it, with the view gliding slowly along the table and back.'],
+  ] },
+  { date: '2026-12-11', notes: [
     ['change', 'When your opponent leaves or loses connection in an online game, the card now just has a Leave game button that takes you back to the main menu. The Play on locally option is gone.'],
   ] },
   { date: '2026-12-10', notes: [
