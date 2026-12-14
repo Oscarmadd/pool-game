@@ -5334,12 +5334,17 @@ const cuePose = { pos: new THREE.Vector3(), look: new THREE.Vector3(), up: new T
 
 // Room kept clear above and below the table in the top view, so the banner and corner buttons at the top
 // (and the power-up cards at the bottom) never sit over a pocket: the middle pockets are right under the
-// banner. Measured from the page each frame and eased, so the table drifts gently rather than jumping
-// when the banner grows or shrinks. It only shifts and zooms the overhead view, never turns it.
-const topClear = { top: 0, bottom: 0, ready: false };
+// banner. Measured from the page each frame and eased. It only ever grows: once the banner has needed a
+// second line (a power-up's "On this shot" line, a long message) or the power-up cards have shown, that
+// room stays kept, so the overhead view holds still between shots rather than zooming in and out every
+// time they come and go. It starts afresh only when the window changes size or a different game mode
+// starts. It only shifts and zooms the overhead view, never turns it.
+const topClear = { top: 0, bottom: 0, ready: false, key: '' };
 const clearEls = ['banner', 'menuBtn', 'rightBtns'].map(id => document.getElementById(id));
 function measureClear(dt) {
   const s = stage.getBoundingClientRect();
+  const key = Math.round(s.width) + 'x' + Math.round(s.height) + '|' + Object.keys(RULESETS).find(k => RULESETS[k] === RULE);
+  if (key !== topClear.key) { topClear.key = key; topClear.ready = false; }
   let top = 0, bottom = 0;
   for (const el of clearEls) {
     const r = el.getBoundingClientRect();
@@ -5350,6 +5355,7 @@ function measureClear(dt) {
   if (top) top += 6;
   if (bottom) bottom += 6;
   const k = topClear.ready ? 1 - Math.exp(-dt * 4) : 1;
+  if (topClear.ready) { top = Math.max(top, topClear.top); bottom = Math.max(bottom, topClear.bottom); }
   topClear.top += (top - topClear.top) * k;
   topClear.bottom += (bottom - topClear.bottom) * k;
   topClear.ready = s.height > 0;

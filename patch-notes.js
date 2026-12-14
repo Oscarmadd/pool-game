@@ -2,6 +2,9 @@
 // To add notes: put a new day at the TOP of the list (newest first), or add lines to today's day.
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
+  { date: '2026-12-14', notes: [
+    ['fix', 'The overhead view (watching a game, or your opponent\'s shot) no longer zooms in and out between shots, most noticeably in Blackball + power-ups when the power-up cards and the "On this shot" line came and went. It now stays put.'],
+  ] },
   { date: '2026-12-11', notes: [
     ['change', 'Daily shot has a new goal: hit the ball so it stops in the gold ring. 1000 points dead centre and 10 fewer for every cm it stops away (anywhere in the ring is 900 or more). Potting it, going in-off or missing it scores 0. The ring is always somewhere you can send the ball without using a cushion.'],
     ['new', 'Coins and the Shop. You now win coins for every frame you play against the computer or online (more for a win, more again on hard and online), for every ball you pot, for clearances and for training pots. Signed in, you get coins for every frame you\'ve already saved too. Everyone starts with 100, and there\'s a free 50 every day in the Shop.'],
