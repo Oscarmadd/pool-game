@@ -1878,6 +1878,7 @@ function applyVerdict(v) {
   // Power-ups: Retake put every ball back where it was, so nothing else changes
   if (v.result === 'retake') { setReport(v.msg); pendingView = nextView(); updateUI(); return; }
   if (RULE.snk && RULE.groupNames && v.result !== 'win' && v.result !== 'lose') { v = snkApply(v); if (!v) return; }   // snooker's scoring (below; not free play)
+  if (RULE.snk && !RULE.groupNames && shot) snkRespot(shot.potted);   // snooker free play: potted colours go back on their spots, reds stay down
   game.isBreak = false;
   game.freeShot = false;
   game.ballInHand = null;
