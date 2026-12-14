@@ -3559,7 +3559,7 @@ function step(h) {
   }
 
   // The break: once the white has hit the pack, the hit spreads through the whole pack at once (see packImpact)
-  if (shot && shot.isBreak && !shot.packed && shot.firstHit !== null) { shot.packed = true; packImpact(live); }
+  if (shot && shot.isBreak && !RULE.snk && !shot.packed && shot.firstHit !== null) { shot.packed = true; packImpact(live); }   // (not snooker: a thin break-off just nudges the reds)
 
   // Ball-on-ball collisions: check every pair once
   for (let i = 0; i < live.length; i++) {
@@ -3888,7 +3888,7 @@ function launchCue(p) {
   const brk = p.brk !== undefined ? p.brk : game.isBreak;   // a break? (sent with the shot so both tables agree)
   const fx = p.fx || [], pw = fx.includes('short') ? Math.min(p.power, PU_SHORT) : p.power;
   const speed = (0.25 + Math.pow(pw, 1.3) * MAX_SPEED * (p.ps > 0 ? Math.min(2, p.ps) : 1) * (fx.includes('chalk') ? PU_CHALK : 1))   // curve gives finer control on soft shots
-    * (brk ? BREAK_BOOST : 1) * (isMiscue(p) ? 0.35 : 1);
+    * (brk && !RULE.snk ? BREAK_BOOST : 1) * (isMiscue(p) ? 0.35 : 1);   // snooker's break-off is a normal shot: same power as any other
   // Where the tip hits the white, as a fraction of its radius (sx = right of centre, sy = above centre)
   let tipX = p.sx * MAX_TIP, tipY = p.sy * MAX_TIP, sq = -tipX * SQUIRT / MAX_TIP;
   // Miscue: the tip slips off the edge of the white. It comes off weakly, with hardly any spin,

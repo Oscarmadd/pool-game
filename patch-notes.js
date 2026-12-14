@@ -7,6 +7,7 @@ window.PATCH_NOTES = [
     ['new', 'The snooker table is full size and measured to the official sizes: 11ft 8½in by 5ft 10in inside the cushions, 52.5 mm balls, the baulk line, the D and all six colour spots where they should be, and tight snooker pockets.'],
     ['new', 'Snooker rules: a red, then a colour, until the reds are gone, then the colours from yellow to black. Colours go back on their spots, fouls give your opponent 4 to 7 points, you get a free ball if a foul leaves you snookered, and a level score after the last black means a re-spotted black.'],
     ['new', 'Snooker has its own leaderboards (switch at the top of the Leaderboards page): wins, highest break, centuries, training, and its own online rating, separate from pool\'s.'],
+    ['fix', 'Snooker break-off: power now feels the same as every other shot. It used to hit harder on the break, like a pool break, which made it hard to judge.'],
     ['fix', 'The overhead view (watching a game, or your opponent\'s shot) no longer zooms in and out between shots, most noticeably in Blackball + power-ups when the power-up cards and the "On this shot" line came and went. It now stays put.'],
   ] },
   { date: '2026-12-11', notes: [
