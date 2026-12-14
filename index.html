@@ -187,6 +187,7 @@ body.notips #hint.tip{display:none}
 #score .p0 .pc{align-items:flex-start}#score .p1 .pc{align-items:flex-end}
 #score .nm small.you{font:500 12px Barlow,sans-serif;color:var(--brass)}
 #score .slots{display:flex;gap:3px}
+#score .snkl{font:500 12px/1.2 Barlow,sans-serif;color:var(--dim);white-space:nowrap}#score .snkl em{font-style:normal;color:var(--brass);font-weight:700}
 #score .p1 .slots{flex-direction:row-reverse}
 #score .slots i{width:12px;height:12px;border-radius:50%;box-sizing:border-box;border:2px solid var(--c,#5a5148);opacity:.75;transition:background-color .3s,opacity .3s,transform .3s}
 #score .slots i.in{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 45%),var(--c);opacity:1;animation:slotIn .4s ease-out}
@@ -343,6 +344,9 @@ body.home #matchCard{background:var(--bg)}
 .scard .none{color:var(--dim);font-size:14px}
 .acctlog{font-size:13px}.acctlog summary{cursor:pointer;color:var(--brass);font-size:14px}.acctlog div{padding:3px 0;border-bottom:1px solid var(--line)}.acctlog span{color:var(--dim)}
 #boardCard .seg{display:flex;gap:6px;flex-wrap:wrap}#boardCard .seg button{flex:1;padding:0 10px;min-height:40px;font-size:16px;white-space:nowrap}
+.seg.gamesw{display:flex;flex-wrap:nowrap;gap:0;border:1px solid var(--line);border-radius:999px;padding:3px}
+#boardCard .seg.gamesw button{flex:none;min-height:32px;padding:0 18px;border:0;border-radius:999px;background:transparent;font:600 15px Barlow,sans-serif}
+#boardCard .seg.gamesw button[aria-pressed=true]{background:var(--brass);color:#1a140e}
 #boardCard .seg.sub{width:min(520px,100%)}#boardCard .seg.sub button{min-height:34px;font-size:15px}
 #boardWrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.15)}
 #boardTable{width:100%;border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
@@ -516,6 +520,9 @@ body.home #matchCard{background:var(--bg)}
 #matchCard #lbMode{display:grid;grid-template-columns:1fr 1fr}
 #matchCard #lbMode[hidden],#matchCard .seg[hidden],#matchCard .seg button[hidden]{display:none}
 #matchCard .seg.col{flex-direction:column}#matchCard .seg.col button{text-align:left}
+#matchCard .seg.gamesw{flex-wrap:nowrap;gap:0;margin-left:auto;border:1px solid var(--line);border-radius:999px;padding:3px}
+#matchCard .seg.gamesw button{flex:none;min-height:32px;padding:0 18px;border:0;border-radius:999px;background:transparent;font:600 15px Barlow,sans-serif}
+#matchCard .seg.gamesw button[aria-pressed=true]{background:var(--brass);color:#1a140e}
 #matchCard .seg button small{font:400 12px Barlow,sans-serif;color:var(--dim);margin-left:6px}
 #matchCard .seg button[disabled]{opacity:.4;cursor:default}
 #matchCard .seg button[disabled][aria-pressed=true],#matchCard .swatches button[disabled][aria-pressed=true],#matchCard .tog[disabled][aria-pressed=true]{opacity:1}
@@ -539,7 +546,7 @@ body.home #matchCard{background:var(--bg)}
 #matchCard .swatches button.locked{opacity:.55;display:grid;place-items:center}#matchCard .swatches button.locked svg{display:block}
 #matchCard #lbClothNote:empty{display:none}
 #matchCard .swatches button[hidden]{display:none!important}
-#matchCard .tog{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:10px 12px;min-height:0;font-size:16px;line-height:1.2}
+#matchCard .tog{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:10px 12px;min-height:0;font-size:16px;line-height:1.2}#matchCard .tog[hidden]{display:none}
 #matchCard .tog small{display:block;font:400 13px/1.3 Barlow,sans-serif;color:var(--dim);margin-top:3px}
 #matchCard .tog i{flex:0 0 auto;position:relative;width:34px;height:20px;margin-top:1px;border-radius:10px;background:#0c0a09;border:1px solid #4a4037;transition:background .15s}
 #matchCard .tog i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--dim);transition:transform .15s,background .15s}
@@ -1012,7 +1019,7 @@ svg.coin{width:18px;height:18px;flex:0 0 auto;vertical-align:-3px}
     </div></div>
   </div>
   <div id="boardCard" class="page" hidden role="dialog" aria-labelledby="boardTitle">
-    <div class="ph"><button class="back" id="boardClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="boardTitle">Leaderboards</h2></div>
+    <div class="ph"><button class="back" id="boardClose" title="Back (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h13"/></svg><span>Back</span></button><h2 id="boardTitle">Leaderboards</h2><span class="grow"></span><div class="seg gamesw" id="boardGame" role="group" aria-label="Pool or snooker"><button data-g="pool">Pool</button><button data-g="snooker">Snooker</button></div></div>
     <div class="pbody"><div class="pin">
       <div class="seg" id="boardTabs" role="group" aria-label="Which leaderboard"><button data-k="online">Online</button><button data-k="cpu_hard">CPU hard</button><button data-k="cpu_medium">CPU medium</button><button data-k="cpu_easy">CPU easy</button><button data-k="daily">Daily shot</button><button data-k="train">Training</button></div>
       <div class="seg sub" id="boardLv" role="group" aria-label="Training level" hidden><button data-l="easy">Easy pots</button><button data-l="medium">Medium pots</button><button data-l="hard">Hard pots</button></div>
@@ -1085,7 +1092,7 @@ svg.coin{width:18px;height:18px;flex:0 0 auto;vertical-align:-3px}
     <p class="err" id="bwErr" role="alert"></p>
   </div></div>
   <div id="matchCard" hidden><div class="card lobby" role="dialog" aria-labelledby="matchTitle">
-    <div class="lh"><h2 id="matchTitle">New game</h2><span id="lbStatus" class="pill" hidden></span></div>
+    <div class="lh"><h2 id="matchTitle">New game</h2><div class="seg gamesw" id="lbGame" role="group" aria-label="Pool or snooker"><button data-g="pool">Pool</button><button data-g="snooker">Snooker</button></div><span id="lbStatus" class="pill" hidden></span></div>
     <div class="lgrid">
       <div class="lcol">
         <section><h3>Game mode</h3>
@@ -1175,7 +1182,19 @@ const TABLES = {
     ballMass: 0.17, cueMass: 0.17, cushion: 0.05, rail: 0.115,
     corner: { mouth: 4.55 * IN, face: 142, knuckle: 0.004 }, side: { mouth: 5.05 * IN, face: 104, knuckle: 0.005 }, maxSpeed: 5.8,
     roll: 0.013 },   // fast tournament cloth
+  snk12: { // Full-size snooker table (WPBSA): 11ft 8.5in x 5ft 10in (3569 x 1778 mm) between the cushion faces, 52.5 mm balls,
+           // baulk line 737 mm from the bottom cushion, a D of 292 mm radius, the black spot 324 mm from the top cushion.
+           // The pockets are cut to a template, much tighter than pool: the corner jaws are about 1.65 balls apart at the
+           // cushion noses and curve round into the pocket, the middles about 2 balls and very round.
+    name: 'Snooker 12ft · full size', snooker: true, L: 3.569, W: 1.778, ball: 0.0525, cueBall: 0.0525,
+    ballMass: 0.142, cueMass: 0.142, cushion: 0.042, rail: 0.11,
+    baulk: 0.737, dR: 0.292, blackSpot: 0.324,
+    corner: { mouth: 0.086, face: 138, knuckle: 0.014 }, side: { mouth: 0.104, face: 98, knuckle: 0.024 }, maxSpeed: 7.0,
+    roll: 0.012 },   // fast, fine snooker cloth
 };
+// Which tables belong to which game (the lobby only offers a game's own tables)
+const isSnkTable = k => !!(TABLES[k] && TABLES[k].snooker);
+const GAME_TABLE = { pool: 'uk7', snooker: 'snk12' };
 
 // These all change when you pick a different table, so they're "let" not "const"
 let T, L, W, HX, HZ, R, CUE_R, CUSHION, RAIL, CA, CB, MAX_SPEED;
@@ -1272,7 +1291,7 @@ function applySpec(key) {
 
 const groupOf = n => n === 8 ? 'black' : n < 8 ? 'A' : 'B';      // A = 1-7 (reds/spots), B = 9-15 (yellows/stripes)
 const ballsLeft = grp => balls.filter(b => !b.potted && b.n !== 0 && groupOf(b.n) === grp).length;
-const baulkX = () => -HX + L / 5;   // the baulk line: a fifth of the way up from the bottom cushion
+const baulkX = () => -HX + (T.baulk || L / 5);   // the baulk line: a fifth of the way up from the bottom cushion (snooker: 737 mm)
 // Ball in hand after a foul: put the white behind the baulk line for the free shot + 1 visit, or anywhere on the
 // table for the free shot only. game.ballInHand is 'pick' while that choice is open, or 'pick-lies' when the white
 // may also be played from where it lies and hasn't been touched yet (that keeps the second visit too).
@@ -1388,6 +1407,100 @@ RULESETS.training = {
 // Daily shot (section 12c): the same set-up for everyone each day (seeded from the date), on the 7ft UK table.
 // Pot the ball and stop the white as close to the target ring as you can. Three tries a day; your best counts.
 RULESETS.daily = { ...RULESETS.training, name: 'Daily shot', daily: true };
+// ---- Snooker ----
+// The second game (Oscar, 2026-12-14): 15 reds and six colours on the full-size table. Ball numbers: the colours are
+// 2-7 (their own values: yellow 2, green 3, brown 4, blue 5, pink 6, black 7) and the reds are 16-30 (1 point each).
+// While reds are left: a red, then a colour (the first colour the white hits is the one you're on, and it comes back
+// to its spot), then a red, and so on. With the reds gone the colours go down in order, yellow to black.
+// A foul gives the other player its value (the ball on, the ball hit first or any ball potted, at least 4) and they
+// play from where the white lies (in hand in the D after an in-off). If they're then snookered on every ball on,
+// they get a free ball: the first ball they hit plays as the ball on. The frame ends when the last black goes down,
+// or on the first score or foul once only the black is left; level scores then re-spot the black for a shoot-out.
+// game.snk holds the frame: on = 'red' / 'colour' / 2-7 (the colour on, once the reds are gone), sc = both scores,
+// brk = the break going now, hb = each player's best break this frame, rb = playing the re-spotted black.
+const SNK_RED = '#c3121b';
+const SNK_COL = { 2: '#f2c21b', 3: '#12803f', 4: '#70401f', 5: '#1d4bbd', 6: '#f28fb4', 7: '#111111' };
+const SNK_NAME = { 2: 'yellow', 3: 'green', 4: 'brown', 5: 'blue', 6: 'pink', 7: 'black' };
+const snkRed = n => n >= 16;
+const snkVal = n => n >= 16 ? 1 : n;
+const snkName = n => snkRed(n) ? 'a red' : 'the ' + SNK_NAME[n];
+const snkRedsLeft = () => balls.filter(b => !b.potted && b.n >= 16).length;
+const snkNew = () => ({ on: 'red', sc: [0, 0], brk: 0, hb: [0, 0], rb: false });
+// The colours' spots: yellow, green and brown on the baulk line (yellow on the right of the D seen from the baulk end),
+// blue in the middle, pink halfway from there to the top cushion, black 324 mm from it
+function snkSpot(n) {
+  const bx = baulkX();
+  return { 2: [bx, T.dR], 3: [bx, -T.dR], 4: [bx, 0], 5: [0, 0], 6: [L / 4, 0], 7: [HX - T.blackSpot, 0] }[n];
+}
+// What's still on: points left on the table for the player at it
+function snkLeft(k = game.snk) {
+  const reds = snkRedsLeft();
+  if (reds) return reds * 8 + (k.on === 'colour' ? 7 : 0) + 27;
+  let t = k.on === 'colour' ? 7 : 0;
+  for (let c = 2; c <= 7; c++) if (balls.some(b => b.n === c && !b.potted)) t += c;
+  return t;
+}
+// The ball on, in words
+const snkOnText = (k = game.snk) => k.on === 'red' ? 'on a red' : k.on === 'colour' ? 'on a colour' : 'on the ' + SNK_NAME[k.on];
+// Clean a snooker state that came from the other browser
+function snkClean(o) {
+  const k = snkNew();
+  if (!o || typeof o !== 'object') return k;
+  k.on = o.on === 'red' || o.on === 'colour' ? o.on : (o.on | 0) >= 2 && (o.on | 0) <= 7 ? o.on | 0 : 'red';
+  for (const f of ['sc', 'hb']) if (Array.isArray(o[f])) k[f] = [0, 1].map(i => Math.max(0, Math.min(999, o[f][i] | 0)));
+  k.brk = Math.max(0, Math.min(999, o.brk | 0)); k.rb = !!o.rb;
+  return k;
+}
+RULESETS.snooker = {
+  name: 'Snooker', snk: true, ballSet: 'snooker', baulk: false, rack: [],
+  groupNames: {},   // a game with turns (the scoreboard, the computer, the stats all go by this)
+  isOn(n, g) {
+    if (g.freeShot) return true;   // a free ball: any ball can be played as the ball on
+    const on = g.snk.on;
+    return on === 'red' ? snkRed(n) : on === 'colour' ? !snkRed(n) : n === on;
+  },
+  // Pure: says what happened and what follows. applyVerdict (snkApply) does the scoring and the re-spotting.
+  judge(s, g) {
+    const k = g.snk, on = k.on, fh = s.firstHit, pot = s.potted.filter(n => n !== 0);
+    const reds = snkRedsLeft();   // reds still on the table after this shot
+    const okFirst = n => on === 'red' ? snkRed(n) : on === 'colour' ? !snkRed(n) : n === on;
+    let foul = null, nom = null;   // nom: the ball played as the one on (the colour chosen after a red, or a free ball)
+    if (fh === null) foul = "the white didn't hit a ball";
+    else if (s.cuePotted) foul = 'in-off';
+    else if (g.freeShot && !okFirst(fh)) nom = fh;
+    else if (!okFirst(fh)) foul = 'hit ' + snkName(fh) + ' first, ' + snkOnText(k).replace(/^on/, 'was on');
+    else if (on === 'colour') nom = fh;
+    if (!foul && s.cuePotted) foul = 'in-off';
+    const legalPot = n => on === 'red' ? snkRed(n) || n === nom : on === 'colour' ? n === nom : n === on || n === nom;
+    if (!foul) { const bad = pot.find(n => !legalPot(n)); if (bad !== undefined) foul = 'potted ' + snkName(bad) + (snkRed(bad) ? '' : ' (not the ball on)'); }
+    const colours = pot.filter(n => !snkRed(n));
+    if (foul) {
+      const onVal = on === 'red' ? 1 : on === 'colour' ? (nom || 0) : on;
+      const pen = Math.max(4, onVal, fh !== null ? snkVal(fh) : 0, ...pot.map(snkVal));
+      const next = reds ? 'red' : on === 'colour' || on === 'red' ? 2 : on;
+      return { result: 'sfoul', foul, pen, on: next, respot: colours, end: on === 7 };
+    }
+    let pts = 0;
+    if (on === 'red') pts = pot.filter(n => snkRed(n) || n === nom).length;
+    else if (on === 'colour') pts = pot.includes(nom) ? snkVal(nom) : 0;
+    else pts = pot.includes(on) || pot.includes(nom) ? on : 0;
+    // Colours back on their spots: any played as the ball on while reds were left, and a free ball. In the
+    // clearance the colour on stays down.
+    const respot = colours.filter(n => !(typeof on === 'number' && n === on));
+    if (!pts) return { result: 'switch', pts: 0, on: reds ? 'red' : on === 'colour' || on === 'red' ? 2 : on, respot };
+    if (on === 7 && pot.includes(7)) return { result: 'send', pts, on: 7, respot };   // the last black: frame over (or a re-spot)
+    const next = on === 'red' ? 'colour' : on === 'colour' ? (reds ? 'red' : 2) : pot.includes(on) ? on + 1 : on;
+    return { result: 'continue', pts, on: next, respot, nom };
+  },
+};
+// Snooker training and free play: the same as pool's, on the snooker table with snooker balls
+RULESETS.snktrain = { ...RULESETS.training, name: 'Training', snk: true, ballSet: 'snooker' };
+RULESETS.snkfree = { ...RULESETS.free, name: 'Free play', snk: true, ballSet: 'snooker', rack: [] };
+// Each pool mode's snooker twin (and back), for the lobby's Pool / Snooker switch
+const SNK_MODE = { blackball: 'snooker', powerups: 'snooker', training: 'snktrain', free: 'snkfree' };
+const POOL_MODE = { snooker: 'blackball', snktrain: 'training', snkfree: 'free' };
+const modeGame = m => RULESETS[m] && RULESETS[m].snk ? 'snooker' : 'pool';
+const modeIn = (m, gm) => gm === 'snooker' ? (RULESETS[m].snk ? m : SNK_MODE[m]) : (RULESETS[m].snk ? POOL_MODE[m] : m);
 // n = the object ball, setup = where both balls start, missed = this setup has been missed at least once (only then
 // can the path be shown), pathOn = the player switched it on, pocket = which pocket it shows
 const train = { n: 0, setup: null, missed: false, pathOn: false, pocket: -1, made: 0, tries: 0, streak: 0, level: 'medium' };
@@ -1518,15 +1631,22 @@ const hatOwned = v => !(v in BOX_HATS) || walHas('hat:' + v);
 // supabase/migrations/20261211140000_coins_boxes.sql), so every frame you've ever saved counts. Keep the two the same.
 //   a win: 30 online, 25 hard computer, 15 medium, 8 easy   a loss: 5 online or hard, 4 medium, 2 easy
 //   every ball you pot: 1   a clearance: 25   training: 1 for every 5 pots
+//   snooker (kinds snk_online, snk_cpu_hard...): the same for a win or a loss, a coin for every 2 balls potted, 25 a century
 const COIN_WIN = { online: 30, cpu_hard: 25, cpu_medium: 15, cpu_easy: 8 }, COIN_LOSS = { online: 5, cpu_hard: 5, cpu_medium: 4, cpu_easy: 2 };
+for (const k of ALL_KINDS) { COIN_WIN['snk_' + k] = COIN_WIN[k]; COIN_LOSS['snk_' + k] = COIN_LOSS[k]; }
+const SNK_KINDS = ALL_KINDS.map(k => 'snk_' + k);
+const TRAIN_LVS = ['easy', 'medium', 'hard', 'snk_easy', 'snk_medium', 'snk_hard'];
 function coinsFrom(S) {
   if (!S) return 0;
   let c = 0;
   for (const k of ALL_KINDS) c += (+S[k + '_w'] || 0) * COIN_WIN[k] + (+S[k + '_l'] || 0) * COIN_LOSS[k] + (+S[k + '_pots'] || 0) + 25 * (+S[k + '_clears'] || 0);
-  return c + Math.floor(['easy', 'medium', 'hard'].reduce((a, l) => a + (+S['train_' + l + '_made'] || 0), 0) / 5);
+  let sp = 0;
+  for (const k of SNK_KINDS) { c += (+S[k + '_w'] || 0) * COIN_WIN[k] + (+S[k + '_l'] || 0) * COIN_LOSS[k] + 25 * (+S[k + '_clears'] || 0); sp += +S[k + '_pots'] || 0; }
+  return c + Math.floor(sp / 2) + Math.floor(TRAIN_LVS.reduce((a, l) => a + (+S['train_' + l + '_made'] || 0), 0) / 5);
 }
-// What one frame is worth (the same sums)
-const frameCoins = (kind, won, pots, clear) => (won ? COIN_WIN[kind] : COIN_LOSS[kind]) + Math.min(16, pots | 0) + (clear ? 25 : 0);
+// What one frame is worth (the same sums; a snooker frame's pots count half, near enough)
+const frameCoins = (kind, won, pots, clear) => (won ? COIN_WIN[kind] : COIN_LOSS[kind])
+  + (/^snk_/.test(kind) ? Math.floor(Math.min(40, pots | 0) / 2) : Math.min(16, pots | 0)) + (clear ? 25 : 0);
 // Mastery finishes (section 16, painted in section 6): every cue has its own Gold challenge, played with that cue.
 // Beat a tier's challenge on any MAST_CUES cues and that finish is yours on every cue, and the next tier opens:
 // Gold opens the Platinum challenges, Platinum opens Diamond, and Diamond
@@ -1666,11 +1786,14 @@ const game = {
   cpu: [null, null],
   // Calling the black: the pocket the shooter has called for it (an index into POCKETS), or -1 (see section 12b)
   call: -1,
+  // Snooker (section 1b): the ball on, the scores and the breaks
+  snk: snkNew(),
 };
 // The tally travels with every sync, admin change and undo
-const matchState = () => ({ history: [...game.history] });
+const matchState = () => ({ history: [...game.history], snk: snkClean(game.snk) });
 function takeMatch(g) {
   game.history = Array.isArray(g.history) ? g.history.map(w => w ? 1 : 0) : [];
+  game.snk = snkClean(g.snk);   // snooker's scores and ball on (section 1b)
 }
 // Who breaks the first frame: a coin toss (after that the break alternates, rematch by rematch).
 // Online, only the host tosses it and the result reaches the guest with the rest of the table.
@@ -1734,14 +1857,16 @@ function newFrame(breaker) {
   acct.troll = trollOn();   // section 10b
   acctFrameStart();
   for (const p of game.players) p.group = null;
-  game.ballInHand = RULE.training ? null : RULE.baulk ? 'baulk' : 'anywhere';
+  game.snk = snkNew();
+  game.ballInHand = RULE.training ? null : RULE.baulk ? 'baulk' : RULE.snk && RULE.groupNames ? 'd' : 'anywhere';
   game.puSeed = Math.floor(Math.random() * 1e9); game.visit = 0; game.pu = [null, null];
   dealPowerups();
   document.getElementById('over').hidden = true; document.getElementById('overUnlock').hidden = true; document.getElementById('overCoins').hidden = true;
   clearTimeout(winT); document.getElementById('winFx').hidden = true;
   pendingView = 'top';   // start each frame overhead so you can place the white for the break
   rack();
-  setReport(RULE.training ? 'Pot the <strong>' + train.n + '</strong> in any pocket.' : RULE.baulk ? game.players[breaker].name + ' to break from baulk.' : 'Break when ready.');
+  setReport(RULE.training ? 'Pot the <strong>' + ballLabel(train.n) + '</strong> in any pocket.' : RULE.baulk ? game.players[breaker].name + ' to break from baulk.'
+    : RULE.snk && RULE.groupNames ? game.players[breaker].name + ' to break off from the D.' : 'Break when ready.');
   updateUI();
 }
 
@@ -1752,6 +1877,7 @@ function applyVerdict(v) {
   const me = game.players[game.turn], them = game.players[1 - game.turn];
   // Power-ups: Retake put every ball back where it was, so nothing else changes
   if (v.result === 'retake') { setReport(v.msg); pendingView = nextView(); updateUI(); return; }
+  if (RULE.snk && v.result !== 'win' && v.result !== 'lose') { v = snkApply(v); if (!v) return; }   // snooker's scoring (below)
   game.isBreak = false;
   game.freeShot = false;
   game.ballInHand = null;
@@ -1771,7 +1897,7 @@ function applyVerdict(v) {
     game.pu = [null, null]; game.fx = []; game.walls = [];
     const [a, b] = game.players;
     document.getElementById('overTitle').textContent = winner.name + ' wins';
-    document.getElementById('overWhy').textContent = (v.result === 'win' ? '' : me.name + ' loses: ') + v.msg;
+    document.getElementById('overWhy').textContent = (v.result === 'win' || RULE.snk ? '' : me.name + ' loses: ') + v.msg;
     document.getElementById('overScore').textContent = a.name + '  ' + a.frames + ' – ' + b.frames + '  ' + b.name;
     winMoment(game.players.indexOf(winner));   // a moment for the winner, then the frame-over card eases in
     acctFrameEnd();   // section 13: save it to your stats if you're signed in
@@ -1813,6 +1939,81 @@ function applyVerdict(v) {
   updateUI();
 }
 
+// Snooker (section 1b): score the shot, put colours back on their spots, and pass the turn. Returns a 'win' / 'lose'
+// verdict when the frame is over (applyVerdict finishes it off), otherwise null.
+function snkApply(v) {
+  const k = game.snk, me = game.turn, P = game.players;
+  game.isBreak = false; game.freeShot = false; game.ballInHand = null; game.extraVisit = false; game.call = -1;
+  if (cue.potted) { respawnCue(); game.ballInHand = 'd'; }   // in-off: the next player has the white in hand in the D
+  snkRespot(v.respot || []);
+  const lead = () => k.sc[0] === k.sc[1] ? -1 : k.sc[0] > k.sc[1] ? 0 : 1;
+  const score = () => P[0].name + ' ' + k.sc[0] + ' – ' + k.sc[1] + ' ' + P[1].name;
+  const finish = why => {
+    const w = lead();
+    return { result: w === me ? 'win' : 'lose', msg: why + ' ' + P[w].name + ' wins the frame ' + Math.max(...k.sc) + '–' + Math.min(...k.sc) + '.' };
+  };
+  // Level when the last black's gone (or fouled): the black goes back on its spot, and a toss says who plays at it, from the D
+  const respotBlack = why => {
+    snkRespot([7]);
+    k.on = 7; k.rb = true; k.brk = 0;
+    if (!cue.potted) respawnCue();
+    game.ballInHand = 'd';
+    game.turn = tossBreaker();
+    setReport('<strong>' + why + ' Level at ' + k.sc[0] + '–' + k.sc[1] + ': re-spotted black.</strong> ' + P[game.turn].name + ' wins the toss and plays it from the D. The next score or foul wins.');
+    pendingView = nextView(); updateUI();
+    return null;
+  };
+  if (v.result === 'sfoul') {
+    k.sc[1 - me] += v.pen; k.brk = 0; k.on = v.on;
+    game.turn = 1 - me;
+    flashFoul();
+    if (v.end) return lead() >= 0 ? finish('Foul on the black (' + v.foul + '), ' + v.pen + ' away.') : respotBlack('Foul on the black.');
+    game.freeShot = !game.ballInHand && snkSnookered();   // snookered after a foul: a free ball
+    setReport('<strong>Foul: ' + v.foul + '. ' + v.pen + ' to ' + P[1 - me].name + '.</strong> ' + P[1 - me].name + ' is ' + snkOnText()
+      + (game.ballInHand ? ', ball in hand in the D.' : game.freeShot ? ' and snookered: <strong>free ball</strong> (any ball can be played as the ball on).' : '.'), true);
+  } else if (v.result === 'continue' || v.result === 'send') {
+    k.sc[me] += v.pts; k.brk += v.pts; k.hb[me] = Math.max(k.hb[me], k.brk);
+    if (v.result === 'send') return lead() >= 0 ? finish('Final black potted.') : respotBlack('Final black potted.');
+    k.on = v.on;
+    setReport('<strong>+' + v.pts + '.</strong> Break ' + k.brk + ' · ' + snkOnText() + '.');
+  } else {   // nothing scored: the other player comes in
+    k.brk = 0; k.on = v.on;
+    game.turn = 1 - me;
+    setReport('No score. ' + P[game.turn].name + ' is ' + snkOnText() + '.');
+  }
+  pendingView = nextView();
+  updateUI();
+  return null;
+}
+// Colours back on their spots (highest first). A taken spot: the highest free spot; none free: as near its own spot as
+// it fits, towards the top cushion first, then towards the bottom.
+function snkRespot(list) {
+  const clear = (x, z, self) => balls.every(o => o === self || o.potted || Math.hypot(o.x - x, o.z - z) >= o.r + self.r + 0.0002);
+  for (const n of [...new Set(list)].filter(n => n >= 2 && n <= 7).sort((a, b) => b - a)) {
+    const b = balls.find(o => o.n === n);
+    if (!b) continue;
+    const own = snkSpot(n);
+    let spot = clear(own[0], own[1], b) ? own : null;
+    for (let c = 7; c >= 2 && !spot; c--) { const q = snkSpot(c); if (clear(q[0], q[1], b)) spot = q; }
+    for (let x = own[0]; !spot && x < HX - b.r; x += 0.001) if (clear(x, own[1], b)) spot = [x, own[1]];
+    for (let x = own[0]; !spot && x > -HX + b.r; x -= 0.001) if (clear(x, own[1], b)) spot = [x, own[1]];
+    if (!spot) continue;
+    falling = falling.filter(f => f.b !== b);
+    Object.assign(b, { x: spot[0], z: spot[1], vx: 0, vz: 0, ux: 0, uz: 0, side: 0, potted: false, potIdx: 0 });
+    b.mesh.visible = true; b.mesh.scale.setScalar(1); b.mesh.material.color.setScalar(1);
+    b.mesh.position.set(b.x, b.r, b.z);
+  }
+}
+// After a foul: can the white hit both edges of at least one ball on, in a straight line? If not, it's snookered.
+// Only balls that aren't on can be in the way (on the reds, another red in front is still a red).
+function snkSnookered() {
+  const on = balls.filter(b => b !== cue && !b.potted && RULE.isOn(b.n, { ...game, freeShot: false }));
+  return on.length > 0 && !on.some(b => {
+    const dx = b.x - cue.x, dz = b.z - cue.z, d = Math.hypot(dx, dz) || 1, px = -dz / d, pz = dx / d, rr = (b.r + cue.r) * 0.98;
+    return [1, -1].every(sg => cpuClear(cue.x, cue.z, b.x + px * rr * sg, b.z + pz * rr * sg, cue.r, [cue, ...on]));
+  });
+}
+
 // Scoreboard chips and the turn banner
 function updateUI() {
   const me = game.players[game.turn];
@@ -1835,7 +2036,13 @@ function updateUI() {
   else if (RULE.training) t = 'Training · ' + train.made + ' potted from ' + train.tries + (train.streak > 1 ? ' · <em>' + train.streak + ' in a row</em>' : '');
   else if (!RULE.groupNames) t = 'Free play';
   else if (game.over) t = 'Frame over';
-  else {
+  else if (RULE.snk) {
+    const k = game.snk;
+    t = me.name + (game.isBreak ? ' to break off' : ' · ' + (k.rb ? 're-spotted black' : snkOnText()));
+    if (k.brk) t += ' · break <em>' + k.brk + '</em>';
+    if (game.freeShot) t += ' · <em>free ball</em>';
+    else if (game.ballInHand === 'd' && !game.isBreak) t += ' · <em>ball in hand in the D</em>';
+  } else {
     const grp = me.group ? (ballsLeft(me.group) ? 'on ' + RULE.groupNames[me.group] : 'on the black') : 'table open';
     t = me.name + (game.isBreak ? ' to break' : ' · ' + grp);
     if (needCall() && game.call >= 0) t += ' · black called: <em>' + pocketName(game.call) + '</em>';
@@ -1892,7 +2099,7 @@ function updateUI() {
       ? 'Ball in hand: drag the white · behind the line = free shot + 1 visit, past it = one shot · press anywhere else to get down on the shot'
       : game.ballInHand === 'baulk-optional'
       ? 'Ball in hand: drag the white back into baulk if you want · press anywhere else to get down on the shot'
-      : 'Ball in hand: drag the white to place it' + (game.ballInHand === 'baulk' ? ' behind the baulk line' : ' anywhere') + ' · press anywhere else to get down on the shot';
+      : 'Ball in hand: drag the white to place it' + (game.ballInHand === 'baulk' ? ' behind the baulk line' : game.ballInHand === 'd' ? ' in the D' : ' anywhere') + ' · press anywhere else to get down on the shot';
   else h.hidden = true;
   if (typeof replay !== 'undefined' && replay) replayUI(h);
   if (typeof trainUI !== 'undefined') trainUI(h, v, look);
@@ -1932,9 +2139,16 @@ function drawScore() {
     const onBlack = g && down === n;
     return `<span class="slots${g ? '' : ' open'}">${h}<i class="k${onBlack ? ' live' : ''}"></i></span>`;
   };
-  const panel = i => `<span class="pp p${i}">${avHTML(plAv(i))}<span class="pc">${nm(i)}${slots(i)}</span></span>`;
+  // Snooker: points in the middle; under each name the break going now (or their best this frame) and frames won
+  const k = game.snk, snk = !!RULE.snk;
+  const snkLine = i => {
+    const live = !game.over && i === game.turn && k.brk > 0;
+    return `<span class="snkl">${live ? 'Break <em>' + k.brk + '</em>' : k.hb[i] ? 'Best break ' + k.hb[i] : 'No break yet'} · ${game.players[i].frames} fr</span>`;
+  };
+  const panel = i => `<span class="pp p${i}">${avHTML(plAv(i))}<span class="pc">${nm(i)}${snk ? snkLine(i) : slots(i)}</span></span>`;
+  const midS = snk ? mid + '<br>' + (game.over ? '' : snkLeft() + ' left') : mid;
   // Rebuilt only when something in it changes, so the turn highlight can ease from one name to the other
-  const html = `${panel(0)}<span class="sc"><b>${a.frames}</b></span><span class="bo">${mid}</span><span class="sc"><b>${b.frames}</b></span>${panel(1)}<i class="turnBar"></i>`;
+  const html = `${panel(0)}<span class="sc"><b>${snk ? k.sc[0] : a.frames}</b></span><span class="bo">${midS}</span><span class="sc"><b>${snk ? k.sc[1] : b.frames}</b></span>${panel(1)}<i class="turnBar"></i>`;
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   const on = game.over ? -1 : game.turn;
   el.querySelectorAll('.nm').forEach((n, i) => n.classList.toggle('on', i === on));
@@ -2031,7 +2245,8 @@ const SUBSTEPS = 10;       // split each frame into small steps so fast balls do
 
 const COLOURS = { 1:'#f2c21b', 2:'#1f4fbf', 3:'#d2232a', 4:'#5b2a86', 5:'#f07c1e', 6:'#13804a', 7:'#7a1f1f', 8:'#111111' };
 const RED = '#c4161c', YELLOW = '#f6c419';
-const colourOf = n => RULE.ballSet === 'ry' && n !== 8 ? (n < 8 ? RED : YELLOW) : COLOURS[n > 8 ? n - 8 : n];
+const colourOf = n => RULE.ballSet === 'snooker' ? (n === 0 ? '#f4f1ea' : snkRed(n) ? SNK_RED : SNK_COL[n] || SNK_RED)
+  : RULE.ballSet === 'ry' && n !== 8 ? (n < 8 ? RED : YELLOW) : COLOURS[n > 8 ? n - 8 : n];
 
 // ================================================================
 // 1d. AVATARS: the faces players make for themselves (the editor is section 17)
@@ -3116,7 +3331,7 @@ function buildTable() {
   const railMid = (CUSHION + CUSHION + RAIL) / 2;   // halfway across the rail
   const xmasT = CLOTHS[clothKey].theme === 'xmas';   // the Christmas table has gold stars here instead
   const diamond = (x, z) => {
-    if (xmasT) return;
+    if (xmasT || T.snooker) return;   // (a snooker table's rails are plain)
     const along = Math.abs(z) > HZ ? 'x' : 'z';     // a little longer along the rail it sits on
     const rim = new THREE.Mesh(DIAMOND_GEO.rim, inlayRim); rim.position.set(x, RAIL_TOP + 0.0002, z);
     const pe = new THREE.Mesh(DIAMOND_GEO.pearl, pearlInlay); pe.position.set(x, RAIL_TOP + 0.0009, z);
@@ -3126,12 +3341,18 @@ function buildTable() {
   for (const k of [-1, 0, 1]) for (const s of [-1, 1]) diamond(s * (HX + railMid), k * W / 4);
 
   // --- Cloth markings: the black spot (where the rack goes), plus the baulk line if the rules use one ---
-  const spots = RULE.baulk ? [L / 4] : [-L / 4, L / 4];
-  for (const x of spots) {
-    const m = layFlat(new THREE.CircleGeometry(0.006, 16), spotMat, 0.0005);
-    m.position.set(x, 0.0005, 0);
+  // (snooker: the baulk line, the D and the six colours' spots)
+  const spots = T.snooker ? [2, 3, 4, 5, 6, 7].map(snkSpot) : (RULE.baulk ? [L / 4] : [-L / 4, L / 4]).map(x => [x, 0]);
+  for (const [x, z] of spots) {
+    const m = layFlat(new THREE.CircleGeometry(T.snooker ? 0.0045 : 0.006, 16), spotMat, 0.0005);
+    m.position.set(x, 0.0005, z);
   }
-  if (RULE.baulk) {
+  if (T.snooker) {
+    const line = layFlat(new THREE.PlaneGeometry(0.0025, W), lineMat, 0.0005);
+    line.position.set(baulkX(), 0.0005, 0);
+    const arc = layFlat(new THREE.RingGeometry(T.dR - 0.00125, T.dR + 0.00125, 64, 1, Math.PI / 2, Math.PI), lineMat, 0.0005);
+    arc.position.set(baulkX(), 0.0005, 0);
+  } else if (RULE.baulk) {
     const line = layFlat(new THREE.PlaneGeometry(0.003, W), lineMat, 0.0005);
     line.position.set(baulkX(), 0.0005, 0);
   }
@@ -3218,9 +3439,9 @@ function xmasDecor(OA, OB, OR, railMid) {
 function ballTexture(n) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 128;
   const g = c.getContext('2d');
-  if (RULE.ballSet === 'ry' && n !== 0 && n !== 8) {
-    // UK set: plain reds and yellows with no numbers
-    g.fillStyle = n < 8 ? RED : YELLOW; g.fillRect(0, 0, 256, 128);
+  if ((RULE.ballSet === 'ry' && n !== 0 && n !== 8) || (RULE.ballSet === 'snooker' && n !== 0)) {
+    // UK set: plain reds and yellows with no numbers (snooker: plain reds and colours)
+    g.fillStyle = colourOf(n); g.fillRect(0, 0, 256, 128);
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
   }
   if (n === 0) { g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, 256, 128); }
@@ -3276,6 +3497,7 @@ function rack() {
   const apex = L / 4 - 2 * rowStep;
   let i = 0;
   if (RULE.training) trainRack();   // training: just the white and one ball, set up for a pot
+  else if (RULE.ballSet === 'snooker') snkRack();
   else {
     for (let row = 0; row < 5; row++) {
       for (let k = 0; k <= row; k++) {
@@ -3292,6 +3514,19 @@ function rack() {
   state = 'aim'; shotCount = 0; shot = null;
   syncMeshes();
 }
+
+// Snooker: the six colours on their spots, the reds in a triangle with its point just behind the pink, the white in the D
+function snkRack() {
+  for (let c = 2; c <= 7; c++) { const [x, z] = snkSpot(c); balls.push(makeBall(c, x, z)); }
+  const gap = 2 * R + 0.0002, rowStep = gap * Math.sqrt(3) / 2, apex = snkSpot(6)[0] + 2 * R + 0.0015;
+  let n = 16;
+  for (let row = 0; row < 5; row++) for (let k = 0; k <= row; k++)
+    balls.push(makeBall(n++, apex + row * rowStep, (k - row / 2) * gap + (Math.random() - 0.5) * 0.0002));
+  cue = makeBall(0, baulkX() - 0.06, T.dR * 0.45);
+  balls.push(cue);
+}
+// A ball's name for messages: a number in pool, its colour in snooker
+const ballLabel = n => RULE.ballSet === 'snooker' ? (snkRed(n) ? 'red' : SNK_NAME[n]) : String(n);
 
 // ================================================================
 // 4. PHYSICS (all 2D – x and z on the table surface)
@@ -3849,6 +4084,7 @@ function finishShot() {
 // It slides sideways until it isn't touching another ball.
 function respawnCue() {
   let x = RULE.baulk ? baulkX() - 0.12 : -L / 4, z = 0;
+  if (RULE.snk) { x = baulkX() - 0.06; z = T.dR * 0.45; }   // snooker: in the D, between the brown and the yellow
   const clash = () => balls.some(b => b !== cue && !b.potted && Math.hypot(b.x - x, b.z - z) < (b.r + cue.r) * 1.1);
   for (let i = 1; clash() && i < 40; i++) z = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * cue.r * 2.2;
   Object.assign(cue, { x, z, vx: 0, vz: 0, ux: 0, uz: 0, side: 0, potted: false });
@@ -4641,15 +4877,26 @@ function nearCue(e) {
 // The part of the bed the white may go in: behind the baulk line, or anywhere
 function handArea() {
   const r = cue.r;
+  if (game.ballInHand === 'd') return { x0: baulkX() - T.dR, x1: baulkX(), z0: -T.dR, z1: T.dR, d: true };   // snooker: the D (in() below)
   return { x0: -HX + r, x1: game.ballInHand === 'anywhere' || handPick() ? HX - r : baulkX(), z0: -HZ + r, z1: HZ - r };
 }
+// Keep a point inside the area: the box, and for the D the half circle too (the white's centre may sit on the line)
+function handClamp(a, q) {
+  q.x = Math.max(a.x0, Math.min(a.x1, q.x)); q.z = Math.max(a.z0, Math.min(a.z1, q.z));
+  if (a.d) {
+    const dx = q.x - a.x1, dz = q.z, d = Math.hypot(dx, dz), rad = T.dR - 0.0005;
+    if (d > rad) { q.x = a.x1 + dx / d * rad; q.z = dz / d * rad; }
+  }
+  return q;
+}
+const handIn = (a, x, z) => x >= a.x0 && x <= a.x1 && z >= a.z0 && z <= a.z1 && (!a.d || Math.hypot(x - a.x1, z) <= T.dR);
 // Nearest legal spot to (x, z): inside the area and not touching another ball. Overlaps are pushed
 // straight out from the ball in the way, so the white slides round balls instead of sticking.
 // Returns null only if there's no room anywhere near (then the white stays where it was).
 function freeSpot(x, z) {
   const r = cue.r, a = handArea(), gap = 0.0003;
   const others = balls.filter(b => b !== cue && !b.potted);
-  const clamp = q => { q.x = Math.max(a.x0, Math.min(a.x1, q.x)); q.z = Math.max(a.z0, Math.min(a.z1, q.z)); return q; };
+  const clamp = q => handClamp(a, q);
   const clash = q => others.find(b => Math.hypot(b.x - q.x, b.z - q.z) < b.r + r);
   const q = clamp({ x, z });
   for (let i = 0; i < 12 && clash(q); i++) {
@@ -4701,6 +4948,10 @@ handEdge.rotation.x = -Math.PI / 2; handEdge.renderOrder = 1; scene.add(handEdge
 const handRing = new THREE.Mesh(new THREE.RingGeometry(1.25, 1.55, 40),
   new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
 handRing.rotation.x = -Math.PI / 2; handRing.renderOrder = 1; scene.add(handRing);
+// Snooker's D: a half disc behind the baulk line
+const handD = new THREE.Mesh(new THREE.CircleGeometry(1, 48, Math.PI / 2, Math.PI),
+  new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
+handD.rotation.x = -Math.PI / 2; handD.renderOrder = 1; handD.visible = false; scene.add(handD);
 const handGhost = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16),
   new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.28, depthWrite: false }));
 handGhost.renderOrder = 2; scene.add(handGhost);
@@ -4767,7 +5018,7 @@ function updateHand(dt) {
   } else if (hand.lift || hand.lv) { hand.lift = hand.lv = 0; if (!cue.potted) cue.mesh.position.y = cue.r; }
   const vis = handFade > 0.001;
   const pick = vis && handPick() && game.extraVisit;
-  handGlow.visible = handEdge.visible = handRing.visible = vis;
+  handGlow.visible = handEdge.visible = handRing.visible = vis; handD.visible = false;
   handGlow2.visible = handLabels[0].visible = handLabels[1].visible = pick;
   handGhost.visible = vis && placing && !!hand.ghost;
   // the tag: only for the player who can move it, and only until they've picked it up once
@@ -4789,6 +5040,12 @@ function updateHand(dt) {
   handGlow.position.set((x0 + x1) / 2, 0.0006, 0);
   const wash = placing ? 0.11 : 0.06 + 0.03 * pulse, one = handOne();
   handGlow.material.opacity = handFade * wash * (pick && one ? 0.45 : 1);
+  // Snooker: the D itself is lit, not a strip of the bed
+  handGlow.visible = !a.d; handD.visible = !!a.d;
+  if (a.d) {
+    handD.scale.setScalar(T.dR); handD.position.set(baulkX(), 0.0006, 0);
+    handD.material.opacity = handFade * wash * 1.3;
+  }
   if (pick) {
     // the rest of the bed: one shot only. Whichever part the white is in is the brighter one.
     const y0 = baulkX(), y1 = HX;
@@ -4804,7 +5061,7 @@ function updateHand(dt) {
     handLabels[1].material.opacity = handFade * (one ? 0.5 : 0.22);
   }
   // and a brighter edge along the baulk line, so it's clear where the white has to stay behind
-  handEdge.visible = game.ballInHand !== 'anywhere';
+  handEdge.visible = game.ballInHand !== 'anywhere' && !a.d;
   handEdge.scale.set(0.006, 2 * HZ, 1);
   handEdge.position.set(baulkX(), 0.0007, 0);
   handEdge.material.opacity = handFade * (placing ? 0.6 : 0.3 + 0.25 * pulse);
@@ -5735,8 +5992,8 @@ let rackSet = '';              // ball colours the gully was drawn with (a rules
 function rackBall(n) {
   const el = document.createElement('div'), face = document.createElement('i'), c = colourOf(n);
   el.className = 'rb';
-  face.style.background = RULE.ballSet === 'ry' || n <= 8 ? c : `linear-gradient(#f4f1ea 0 24%, ${c} 24% 76%, #f4f1ea 76%)`;
-  if (RULE.ballSet !== 'ry' || n === 8) face.innerHTML = '<b>' + n + '</b>';
+  face.style.background = RULE.ballSet === 'ry' || RULE.ballSet === 'snooker' || n <= 8 ? c : `linear-gradient(#f4f1ea 0 24%, ${c} 24% 76%, #f4f1ea 76%)`;
+  if ((RULE.ballSet !== 'ry' && RULE.ballSet !== 'snooker') || (RULE.ballSet === 'ry' && n === 8)) face.innerHTML = '<b>' + n + '</b>';
   el.appendChild(face);
   rackTrack.appendChild(el);
   return { el, face };
@@ -5744,7 +6001,8 @@ function rackBall(n) {
 function updateRack(dt) {
   rackQueue = Math.max(0, rackQueue - dt);
   if (rackSet !== RULE.ballSet) { for (const it of rackItems.values()) it.el.remove(); rackItems.clear(); rackSet = RULE.ballSet; }
-  const potted = balls.filter(b => b.potted && b.n !== 0).sort((a, b) => (a.potIdx || 0) - (b.potIdx || 0) || a.n - b.n);
+  // (snooker can pot more than the gully holds: it keeps the last 15)
+  const potted = balls.filter(b => b.potted && b.n !== 0).sort((a, b) => (a.potIdx || 0) - (b.potIdx || 0) || a.n - b.n).slice(-RACK_SLOTS);
   for (const [n, it] of rackItems) if (!potted.some(b => b.n === n)) { it.el.remove(); rackItems.delete(n); }   // back on the table
   potted.forEach((b, i) => {
     let it = rackItems.get(b.n);
@@ -6705,8 +6963,13 @@ netEl('watchLinkBtn').addEventListener('click', async () => {
 // lobby goes to the guest on every change (a 'lobby' message), so you both see the same settings before the match
 // starts; only the host can change them or start. Opens when the page loads, and from Menu → Match lobby.
 const lobEl = id => document.getElementById(id);
-const LOBBY_MODES = ['blackball', 'powerups', 'training', 'free'];
+const LOBBY_MODES = ['blackball', 'powerups', 'training', 'free', 'snooker', 'snktrain', 'snkfree'];
+const ONLINE_MODES = ['blackball', 'powerups', 'snooker'];   // what can be played online
+const trainMode = m => !!(RULESETS[m] && RULESETS[m].training);
 const MODE_NOTES = {
+  snooker: '15 reds and the six colours on a full-size table: a red, then a colour, until the reds are gone, then the colours in order. Fouls give away 4 to 7 points.',
+  snktrain: 'Practice on your own on the snooker table: the white and a red or a colour, set up for a pot. Miss it and you get the same shot again.',
+  snkfree: 'The full-size snooker table with no turns and no rules. Just hit balls round.',
   blackball: 'Reds and yellows, blackball rules: a foul gives the other player a free shot and two visits (just one if they\'re on the black).',
   powerups: 'Blackball, plus an attack power-up for the player at the table and a defence one for the other, every visit.',
   training: 'Practice on your own: the white and one ball, set up for a pot. Miss it and you get the same shot again.',
@@ -6730,7 +6993,7 @@ const LOBBY_KINDS = {
   cpu:      { title: 'Vs CPU', modes: ['blackball', 'powerups'], who: [[''], ['easy', 'medium', 'hard']] },
   online:   { title: 'Online game', modes: ['blackball', 'powerups'], who: [[''], ['online']] },
 };
-const lobbyKindNow = () => net.on ? 'online' : RULE.training ? 'training' : rulesSel.value === 'free' ? 'free' : (game.cpu[0] || game.cpu[1]) ? 'cpu' : 'local';
+const lobbyKindNow = () => net.on ? 'online' : RULE.training ? 'training' : rulesSel.value === 'free' || rulesSel.value === 'snkfree' ? 'free' : (game.cpu[0] || game.cpu[1]) ? 'cpu' : 'local';
 let myName = '';      // your name for online games (also the account name once you sign in)
 try { myName = localStorage.getItem('pool-name') || ''; } catch (e) {}
 if (!myName && !game.cpu[0] && !/^Player \d$/.test(game.players[0].name)) myName = game.players[0].name;
@@ -6742,10 +7005,12 @@ const lobbyPending = () => net.on && (net.host ? !!net.pending : !!(lobView && l
 
 // Your own settings, as you last started a game here (lobbyStart saves them), not whatever the table has now: a game
 // you joined or watched online plays on the host's table, rules and cloth, and those mustn't carry over to your next one.
+// A new game is always pool to start with (Oscar, 2026-12-14): Snooker is the switch at the top.
 function lobbyPrefs() {
   let o = {}, t = null, m = null;
   try { o = JSON.parse(localStorage.getItem('pool-lobby') || '{}') || {}; t = localStorage.getItem('pool-table'); m = localStorage.getItem('pool-rules'); } catch (e) {}
-  return { mode: LOBBY_MODES.includes(m) ? m : 'blackball', table: TABLES[t] ? t : 'uk7',
+  if (LOBBY_MODES.includes(m) && modeGame(m) === 'snooker') m = modeIn(m, 'pool');
+  return { mode: LOBBY_MODES.includes(m) ? m : 'blackball', table: TABLES[t] && !isSnkTable(t) ? t : 'uk7',
            cloth: FESTIVE ? 'xmas' : CLOTHS[o.cloth] && clothOwned(o.cloth) ? o.cloth : defaultCloth(),
            call: o.call !== false, brk: ['toss', 0, 1].includes(o.brk) ? o.brk : 'toss' };
 }
@@ -6761,7 +7026,8 @@ function lobbyDraft() {
 // A lobby from the other browser: keep only values the game knows
 function lobbyClean(s) {
   const o = s && typeof s === 'object' ? s : {};
-  return { mode: LOBBY_MODES.includes(o.mode) && o.mode !== 'training' ? o.mode : 'blackball', table: TABLES[o.table] ? o.table : 'uk7',
+  const mode = ONLINE_MODES.includes(o.mode) ? o.mode : 'blackball', gm = modeGame(mode);
+  return { mode, table: TABLES[o.table] && isSnkTable(o.table) === (gm === 'snooker') ? o.table : GAME_TABLE[gm],
            cloth: CLOTHS[o.cloth] ? o.cloth : 'green',
            brk: ['toss', 0, 1].includes(o.brk) ? o.brk : 'toss', call: o.call !== false, train: 'medium', who: ['', 'online'],
            names: [0, 1].map(i => cleanName(Array.isArray(o.names) ? o.names[i] : '', 'Player ' + (i + 1))) };
@@ -6778,8 +7044,9 @@ lobEl('lbTable').innerHTML = Object.entries(TABLES).map(([k, t]) => {
 const PREVIEW_PX = 92;   // pixels per metre: the 9ft table only just fits the 280px drawing
 function tablePreview(k) {
   const t = TABLES[k], col = CLOTHS[(lob && lob.cloth) || clothKey].hex;
-  const s = PREVIEW_PX, ow = t.L + 2 * (t.cushion + t.rail), oh = t.W + 2 * (t.cushion + t.rail);
-  const W = 280, H = Math.round(50 * IN * s / 1 + 2 * 0.165 * s) + 4;   // tall enough for the biggest table
+  const ow = t.L + 2 * (t.cushion + t.rail), oh = t.W + 2 * (t.cushion + t.rail);
+  const s = t.snooker ? Math.min(PREVIEW_PX, 272 / ow) : PREVIEW_PX;   // (the 12ft snooker table is drawn smaller to fit)
+  const W = 280, H = Math.max(Math.round(50 * IN * PREVIEW_PX + 2 * 0.165 * PREVIEW_PX), Math.round(oh * s)) + 4;   // tall enough for the biggest table
   const cx = W / 2, cy = H / 2, X = x => (cx + x * s).toFixed(1), Y = y => (cy + y * s).toFixed(1);
   // The game's own cushion and pocket shapes for this table (applySpec builds them; then put the live table's back)
   applySpec(k);
@@ -6793,20 +7060,31 @@ function tablePreview(k) {
   const pk = pockets.map(p => `<circle cx="${X(p.x)}" cy="${Y(p.z)}" r="${(p.r * s).toFixed(2)}" fill="#050403"/>`).join('');
   const cu = cush.map(poly => `<polygon points="${pts(poly)}" fill="${col}" stroke="rgba(0,0,0,.45)" stroke-width=".6"/><polygon points="${pts(poly)}" fill="rgba(0,0,0,.22)"/>`).join('');
   // Baulk line (UK) or head string, and the rack on the foot spot
-  const line = `<line x1="${X(-t.L / 2 + t.L / (k === 'uk7' ? 5 : 4))}" y1="${Y(-t.W / 2)}" x2="${X(-t.L / 2 + t.L / (k === 'uk7' ? 5 : 4))}" y2="${Y(t.W / 2)}" stroke="rgba(255,255,255,.28)" stroke-width="1"/>`;
+  const bl = -t.L / 2 + (t.snooker ? t.baulk : t.L / (k === 'uk7' ? 5 : 4));
+  let line = `<line x1="${X(bl)}" y1="${Y(-t.W / 2)}" x2="${X(bl)}" y2="${Y(t.W / 2)}" stroke="rgba(255,255,255,.28)" stroke-width="1"/>`;
+  if (t.snooker) line += `<path d="M${X(bl)} ${Y(-t.dR)} A${(t.dR * s).toFixed(1)} ${(t.dR * s).toFixed(1)} 0 0 0 ${X(bl)} ${Y(t.dR)}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1"/>`;
   const r = t.ball / 2, fx = t.L / 4, cols = k === 'uk7' ? ['#c4161c', '#f6c419'] : ['#e8b40f', '#1d4fa8', '#c4161c', '#5a2a7a', '#e2681b', '#1f7a3a', '#7a1a1a'];
   let balls = '', n = 0;
-  for (let row = 0; row < 5; row++) for (let i = 0; i <= row; i++) {
-    const bx = fx + row * r * Math.sqrt(3), by = (i - row / 2) * 2 * r;
-    const c = row === 2 && i === 1 ? '#111' : cols[n++ % cols.length];
-    balls += `<circle cx="${X(bx)}" cy="${Y(by)}" r="${(r * s).toFixed(2)}" fill="${c}"/>`;
+  const dot = (x, y, c, rr = r) => `<circle cx="${X(x)}" cy="${Y(y)}" r="${(rr * s).toFixed(2)}" fill="${c}"/>`;
+  if (t.snooker) {   // the colours on their spots, the reds behind the pink, the white in the D
+    const sp = { 2: [bl, t.dR], 3: [bl, -t.dR], 4: [bl, 0], 5: [0, 0], 6: [t.L / 4, 0], 7: [t.L / 2 - t.blackSpot, 0] };
+    for (const c in sp) balls += dot(sp[c][0], sp[c][1], SNK_COL[c]);
+    for (let row = 0; row < 5; row++) for (let i = 0; i <= row; i++) balls += dot(t.L / 4 + 2 * r + row * r * Math.sqrt(3), (i - row / 2) * 2 * r, SNK_RED);
+    balls += dot(bl - 0.06, t.dR * 0.45, '#f4f1ea');
+  } else {
+    for (let row = 0; row < 5; row++) for (let i = 0; i <= row; i++) {
+      const bx = fx + row * r * Math.sqrt(3), by = (i - row / 2) * 2 * r;
+      const c = row === 2 && i === 1 ? '#111' : cols[n++ % cols.length];
+      balls += dot(bx, by, c);
+    }
+    balls += dot(-t.L / 2 + t.L / 5 - 0.12, 0, '#f4f1ea', t.cueBall / 2);
   }
-  balls += `<circle cx="${X(-t.L / 2 + t.L / 5 - 0.12)}" cy="${Y(0)}" r="${(t.cueBall / 2 * s).toFixed(2)}" fill="#f4f1ea"/>`;
   const ft = m => { const i = m / IN; return (i % 12 ? Math.floor(i / 12) + "' " + Math.round(i % 12) + '"' : i / 12 + "'"); };
   const inch = m => String(Math.round(m / IN * 100) / 100) + '"';
   const [size, kind] = t.name.split(' · ');
   return `<b>${size} · ${kind}</b><svg viewBox="0 0 ${W} ${H}" role="img">${rail}${bed}${pk}${cu}${line}${balls}</svg>`
-    + `<p>Playing area ${ft(t.L)} × ${ft(t.W)} · balls ${inch(t.ball)}${t.cueBall !== t.ball ? ' (white ' + inch(t.cueBall) + ')' : ''} · corner pockets ${inch(t.corner.mouth)}</p>`;
+    + (t.snooker ? `<p>Playing area 3569 × 1778 mm (11ft 8½in × 5ft 10in) · balls 52.5 mm · baulk line 737 mm · D 292 mm · corner pockets ${Math.round(t.corner.mouth * 1000)} mm</p>`
+    : `<p>Playing area ${ft(t.L)} × ${ft(t.W)} · balls ${inch(t.ball)}${t.cueBall !== t.ball ? ' (white ' + inch(t.cueBall) + ')' : ''} · corner pockets ${inch(t.corner.mouth)}</p>`);
 }
 const lbPreview = lobEl('lbPreview');
 function previewAt(b) {
@@ -6843,18 +7121,21 @@ function lobbyRender() {
   st.classList.toggle('ok', net.connected);
   if (net.on) st.textContent = net.connected ? 'Online · game ' + net.code : net.started ? 'Connection lost · game ' + net.code : 'Waiting for a friend · game ' + net.code;
 
-  // Game mode
+  // Pool or snooker (the switch at the top), then the game mode: only this kind of game's modes, in that game
+  const gm = modeGame(L.mode);
+  for (const b of lobEl('lbGame').children) { press(b, b.dataset.g === gm); b.disabled = ro; }
+  const kModes = [...new Set((K ? K.modes : online ? LOBBY_KINDS.online.modes : LOBBY_MODES).map(m => modeIn(m, gm)))];
   for (const b of lobEl('lbMode').children) {
     press(b, b.dataset.m === L.mode);
-    b.hidden = K ? !K.modes.includes(b.dataset.m) : online && !LOBBY_KINDS.online.modes.includes(b.dataset.m);   // only this kind of game's modes
+    b.hidden = !kModes.includes(b.dataset.m);
     b.disabled = ro;
   }
-  lobEl('lbMode').hidden = K && K.modes.length < 2;
+  lobEl('lbMode').hidden = kModes.length < 2;
   lobEl('lbModeNote').textContent = MODE_NOTES[L.mode];
 
   // Players: names, person or computer, and the online friend
-  lobEl('lbPlayers').hidden = L.mode === 'training';
-  lobEl('lbTrain').hidden = L.mode !== 'training';
+  lobEl('lbPlayers').hidden = trainMode(L.mode);
+  lobEl('lbTrain').hidden = !trainMode(L.mode);
   for (const i of [0, 1]) {
     const inp = lobEl('mName' + i), friendSlot = i === 1 && L.who[1] === 'online';
     if (host && i === 1) L.names[1] = net.friend || '';
@@ -6886,7 +7167,7 @@ function lobbyRender() {
   }
   // Inviting a friend: the code to send them, then who's joined
   const inv = lobEl('lbInvite');
-  inv.hidden = guest || L.who[1] !== 'online' || L.mode === 'training';
+  inv.hidden = guest || L.who[1] !== 'online' || trainMode(L.mode);
   lobEl('hostBtn').hidden = net.on || !!net.peer;
   lobEl('lbPublic').hidden = net.started || !browseOn();   // no list to be shown in: no switch
   lobEl('lbPublic').setAttribute('aria-pressed', browse.pub && browseOn());
@@ -6900,7 +7181,7 @@ function lobbyRender() {
 
 
   // Table: size and cloth
-  for (const b of lobEl('lbTable').children) { press(b, b.dataset.k === L.table); b.disabled = ro; }
+  for (const b of lobEl('lbTable').children) { press(b, b.dataset.k === L.table); b.disabled = ro; b.hidden = isSnkTable(b.dataset.k) !== (gm === 'snooker'); }
   // A cloth you haven't unlocked can't be kept (a saved pick from before it was locked goes back to green),
   // once your account's progress is in. A guest just sees the host's pick.
   if (!ro && !clothOwned(L.cloth) && chalKnown()) L.cloth = defaultCloth();
@@ -6922,6 +7203,7 @@ function lobbyRender() {
     press(b, L.brk === k); b.disabled = ro;
   }
   press(lobEl('lbCall'), L.call); lobEl('lbCall').disabled = ro;
+  lobEl('lbCall').hidden = !!r.snk;   // calling the black is a pool rule
   for (const b of lobEl('lbTrainLv').children) { press(b, b.dataset.l === L.train); b.disabled = ro; }
 
   // Owner only (section 10b)
@@ -6932,7 +7214,7 @@ function lobbyRender() {
   lobEl('lbJoin').hidden = net.on || !!net.peer || lobKind !== 'online';
   const start = lobEl('matchStart');
   start.hidden = guest;
-  start.disabled = L.mode !== 'training' && L.who[1] === 'online' && !net.connected;
+  start.disabled = !trainMode(L.mode) && L.who[1] === 'online' && !net.connected;
   start.hidden = guest || start.disabled;   // appears once your friend is here (the invite box says so meanwhile)
   lobEl('matchClose').hidden = lobbyPending();
   lobEl('matchClose').textContent = guest ? 'Close' : homeOn() ? 'Back' : 'Cancel';   // from the main menu, Back goes to it
@@ -6987,7 +7269,8 @@ function lobbyGot(m) {
 function lobbyJoined() {
   if (!lob) lob = lobbyDraft();
   lob.who = ['', 'online'];
-  if (!LOBBY_KINDS.online.modes.includes(lob.mode)) lob.mode = 'blackball';   // online plays blackball or power-ups only
+  if (!ONLINE_MODES.includes(lob.mode)) lob.mode = modeGame(lob.mode) === 'snooker' ? 'snooker' : 'blackball';   // online plays blackball, power-ups or snooker
+  if (isSnkTable(lob.table) !== (modeGame(lob.mode) === 'snooker')) lob.table = GAME_TABLE[modeGame(lob.mode)];
   if (!lobbyIsOpen()) { lobEl('matchCard').hidden = false; setMenu(false); }
   lobbyRender();
   lobbyBroadcast();
@@ -7027,8 +7310,8 @@ function lobbySignedIn() {
 function lobbyStart() {
   if (lobbyGuest() || state === 'moving' || !lob) return;
   const L = lob;
-  if (L.mode !== 'training' && L.who[1] === 'online' && !net.connected) return;
-  if (L.mode === 'training' && net.on) return;
+  if (!trainMode(L.mode) && L.who[1] === 'online' && !net.connected) return;
+  if (trainMode(L.mode) && net.on) return;
   OPTS.call = L.call; OPTS.brk = L.brk;
   useCloth(L.cloth);
   try { localStorage.setItem('pool-lobby', JSON.stringify({ call: OPTS.call, brk: OPTS.brk, cloth: clothKey })); } catch (e) {}
@@ -7040,7 +7323,7 @@ function lobbyStart() {
     myName = cleanName(L.names[0], myName || 'Player');
     try { localStorage.setItem('pool-name', myName); } catch (e) {}
     game.players[0].name = myName; game.players[1].name = net.friend || 'Player 2';
-  } else if (L.mode !== 'training') {
+  } else if (!trainMode(L.mode)) {
     game.cpu = L.who.map(w => CPU_IDS.includes(w) ? w : null);
     game.players.forEach((p, i) => { p.name = cleanName(L.names[i], game.cpu[i] ? 'CPU ' + game.cpu[i] : 'Player ' + (i + 1)); });
     if (!game.cpu[0]) { myName = game.players[0].name; try { localStorage.setItem('pool-name', myName); } catch (e) {} }
@@ -7072,6 +7355,13 @@ function lobbyPick(id, fn) {
   });
 }
 lobbyPick('lbMode', b => { lob.mode = b.dataset.m; });
+// Pool / Snooker: the same kind of game in the other one, on that game's table
+lobbyPick('lbGame', b => {
+  const g = b.dataset.g;
+  if (g === modeGame(lob.mode)) return;
+  lob.mode = modeIn(lob.mode, g);
+  lob.table = g === 'snooker' ? GAME_TABLE.snooker : lobbyPrefs().table;
+});
 lobbyPick('lbTable', b => { lob.table = b.dataset.k; });
 var lobClothNote = '';   // var: lobbyRender can run before this line has
 lobbyPick('lbCloth', b => {
@@ -7164,8 +7454,8 @@ function browseList(state) {
     const code = String(m.code || '');
     if (!/^[A-Z0-9]{5}$/.test(code) || seen.has(code) || (net.on && code === net.code)) continue;
     seen.add(code);
-    out.push({ code, name: cleanName(m.name, 'Player'), av: avClean(m.av), vav: avClean(m.vav), signed: !!m.signed, mode: ['blackball', 'powerups'].includes(m.mode) ? m.mode : 'blackball',
-               table: TABLES[m.table] ? m.table : 'uk7', cloth: CLOTHS[m.cloth] ? m.cloth : 'green',
+    out.push({ code, name: cleanName(m.name, 'Player'), av: avClean(m.av), vav: avClean(m.vav), signed: !!m.signed, mode: ONLINE_MODES.includes(m.mode) ? m.mode : 'blackball',
+               table: TABLES[m.table] && isSnkTable(m.table) === (m.mode === 'snooker') ? m.table : m.mode === 'snooker' ? 'snk12' : 'uk7', cloth: CLOTHS[m.cloth] ? m.cloth : 'green',
                call: m.call !== false, at: +m.at || 0,
                playing: !!m.playing, vs: cleanName(m.vs, 'Player 2'), watching: Math.max(0, Math.min(99, m.watching | 0)) });   // playing: in progress, so Watch (section 9e)
   }
@@ -7182,9 +7472,9 @@ function browseAdvert() {
   browse.t = setTimeout(() => {
     if (!browse.ch || !browse.ready) return;
     const L = lob || lobbyDraft();
-    const ad = want ? { code: net.code, name: lobbyMyName(), av: myAv, signed: acctSigned(), mode: L.mode === 'training' ? 'blackball' : L.mode, table: L.table,
+    const ad = want ? { code: net.code, name: lobbyMyName(), av: myAv, signed: acctSigned(), mode: ONLINE_MODES.includes(L.mode) ? L.mode : 'blackball', table: L.table,
                         cloth: L.cloth, call: L.call, at: browse.since } : null;
-    if (ad && playing) Object.assign(ad, { playing: true, name: game.players[0].name, vs: game.players[1].name, vav: plAv(1), mode: rulesSel.value === 'powerups' ? 'powerups' : 'blackball',
+    if (ad && playing) Object.assign(ad, { playing: true, name: game.players[0].name, vs: game.players[1].name, vav: plAv(1), mode: ONLINE_MODES.includes(rulesSel.value) ? rulesSel.value : 'blackball',
                                            table: tableKey, cloth: clothKey, watching: net.watchers.n });
     const key = ad ? JSON.stringify(ad) : '';
     if (key === browse.sent) return;
@@ -7291,10 +7581,11 @@ function homePick(kind, direct) {
   lobbyShow(true);
   lobKind = kind;
   if (!lob || lobbyGuest()) return;
-  const keepMode = ['blackball', 'powerups'].includes(lob.mode) ? lob.mode : 'blackball';
+  const gm = modeGame(lob.mode);   // pool, unless they've switched this lobby to snooker
+  const keepMode = ['blackball', 'powerups', 'snooker'].includes(lob.mode) ? lob.mode : modeIn('blackball', gm);
   if (lob.who[1] === 'online' && kind !== 'online' && (net.on || net.peer)) leaveOnline(false);
-  if (kind === 'training') lob.mode = 'training';
-  else if (kind === 'free') { lob.mode = 'free'; lob.who = ['', '']; }
+  if (kind === 'training') lob.mode = modeIn('training', gm);
+  else if (kind === 'free') { lob.mode = modeIn('free', gm); lob.who = ['', '']; }
   else if (kind === 'cpu') {
     lob.mode = keepMode;
     const lv = CPU_IDS.includes(lob.who[1]) ? lob.who[1] : 'medium';
@@ -7712,7 +8003,7 @@ el.addEventListener('pointercancel', adminDrop, true);
 function adminSnapshot() {
   const r = admEl('report');
   admin.snap = { balls: ballState(), shotCount, aim: { ...aim },
-    game: { ...game, players: game.players.map(p => ({ ...p })), history: [...game.history], ...puState() }, report: r.innerHTML, foul: r.classList.contains('foul') };
+    game: { ...game, players: game.players.map(p => ({ ...p })), history: [...game.history], snk: snkClean(game.snk), ...puState() }, report: r.innerHTML, foul: r.classList.contains('foul') };
 }
 admEl('admUndo').addEventListener('click', () => {
   const s = admin.snap;
@@ -8288,7 +8579,7 @@ const cpu = { key: '', phase: '', t0: 0, run: null, out: null, acting: false, st
 const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 // Everything the computer's plan depends on: if any of it changes (a power-up, the admin panel), it thinks again
 const cpuKey = () => [ballState().join('|'), game.turn, game.cpu[game.turn], game.fx.join(), JSON.stringify(game.walls), game.ballInHand,
-  game.freeShot, game.isBreak, game.extraVisit, game.players.map(p => p.group).join(), tableKey, admin.powerScale].join('#');
+  game.freeShot, game.isBreak, game.extraVisit, game.players.map(p => p.group).join(), tableKey, admin.powerScale, JSON.stringify(game.snk)].join('#');
 
 // Is a straight line from (x1, z1) to (x2, z2) clear for a ball of radius r? (skip = balls to ignore)
 function cpuClear(x1, z1, x2, z2, r, skip) {
@@ -8420,6 +8711,7 @@ function cpuSim(p, spot, lv, tgt, quick) {
 // then a safety that leaves the other player nothing easy; a foul or losing the frame comes last.
 function cpuValue(v, s, g, lv) {
   const me = game.turn, r = v.result;
+  if (RULE.snk) return cpuValueSnk(v, g, lv);
   if (shotFx.retake && !['continue', 'win', 'rerack'].includes(r)) return -60;   // Retake: it would all go back anyway
   if (r === 'win') return 10000;
   if (r === 'lose') return -10000;
@@ -8433,6 +8725,38 @@ function cpuValue(v, s, g, lv) {
   if (game.extraVisit) return 300 - gift + lv.pos * 300 * cpuEase(g, me);   // a miss, but it's still the second of two visits
   return -600 * cpuEase(g, 1 - me) - gift;
 }
+// Snooker: points and position when it scores; when it doesn't, leave the other player nothing (and on the reds, the
+// white back up near the baulk cushion, as far from the pack as it can get). Fouls cost what they give away.
+function cpuValueSnk(v, g, lv) {
+  const me = game.turn, k = g.snk, r = v.result, after = on => ({ ...g, freeShot: false, snk: { ...k, on } });
+  if (r === 'send') { const a = k.sc[me] + v.pts, b = k.sc[1 - me]; return a > b ? 10000 : a < b ? -10000 : 0; }
+  if (r === 'sfoul') {
+    if (v.end && k.sc[1 - me] + v.pen > k.sc[me]) return -10000;
+    return -1800 - 150 * v.pen;
+  }
+  if (r === 'continue') return 1000 + 40 * v.pts + lv.pos * 600 * cpuEase(after(v.on), me);
+  const back = v.on === 'red' && !cue.potted ? 250 * (1 - (cue.x + HX) / L) : 0;
+  return -600 * cpuEase(after(v.on), 1 - me) + back;
+}
+// Snooker's break-off: from the D, a thin contact on one of the back corner reds of the pack, firm enough to bring the
+// white off the top and side cushions back up towards baulk (tried out like any other safety)
+function cpuBreakIdeas(lv) {
+  const reds = balls.filter(b => !b.potted && snkRed(b.n)), maxX = Math.max(...reds.map(b => b.x));
+  const ends = reds.filter(b => b.x > maxX - 0.01).sort((a, b) => Math.abs(b.z) - Math.abs(a.z)).slice(0, 2);
+  const spots = [];
+  for (const sg of [1, -1]) spots.push(freeSpot(baulkX() - 0.01, sg * T.dR * 0.7));
+  const out = [];
+  for (const spot of spots) for (const b of ends) {
+    if (!spot || Math.sign(b.z) !== Math.sign(spot.z)) continue;   // the red on the same side as the white
+    for (const off of [0.8, 0.88, 0.95]) for (const pw of [0.32, 0.38, 0.45, 0.52]) {
+      const base = Math.atan2(b.z - spot.z, b.x - spot.x), d = Math.hypot(b.x - spot.x, b.z - spot.z), rr = b.r + cue.r;
+      const ang = base + Math.sign(b.z) * Math.asin(Math.min(1, off * rr / d));
+      out.push({ spot, p: cpuShot(ang, pw, lv.spin ? -Math.sign(b.z) * 0.4 : 0, 0) });
+    }
+  }
+  return out;
+}
+
 // How the cue ball's angle moves the object ball's angle (just geometry, measured either side), so a try that
 // sends the object ball off line can be corrected in one go
 function cpuGain(cx, cz, ang, b) {
@@ -8469,7 +8793,7 @@ function* cpuAim(pr, spot, pw, sx, sy, lv) {
 // position), plus a spread of spots across the area it's allowed in. The best few by how easy they leave it.
 function cpuSpots(lv) {
   const a = handArea(), others = balls.filter(b => b !== cue && !b.potted);
-  const fits = (x, z) => x >= a.x0 && x <= a.x1 && z >= a.z0 && z <= a.z1 && others.every(b => Math.hypot(b.x - x, b.z - z) > b.r + cue.r + 0.003);
+  const fits = (x, z) => handIn(a, x, z) && others.every(b => Math.hypot(b.x - x, b.z - z) > b.r + cue.r + 0.003);
   const on = cpuOn(game, game.turn), cands = [];
   const rate = (x, z) => { let e = 0; for (const b of on) for (const q of POCKETS) { const p = cpuPair(x, z, b, q); if (p) e = Math.max(e, p.e); } return e; };
   for (const b of on) for (const q of POCKETS) {
@@ -8520,7 +8844,7 @@ function cpuBreak(lv) {
 // The thinking itself. A generator, so it runs a slice at a time and the game keeps drawing smoothly; it keeps
 // its best idea so far in out.best, so it can be cut short.
 function* cpuPlan(lv, out) {
-  if (game.isBreak) { out.best = cpuBreak(lv); return; }
+  if (game.isBreak && !RULE.snk) { out.best = cpuBreak(lv); return; }
   const spots = game.ballInHand ? cpuSpots(lv) : [null];
   const tried = [];
   const keep = (p, spot, r, pr) => {
@@ -8574,7 +8898,14 @@ function* cpuPlan(lv, out) {
   const best = () => tried.reduce((m, c) => !m || c.ev > m.ev ? c : m, null);
   if (lv.wobble) yield* robust(tried.filter(c => c.v >= 1000), lv.robust);
   let top = best();
-  if (lv.safety && (!top || top.ev < 900)) {
+  if (RULE.snk && game.isBreak) {   // snooker's break-off
+    for (const c of cpuBreakIdeas(lv)) { keep(c.p, c.spot, cpuSim(c.p, c.spot, lv), null); yield; }
+    top = best();
+  }
+  // (snooker always looks at safeties: most visits end with one)
+  const safe = lv.safety ? lv : RULE.snk ? { ...lv, safeBalls: 3, safeCuts: [-0.5, 0, 0.5], safePowers: [0.25, 0.4] } : null;
+  if (safe && (!top || top.ev < 900)) {
+    lv = safe;
     const n0 = tried.length;
     for (const spot of spots.slice(0, 2)) {
       const cx = spot ? spot.x : cue.x, cz = spot ? spot.z : cue.z;
@@ -8739,7 +9070,7 @@ requestAnimationFrame(cpuTick);
 const TRAIN_LEVELS = { easy: [0.6, 0.97], medium: [0.3, 0.65], hard: [0.08, 0.35] };   // range of pot chance (cpuPair e)
 function trainRack() {
   const rand = RULE.daily ? dailyRng() : Math.random;   // the daily shot: the same "random" set-up for everyone today
-  train.n = 1 + Math.floor(rand() * 15);
+  train.n = RULE.ballSet === 'snooker' ? [16, 16, 2, 3, 4, 5, 6, 7][Math.floor(rand() * 8)] : 1 + Math.floor(rand() * 15);
   const b = makeBall(train.n, 0, 0);
   cue = makeBall(0, 0, 0);
   balls.push(b, cue);
@@ -8779,7 +9110,7 @@ function trainResult(v) {
   if (v.potted) {
     train.made++; train.streak++;
     newFrame(0);
-    setReport('<strong>Potted.</strong> New shot: pot the <strong>' + train.n + '</strong>.');
+    setReport('<strong>Potted.</strong> New shot: pot the <strong>' + ballLabel(train.n) + '</strong>.');
     return;
   }
   train.streak = 0;
@@ -9546,14 +9877,18 @@ const acctEl = id => document.getElementById(id);
 const acctOn = () => !!(SUPABASE_URL && SUPABASE_KEY);
 const acctCardsShut = () => acctEl('acctCard').hidden && acctEl('boardCard').hidden && acctEl('custCard').hidden;
 const KIND_NAMES = { cpu_easy: 'against CPU easy', cpu_medium: 'against CPU medium', cpu_hard: 'against CPU hard', online: 'online' };
+for (const k in { ...KIND_NAMES }) KIND_NAMES['snk_' + k] = KIND_NAMES[k] + ' (snooker)';
+// Snooker's results are kept apart from pool's (Oscar, 2026-12-14): its kinds start snk_, and its training levels too
+const trainLv = () => (RULE.snk ? 'snk_' : '') + train.level;
 
 // What kind of frame this is for your stats (null = not saved), and which player is you
 function acctKind() {
   if (!RULE.groupNames || RULE.training) return null;
   if (net.spec) return null;   // watching someone else's game: nothing of yours to save
-  if (net.on) return net.connected ? 'online' : null;
+  const pre = RULE.snk ? 'snk_' : '';
+  if (net.on) return net.connected ? pre + 'online' : null;
   if (!game.cpu[0] === !game.cpu[1]) return null;   // two people, or two computers
-  return 'cpu_' + (game.cpu[0] || game.cpu[1]);
+  return pre + 'cpu_' + (game.cpu[0] || game.cpu[1]);
 }
 const acctSide = () => net.on ? net.me : game.cpu[0] ? 1 : 0;
 
@@ -9639,6 +9974,14 @@ function acctFrameStart() { acct.fs = { shots: 0, potshots: 0, pots: 0, fouls: 0
 function acctShot(s, v) {
   if (!acct.fs) acctFrameStart();
   if (!acctKind() || game.turn !== acctSide() || !s || v.result === 'retake' || v.result === 'rerack') return;
+  if (RULE.snk) {   // snooker: the visit is the break, in points, and best is your highest break
+    const f = acct.fs, ok = v.result === 'continue' || v.result === 'send';
+    f.shots++;
+    if (ok) { f.potshots++; f.pots += s.potted.filter(n => n !== 0).length; f.visit += v.pts; f.best = Math.max(f.best, f.visit); }
+    else f.visit = 0;
+    if (v.result === 'sfoul') f.fouls++;
+    return;
+  }
   const f = acct.fs, ok = v.result === 'continue' || v.result === 'win';
   const n = ok && Array.isArray(s.potted) ? s.potted.length : 0;
   f.shots++;
@@ -9668,7 +10011,7 @@ async function acctFrameEnd() {
   // The frame's numbers. A clearance is winning with 8 or more balls in the last visit (your group and the black).
   const f = acct.fs || { shots: 0, potshots: 0, pots: 0, fouls: 0, visit: 0, best: 0, t0: performance.now() };
   const full = { kind, won, shots: f.shots, potshots: f.potshots, pots: f.pots, fouls: f.fouls, best_visit: f.best,
-                 clears: won && f.visit >= 8 ? 1 : 0, secs: Math.round((performance.now() - f.t0) / 1000), cue: cueKey };
+                 clears: RULE.snk ? (f.best >= 100 ? 1 : 0) : won && f.visit >= 8 ? 1 : 0, secs: Math.round((performance.now() - f.t0) / 1000), cue: cueKey };
   const send = async () => {
     let r = await acct.sb.rpc('record_frame', full);
     // The database hasn't had the mastery update yet: save it without the cue
@@ -9688,23 +10031,26 @@ async function acctFrameEnd() {
   if (error) say("Couldn't save to your stats: " + error.message);
   else if (!data) say('Not saved: that was too quick after the last one.', 'too quick');
   else {
-    say((won ? 'Win' : 'Loss') + ' ' + KIND_NAMES[kind] + ' saved to your stats.', 'saved'); board.k = kind;   // the leaderboards open on this one next
+    say((won ? 'Win' : 'Loss') + ' ' + KIND_NAMES[kind] + ' saved to your stats.', 'saved');
+    board.k = kind.replace(/^snk_/, ''); board.game = /^snk_/.test(kind) ? 'snooker' : 'pool';   // the leaderboards open on this one next
     const coins = walServer() && frameCoins(kind, won, full.pots, full.clears);   // section 16b: your account's coins come from these stats
     acctLoadMe().then(() => { if (coins && !custEl('over').hidden) walFrameNote(coins); });
   }
-  if (kind === 'online') acctRate(won, String(game.puSeed), net.friendUid, note);
+  if (kind === 'online' || kind === 'snk_online') acctRate(won, String(game.puSeed), net.friendUid, note, kind);
 }
 // Online rating (Elo, supabase/migrations/20261208150000_elo.sql). Both games report the frame: its id (puSeed, which
 // both share), the other player's account and whether you won. The rating only moves once both reports are in and
 // agree on the winner, so whichever game reports first asks again a few seconds later to see how it went.
 // Frames that don't count (acctBlocked, opponent not signed in) never get here, so they never touch the rating.
-async function acctRate(won, frame, opp, note) {
+async function acctRate(won, frame, opp, note, kind = 'online') {
+  const snk = kind === 'snk_online';
   if (!opp || !acct.user || opp === acct.user.id) return;
   const shown = note.textContent;
   for (const wait of [0, 3000, 6000, 12000]) {
     if (wait) await new Promise(r => setTimeout(r, wait));
     let res;
-    try { res = await acct.sb.rpc('report_match', { game: frame, opp, won }); } catch (e) { res = { error: e }; }
+    // (snooker has its own rating: the database keeps it apart by the game's name)
+    try { res = await acct.sb.rpc('report_match', snk ? { game: frame, opp, won, kind: 'snooker' } : { game: frame, opp, won }); } catch (e) { res = { error: e }; }
     if (res.error) {
       if (!wait && /report_match|function|schema cache/i.test(res.error.message || '')) return;   // the database hasn't had the rating update yet
       console.warn('rating:', res.error.message || res.error); return;
@@ -9713,14 +10059,15 @@ async function acctRate(won, frame, opp, note) {
     if (d.status === 'rated') {
       const line = 'Rating ' + d.elo + ' (' + (d.delta > 0 ? '+' : '') + d.delta + ').';
       if (note.textContent === shown) note.textContent = shown + ' ' + line;   // still on this frame's card
-      acctLog('online', won, 'rating ' + d.elo + ' (' + (d.delta > 0 ? '+' : '') + d.delta + ')');
-      if (acct.stats) { acct.stats.elo = d.elo; acct.stats.elo_games = (+acct.stats.elo_games || 0) + 1; }
+      acctLog(kind, won, 'rating ' + d.elo + ' (' + (d.delta > 0 ? '+' : '') + d.delta + ')');
+      const ek = snk ? 'snk_elo' : 'elo';
+      if (acct.stats) { acct.stats[ek] = d.elo; acct.stats[ek + '_games'] = (+acct.stats[ek + '_games'] || 0) + 1; }
       board.rows = null;
       return;
     }
-    if (d.status !== 'pending') { acctLog('online', won, d.status === 'disputed' ? 'rating unchanged (results didn\'t match)' : 'rating unchanged'); return; }
+    if (d.status !== 'pending') { acctLog(kind, won, d.status === 'disputed' ? 'rating unchanged (results didn\'t match)' : 'rating unchanged'); return; }
   }
-  acctLog('online', won, 'rating waiting for opponent');   // their game reports later (or never); it's applied then
+  acctLog(kind, won, 'rating waiting for opponent');   // their game reports later (or never); it's applied then
 }
 // The last 40 results (frames and training shots) and what happened to each, kept in this browser and listed on the Account card,
 // so if a result ever goes missing we can see why
@@ -9738,7 +10085,7 @@ function acctLogHTML() {
   const esc = t => String(t).replace(/[<>&"]/g, c => '&#' + c.charCodeAt(0) + ';');
   return '<details class="acctlog"><summary>Recent results</summary>' + log.map(r => '<div><span>'
     + new Date(r.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</span> '
-    + (/^train_/.test(r.kind) ? (r.won ? 'Pot' : 'Miss') + ' in training (' + esc(r.kind.slice(6)) + ' pots)'
+    + (/^train_/.test(r.kind) ? (r.won ? 'Pot' : 'Miss') + ' in ' + (/^train_snk_/.test(r.kind) ? 'snooker ' : '') + 'training (' + esc(r.kind.replace(/^train_(snk_)?/, '')) + ' pots)'
        : (r.won ? 'Win' : 'Loss') + ' ' + esc(KIND_NAMES[r.kind] || r.kind)) + ': ' + esc(/admin panel/.test(r.what) ? 'not counted' : r.what) + '</div>').join('') + '</details>';
 }
 // A training shot (quietly: nothing on screen unless it fails)
@@ -9747,14 +10094,14 @@ function acctLogHTML() {
 async function acctTrain(potted) {
   try { chalTrain(potted); } catch (e) { console.warn(e); }   // section 16: challenges, signed in or not
   if (!acctOn()) return;
-  const kind = 'train_' + train.level, log = what => acctLog(kind, !!potted, what);
+  const kind = 'train_' + trainLv(), log = what => acctLog(kind, !!potted, what);
   if (!acct.user || !acct.name) {
     log('not signed in');
     if (!acct.trainNudged) { acct.trainNudged = true; setTimeout(() => document.getElementById('report').insertAdjacentHTML('beforeend', ' <small>(You\'re not signed in, so training isn\'t being saved.)</small>')); }
     return;
   }
   if (acctBlocked()) { log('not counted'); return; }
-  const args = { level: train.level, potted: !!potted };
+  const args = { level: trainLv(), potted: !!potted };
   let { data, error } = await acct.sb.rpc('record_train', args);
   if (error) {   // an expired sign-in after the page sat open: refresh it and try once more
     try { await acct.sb.auth.refreshSession(); } catch (e) {}
@@ -9762,7 +10109,7 @@ async function acctTrain(potted) {
   }
   if (error) { log('not saved: ' + error.message); console.warn('Training shot not saved:', error.message); }
   else if (data === false) log('not saved: too quick after the last one');
-  else { log('saved'); board.k = 'train'; board.lv = train.level; }
+  else { log('saved'); board.k = 'train'; board.lv = train.level; board.game = RULE.snk ? 'snooker' : 'pool'; }
 }
 
 // ---- The account page: sign in / make an account / new password / your account ----
@@ -9803,6 +10150,7 @@ function frameStats(r, k) {
   o.foulsPer = o.played && o.shots ? o.fouls / o.played : null;
   o.potsPer = o.played && o.shots ? o.pots / o.played : null;
   if (k === 'online') { o.elo = +r.elo_games > 0 ? +r.elo : null; o.eloGames = +r.elo_games || 0; }   // the rating, once they've had a rated frame
+  if (k === 'snk_online') { o.elo = +r.snk_elo_games > 0 ? +r.snk_elo : null; o.eloGames = +r.snk_elo_games || 0; }   // snooker's own rating
   return o;
 }
 const fmtPct = x => x == null ? '–' : Math.round(100 * x) + '%';
@@ -9813,16 +10161,17 @@ function acctStatsHTML() {
   if (!s) return '<p class="small">Loading your stats…</p>';
   const dl = rows => '<dl>' + rows.map(([a, b]) => '<div style="display:contents"><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('') + '</dl>';
   const frameCard = (k, title, wide) => {
-    const o = frameStats(s, k);
-    if (!o.played) return '<div class="scard' + (wide ? ' wide' : '') + '"><h3>' + title + '</h3><p class="none">' + (k === 'online' ? 'No online frames yet (both players need to be signed in).' : 'Not played yet.') + '</p></div>';
-    const rows = [...(k === 'online' ? [['Rating', o.elo == null ? '1000 (no rated frames yet)' : o.elo + ' (' + o.eloGames + ' rated)']] : []), ['Played', o.played], ['Win %', fmtPct(o.winPct)], ['Pot %', fmtPct(o.potPct)], ['Balls per frame', fmtNum(o.potsPer)],
-      ['Fouls per frame', fmtNum(o.foulsPer)], ['Best visit', o.best_visit ? o.best_visit + ' balls' : '–'], ['Clearances', o.clears],
+    const o = frameStats(s, k), sn = /^snk_/.test(k), onl = /online$/.test(k);
+    if (!o.played) return '<div class="scard' + (wide ? ' wide' : '') + '"><h3>' + title + '</h3><p class="none">' + (onl ? 'No online frames yet (both players need to be signed in).' : 'Not played yet.') + '</p></div>';
+    const rows = [...(onl ? [['Rating', o.elo == null ? '1000 (no rated frames yet)' : o.elo + ' (' + o.eloGames + ' rated)']] : []), ['Played', o.played], ['Win %', fmtPct(o.winPct)], ['Pot %', fmtPct(o.potPct)], ['Balls per frame', fmtNum(o.potsPer)],
+      ['Fouls per frame', fmtNum(o.foulsPer)], sn ? ['Highest break', o.best_visit || '–'] : ['Best visit', o.best_visit ? o.best_visit + ' balls' : '–'], [sn ? 'Centuries' : 'Clearances', o.clears],
       ['Win streak', o.streak + ' now · best ' + o.best_streak], ['Time played', fmtTime(o.secs)]];
     const body = wide ? '<dl>' + rows.map(([a, b]) => '<div><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('') + '</dl>' : dl(rows);
     return '<div class="scard' + (wide ? ' wide' : '') + '"><h3>' + title + '</h3><div class="big"><b>' + o.w + '–' + o.l + '</b><span>won – lost</span></div>' + body + '</div>';
   };
   const trainCard = (l, title) => {
     const p = 'train_' + l, tries = +s[p + '_tries'] || 0, made = +s[p + '_made'] || 0;
+    if (/^snk_/.test(l)) title = title + ' (snooker)';
     if (!tries) return '<div class="scard"><h3>Training · ' + title + '</h3><p class="none">Not played yet.</p></div>';
     return '<div class="scard"><h3>Training · ' + title + '</h3><div class="big"><b>' + made + '</b><span>potted from ' + tries + '</span></div>'
       + dl([['Pot %', fmtPct(made / tries)], ['Best run', (+s[p + '_best'] || 0) + ' in a row'], ['Run now', +s[p + '_run'] || 0]]) + '</div>';
@@ -9830,6 +10179,11 @@ function acctStatsHTML() {
   // Online first and widest: it's the one that counts. No all-frames total (easy CPU frames would pad it).
   return '<div class="scards">' + frameCard('online', 'Online', true) + FRAME_KINDS.filter(([k]) => k !== 'online').map(([k, t]) => frameCard(k, t)).join('')
     + TRAIN_LEVELS_N.map(([l, t]) => trainCard(l, t)).join('') + '</div>'
+    // Snooker's numbers, kept apart (once you've played any)
+    + (SNK_KINDS.some(k => frameStats(s, k).played) || TRAIN_LEVELS_N.some(([l]) => +s['train_snk_' + l + '_tries'])
+      ? '<h3 style="margin:22px 0 10px">Snooker</h3><div class="scards">' + frameCard('snk_online', 'Online', true)
+        + FRAME_KINDS.filter(([k]) => k !== 'online').map(([k, t]) => frameCard('snk_' + k, t)).join('')
+        + TRAIN_LEVELS_N.map(([l, t]) => trainCard('snk_' + l, t)).join('') + '</div>' : '')
     + '<p class="small" style="margin-top:12px">Pot % is the share of your shots that potted a ball. A clearance is winning with 8 or more balls in your last visit. Shot numbers count from this update on.</p>';
 }
 function acctOpen(m, msg) {
@@ -9885,7 +10239,7 @@ acctEl('acctOut').addEventListener('click', async () => { await acct.sb.auth.sig
 
 // ---- Leaderboards: everyone with a result on that board, sorted by any column (click a heading) ----
 // Frame boards sort by wins (then fewest losses) to start with; training by best run (then most pots).
-const board = { k: 'online', lv: 'medium', req: 0, rows: null, sort: { online: ['elo', -1], frames: ['w', -1], train: ['best', -1] } };
+const board = { k: 'online', lv: 'medium', game: 'pool', req: 0, rows: null, sort: { online: ['elo', -1], frames: ['w', -1], train: ['best', -1] } };
 const boardSortKey = () => board.k === 'train' ? 'train' : board.k === 'online' ? 'online' : 'frames';
 const BOARD_FRAME_COLS = [['played', 'Played'], ['w', 'Won'], ['l', 'Lost'], ['winPct', 'Win %', fmtPct], ['potPct', 'Pot %', fmtPct, 'Share of shots that potted a ball'],
   ['potsPer', 'Balls/frame', fmtNum], ['foulsPer', 'Fouls/frame', fmtNum], ['best_visit', 'Best visit', null, 'Most balls in one visit'],
@@ -9895,6 +10249,11 @@ const BOARD_ONLINE_COLS = [['elo', 'Rating', x => x == null ? '–' : x, 'Elo ra
 const BOARD_TRAIN_COLS = [['best', 'Best run', null, 'Most pots in a row'], ['made', 'Pots'], ['tries', 'Shots'], ['pct', 'Pot %', fmtPct]];
 async function boardLoad(fetchAgain) {
   const tb = acctEl('boardTable'), note = acctEl('boardNote'), req = ++board.req;
+  // Pool or snooker: the same boards, each from its own columns (snooker has no daily shot)
+  const sn = board.game === 'snooker', pre = sn ? 'snk_' : '';
+  if (sn && board.k === 'daily') board.k = 'online';
+  for (const b of acctEl('boardGame').children) b.setAttribute('aria-pressed', b.dataset.g === board.game);
+  acctEl('boardTabs').querySelector('[data-k=daily]').hidden = sn;
   for (const b of acctEl('boardTabs').children) b.setAttribute('aria-pressed', b.dataset.k === board.k);
   for (const b of acctEl('boardLv').children) b.setAttribute('aria-pressed', b.dataset.l === board.lv);
   acctEl('boardLv').hidden = board.k !== 'train';   // the levels are only for the training board
@@ -9908,10 +10267,14 @@ async function boardLoad(fetchAgain) {
     if (error) { note.textContent = "Couldn't load the leaderboards: " + error.message; tb.tHead.innerHTML = tb.tBodies[0].innerHTML = ''; return; }
     board.rows = data;
   }
-  const tr = board.k === 'train', cols = tr ? BOARD_TRAIN_COLS : board.k === 'online' ? BOARD_ONLINE_COLS : BOARD_FRAME_COLS, [sk, dir] = board.sort[boardSortKey()];
-  const p = 'train_' + board.lv;
+  // (snooker's best visit is the highest break in points, and its clearances are centuries)
+  const snkCols = cs => cs.map(c => c[0] === 'best_visit' ? ['best_visit', 'High break', null, 'Highest break, in points']
+    : c[0] === 'clears' ? ['clears', 'Centuries', null, 'Breaks of 100 or more'] : c);
+  const tr = board.k === 'train', cols0 = tr ? BOARD_TRAIN_COLS : board.k === 'online' ? BOARD_ONLINE_COLS : BOARD_FRAME_COLS, [sk, dir] = board.sort[boardSortKey()];
+  const cols = sn ? snkCols(cols0) : cols0;
+  const p = 'train_' + pre + board.lv;
   const rows = board.rows.map(r => {
-    const o = tr ? { best: +r[p + '_best'] || 0, made: +r[p + '_made'] || 0, tries: +r[p + '_tries'] || 0 } : frameStats(r, board.k);
+    const o = tr ? { best: +r[p + '_best'] || 0, made: +r[p + '_made'] || 0, tries: +r[p + '_tries'] || 0 } : frameStats(r, pre + board.k);
     if (tr) o.pct = o.tries ? o.made / o.tries : null;
     o.id = r.user_id; o.name = (r.profiles && r.profiles.name) || '?'; o.av = r.profiles && avClean(r.profiles.avatar);
     return o;
@@ -9931,8 +10294,8 @@ async function boardLoad(fetchAgain) {
     tb.tBodies[0].append(row);
   });
   acctEl('boardWrap').hidden = !rows.length;
-  const what = tr ? 'take a shot in training (' + board.lv + ' pots)' : board.k === 'online' ? 'play a frame online (both players signed in)'
-    : 'play a frame against CPU ' + board.k.slice(4);
+  const what = (tr ? 'take a shot in training (' + board.lv + ' pots)' : board.k === 'online' ? 'play a frame online (both players signed in)'
+    : 'play a frame against CPU ' + board.k.slice(4)) + (sn ? ' in snooker' : '');
   note.textContent = rows.length ? (acct.user ? '' : 'Sign in to get on here. ') + 'Click a heading to sort by it.'
     : 'Nobody yet. ' + (acct.user ? '' : 'Sign in, then ') + what.charAt(0).toUpperCase() + what.slice(1) + ' to be first.';
 }
@@ -9951,6 +10314,7 @@ acctEl('boardBtn').addEventListener('click', () => boardOpen(true));
 acctEl('boardClose').addEventListener('click', () => boardOpen(false));
 acctEl('boardTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { board.k = b.dataset.k; boardLoad(); } });
 acctEl('boardLv').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { board.lv = b.dataset.l; boardLoad(); } });
+acctEl('boardGame').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { board.game = b.dataset.g; boardLoad(); } });
 addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (!acctEl('boardCard').hidden) { e.stopImmediatePropagation(); boardOpen(false); }
@@ -10392,22 +10756,24 @@ function chalFrame(kind, won) {
   if (key === chal.lastKey) return;
   chal.lastKey = key;
   const f = acct.fs || { pots: 0, visit: 0 }, L = chalLocal, add = (c, n) => { L[c] = (+L[c] || 0) + n; };
+  // (snooker: a 'clearance' is a century break, and it doesn't count towards the cue's mastery clearances)
+  const snk = /^snk_/.test(kind), clear = snk ? f.best >= 100 : won && f.visit >= 8;
   add(kind + (won ? '_w' : '_l'), 1);
-  add(kind + '_pots', Math.min(16, f.pots | 0));
-  if (won && f.visit >= 8) add(kind + '_clears', 1);
+  add(kind + '_pots', Math.min(snk ? 40 : 16, f.pots | 0));
+  if (clear) add(kind + '_clears', 1);
   // mastery (section 1, TIERS): the same frame counted for the cue you played it with
   const M = L.mastery = L.mastery && typeof L.mastery === 'object' ? L.mastery : {};
   const m = M[cueKey] = M[cueKey] || {}, mi = (c, n) => { m[c] = (+m[c] || 0) + n; };
   mi('w', won ? 1 : 0); m.s = won ? (+m.s || 0) + 1 : 0; m.bs = Math.max(+m.bs || 0, m.s);
   if (won && kind === 'cpu_hard') mi('big', 1);
-  if (won && f.visit >= 8) mi('clears', 1);
+  if (won && f.visit >= 8 && !snk) mi('clears', 1);
   chalSave(); chalChanged();
-  walFrame(kind, won, f.pots, won && f.visit >= 8);   // section 16b: coins (this browser's, when you're not using your account's)
+  walFrame(kind, won, f.pots, clear);   // section 16b: coins (this browser's, when you're not using your account's)
 }
 // A training shot
 function chalTrain(potted) {
   if (acctBlocked()) return;
-  const p = 'train_' + train.level, L = chalLocal;
+  const p = 'train_' + trainLv(), L = chalLocal;
   L[p + '_run'] = potted ? (+L[p + '_run'] || 0) + 1 : 0;
   L[p + '_best'] = Math.max(+L[p + '_best'] || 0, L[p + '_run']);
   chalSave(); chalChanged();
@@ -11199,6 +11565,7 @@ addEventListener('keydown', e => {
 homeAv();
 
 game.breaker = tossBreaker();   // the first match on opening the page gets a coin toss too
+if (isSnkTable(startKey) !== !!RULE.snk) { startKey = GAME_TABLE[RULE.snk ? 'snooker' : 'pool']; tableSel.value = startKey; }   // the game's own table
 useTable(startKey);
 // The page opens on the main menu (section 9c). Opened from an invite link: straight to the online lobby, code filled in.
 homeShow(true);

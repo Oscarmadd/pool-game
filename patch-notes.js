@@ -3,6 +3,10 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-14', notes: [
+    ['new', 'Snooker! When you set up a game, switch from Pool to Snooker at the top. It works for Vs CPU, local play, online, training and free play. New games still start on pool.'],
+    ['new', 'The snooker table is full size and measured to the official sizes: 11ft 8½in by 5ft 10in inside the cushions, 52.5 mm balls, the baulk line, the D and all six colour spots where they should be, and tight snooker pockets.'],
+    ['new', 'Snooker rules: a red, then a colour, until the reds are gone, then the colours from yellow to black. Colours go back on their spots, fouls give your opponent 4 to 7 points, you get a free ball if a foul leaves you snookered, and a level score after the last black means a re-spotted black.'],
+    ['new', 'Snooker has its own leaderboards (switch at the top of the Leaderboards page): wins, highest break, centuries, training, and its own online rating, separate from pool\'s.'],
     ['fix', 'The overhead view (watching a game, or your opponent\'s shot) no longer zooms in and out between shots, most noticeably in Blackball + power-ups when the power-up cards and the "On this shot" line came and went. It now stays put.'],
   ] },
   { date: '2026-12-11', notes: [
