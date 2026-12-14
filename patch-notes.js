@@ -2,6 +2,12 @@
 // To add notes: put a new day at the TOP of the list (newest first), or add lines to today's day.
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
+  { date: '2026-12-14', notes: [
+    ['new', 'Snooker! When you set up a game, switch from Pool to Snooker at the top. It works for Vs CPU, local play, online, training and free play. New games still start on pool.'],
+    ['new', 'The snooker table is full size and measured to the official sizes: 11ft 8½in by 5ft 10in inside the cushions, 52.5 mm balls, the baulk line, the D and all six colour spots where they should be, and tight snooker pockets.'],
+    ['new', 'Snooker rules: a red, then a colour, until the reds are gone, then the colours from yellow to black. Colours go back on their spots, fouls give your opponent 4 to 7 points, you get a free ball if a foul leaves you snookered, and a level score after the last black means a re-spotted black.'],
+    ['new', 'Snooker has its own leaderboards (switch at the top of the Leaderboards page): wins, highest break, centuries, training, and its own online rating, separate from pool\'s.'],
+  ] },
   { date: '2026-12-11', notes: [
     ['change', 'Daily shot has a new goal: hit the ball so it stops in the gold ring. 1000 points dead centre and 10 fewer for every cm it stops away (anywhere in the ring is 900 or more). Potting it, going in-off or missing it scores 0. The ring is always somewhere you can send the ball without using a cushion.'],
     ['new', 'Coins and the Shop. You now win coins for every frame you play against the computer or online (more for a win, more again on hard and online), for every ball you pot, for clearances and for training pots. Signed in, you get coins for every frame you\'ve already saved too. Everyone starts with 100, and there\'s a free 50 every day in the Shop.'],
