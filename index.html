@@ -1386,8 +1386,8 @@ const RULESETS = {
     rack: [1, 9, 2, 10, 8, 3, 11, 7, 14, 4, 5, 13, 15, 6, 12],
     judge(s) {
       const bits = [];
-      bits.push(s.firstHit === null ? 'cue ball hit nothing' : 'first hit <strong>' + s.firstHit + '</strong>');
-      bits.push(s.potted.length ? 'potted <strong>' + s.potted.join(', ') + '</strong>' : 'nothing potted');
+      bits.push(s.firstHit === null ? 'cue ball hit nothing' : 'first hit <strong>' + ballLabel(s.firstHit) + '</strong>');
+      bits.push(s.potted.length ? 'potted <strong>' + s.potted.map(ballLabel).join(', ') + '</strong>' : 'nothing potted');
       bits.push(s.cushions + ' cushion' + (s.cushions === 1 ? '' : 's'));
       if (s.cuePotted) bits.push('<strong>scratch</strong>');
       return { result: 'continue', msg: 'Shot ' + s.number + ' (' + s.power + '% power): ' + bits.join(' · ') };
@@ -1877,7 +1877,8 @@ function applyVerdict(v) {
   const me = game.players[game.turn], them = game.players[1 - game.turn];
   // Power-ups: Retake put every ball back where it was, so nothing else changes
   if (v.result === 'retake') { setReport(v.msg); pendingView = nextView(); updateUI(); return; }
-  if (RULE.snk && v.result !== 'win' && v.result !== 'lose') { v = snkApply(v); if (!v) return; }   // snooker's scoring (below)
+  if (RULE.snk && RULE.groupNames && v.result !== 'win' && v.result !== 'lose') { v = snkApply(v); if (!v) return; }   // snooker's scoring (below; not free play)
+  if (RULE.snk && !RULE.groupNames && shot) snkRespot(shot.potted);   // snooker free play: potted colours go back on their spots, reds stay down
   game.isBreak = false;
   game.freeShot = false;
   game.ballInHand = null;
