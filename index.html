@@ -1354,8 +1354,8 @@ const RULESETS = {
           return { result: 'lose', msg: 'The black went in the ' + pocketName(s.blackPocket) + ' pocket, not the called one'
             + (s.call >= 0 ? ' (' + pocketName(s.call) + ').' : '.') };
         if (onBlack) return { result: 'win', msg: me.name + ' cleared the ' + RULE.groupNames[me.group] + ' and potted the black.' };
-        if (!open && ballsLeft(me.group) === 0) return { result: 'lose', msg: 'Black potted in the same shot as your last ' + RULE.groupNames[me.group].slice(0, -1) + ' – it has to go down on its own.' };
-        return { result: 'lose', msg: 'Black potted before clearing your ' + (open ? 'group' : RULE.groupNames[me.group]) + '.' };
+        if (!open && ballsLeft(me.group) === 0) return { result: 'lose', msg: 'Black potted in the same shot as their last ' + RULE.groupNames[me.group].slice(0, -1) + ' – it has to go down on its own.' };
+        return { result: 'lose', msg: 'Black potted before clearing their ' + (open ? 'group' : RULE.groupNames[me.group]) + '.' };
       }
       if (foul) return { result: 'foul', foul, cue: s.cuePotted ? 'baulk' : 'baulk-optional' };
 
@@ -1926,7 +1926,7 @@ function applyVerdict(v) {
   } else if (v.result === 'switch' && game.extraVisit) {
     // The first of the two visits has ended: the same player comes back for the second
     game.extraVisit = false;
-    setReport(v.msg + ' Now your second visit.');
+    setReport(v.msg + ' Now ' + me.name + ' has their second visit.');
   } else {
     if (v.result === 'switch') game.turn = 1 - game.turn;
     // Potting a ball uses up the foul's extra visit: the run carries on, but when it ends the turn passes as normal
@@ -6273,7 +6273,7 @@ function fullState() {
   return { t: 'sync', seq: net.seq, rules: rulesSel.value, table: tableKey, opts: { ...OPTS }, cloth: clothKey, shotCount, balls: ballState(),
            game: { turn: game.turn, breaker: game.breaker, isBreak: game.isBreak, freeShot: game.freeShot, extraVisit: game.extraVisit,
                    ballInHand: game.ballInHand, over: game.over, call: game.call, players: game.players.map((p, i) => ({ ...p, av: plAv(i), ...plCue(i) })), ...matchState(), ...puState() },
-           over, report: rep.innerHTML, foul: rep.classList.contains('foul') };
+           over, report: rep.innerHTML, foul: rep.classList.contains('foul'), lobby: !!net.pending };
 }
 function netSend(msg) {
   if (!net.on) return;
@@ -6323,8 +6323,10 @@ function applyBalls(list) {
   syncMeshes();
 }
 function applySync(s) {
-  // A different table or rules: rebuild first (the ball colours depend on the rules)
-  if (s.rules !== rulesSel.value || s.table !== tableKey) {
+  if (!s || !RULESETS[s.rules] || !TABLES[s.table] || !s.game || !Array.isArray(s.balls)) return;   // not a table we know: ignore it
+  // A different table or rules: rebuild first (the ball colours depend on the rules). RULE is checked as well as the
+  // picker: the daily shot sets RULE without the picker, and it used to stay on for a game watched or joined after it.
+  if (RULESETS[s.rules] !== RULE || s.rules !== rulesSel.value || s.table !== tableKey) {
     RULE = RULESETS[s.rules]; rulesSel.value = s.rules;
     tableKey = s.table; tableSel.value = s.table;
     applySpec(s.table); buildTable(); rack(); fitCamera();
@@ -6351,6 +6353,7 @@ function applySync(s) {
   if (g.over && !wasOver) acctFrameEnd(); else if (!g.over) netEl('overSaved').hidden = true;
   if (s.report != null) setReport(s.report, s.foul);
   pendingView = game.over ? 'top' : nextView();
+  if (net.spec) specIn(s);   // section 9e: the first table to arrive is when watching starts
   updateUI();
 }
 
@@ -6358,6 +6361,7 @@ const CATCH_UP = new Set(['shot', 'pu', 'rematch']);
 function onData(m) {
   net.lastHeard = performance.now();
   if (!m || typeof m !== 'object') return;
+  if (net.host && m.t === 'chat') m = { t: 'chat', text: String(m.text || '').slice(0, 200), name: String(m.name || '').slice(0, 24) };   // a player's chat is never marked as a spectator's
   if (net.host && SPEC_RELAY.has(m.t)) specSend(m);   // your friend's shots, aim and chat go on to the spectators too
   try {
     // Their last shot's result is already here but our copy of the shot is still rolling (we're a moment behind, or
@@ -6519,7 +6523,7 @@ function netTick(now) {
   if (myTurn() && state === 'aim' && !game.over && now - net.lastAim > 66) {
     net.lastAim = now;
     const m = { t: 'aim', ax: aim.x, az: aim.z, power, sx: spin.x, sy: spin.y, cx: cue.x, cz: cue.z, call: game.call };
-    const key = [m.ax, m.az, m.power, m.sx, m.sy, m.cx, m.cz, m.call].map(v => v.toFixed(4)).join();
+    const key = [m.ax, m.az, m.power, m.sx, m.sy, m.cx, m.cz, m.call].map(v => (+v).toFixed(4)).join();
     if (key !== net.aimKey) { net.aimKey = key; netSend(m); }
   }
 }
@@ -6540,8 +6544,9 @@ function attach(conn) {
       netSend({ t: 'hello', watch: true, name: lobbyMyName(), v: BUILD });
       verWait();
       net.started = true;
-      homeShow(false); lobEl('matchCard').hidden = true;
-      showConnected();
+      // The table stays hidden until the host's arrives (specIn): before that it's still yours, with your names on it
+      if (!net.specLive) { netEl('bwErr').textContent = 'Joining game ' + net.code + '…'; specWait(); }
+      else showConnected();
     } else if (!net.host) {
       netSend({ t: 'hello', name: lobbyMyName(), signed: acctSigned(), uid: acctUid(), seq: net.started ? net.seq : -1, v: BUILD, av: myAv });
       verWait();
@@ -6838,7 +6843,7 @@ function attachSpec(conn) {
       const now = performance.now();
       if (now - (s.lastChat || 0) < 300) return;   // no flooding
       s.lastChat = now;
-      const msg = { t: 'chat', text: String(m.text || '').slice(0, 200), name: cleanName(m.name, s.name), watch: true };
+      const msg = { t: 'chat', text: String(m.text || '').slice(0, 200), name: s.name, watch: true };   // always the name they arrived with
       chatGot(msg);
       if (net.connected && net.conn && net.conn.open) { try { net.conn.send(msg); } catch (e) {} }
       specSend(msg, conn);
@@ -6913,8 +6918,10 @@ async function watchGame(code) {
     if (net.connected) return;
     if (!net.on) {
       // The table and names become the players' while watching: keep yours to put back afterwards (specRestore)
-      net.specKeep = { names: game.players.map(p => p.name), cpu: [...game.cpu] };
-      Object.assign(net, { on: true, host: false, spec: true, me: -1, connected: false, started: false, seq: 0 });
+      // (and your rules, table, cloth and lobby rules, which the host's table replaces)
+      net.specKeep = { names: game.players.map(p => p.name), cpu: [...game.cpu], rules: Object.keys(RULESETS).find(k => RULESETS[k] === RULE) || rulesSel.value,
+                       sel: rulesSel.value, table: tableKey, cloth: clothKey, opts: { ...OPTS } };
+      Object.assign(net, { on: true, host: false, spec: true, me: -1, connected: false, started: false, seq: 0, specLive: false });
     }
     attach(peerConnect());
   });
@@ -6928,9 +6935,32 @@ async function watchGame(code) {
 // Done watching: your own player names (and computer opponents) come back, so the players' names never stick to you
 function specRestore() {
   const k = net.specKeep; net.specKeep = null;
+  clearTimeout(net.specTimer); net.specLive = false;
   if (!k) return;
-  game.players.forEach((p, i) => { p.name = k.names[i]; p.frames = 0; p.group = null; });
+  game.players.forEach((p, i) => { p.name = k.names[i]; p.frames = 0; p.group = null; delete p.cue; delete p.fin; delete p.chalk; });
   game.cpu = k.cpu;
+  if (RULESETS[k.rules]) RULE = RULESETS[k.rules];
+  if (RULESETS[k.sel]) rulesSel.value = k.sel;
+  if (TABLES[k.table]) { tableKey = k.table; tableSel.value = k.table; }
+  Object.assign(OPTS, k.opts);
+  useCloth(k.cloth);
+}
+// Connected: wait for the host's table before showing anything (an old host that never sends one gets let go)
+function specWait() {
+  clearTimeout(net.specTimer);
+  const conn = net.conn;
+  net.specTimer = setTimeout(() => { if (net.spec && !net.specLive && net.conn === conn) { netSend({ t: 'bye' }); watchFail("That game didn't send its table. It may have just finished: try again in a moment."); } }, 10000);
+}
+// The host's table has arrived: watching starts now
+function specIn(s) {
+  if (!net.specLive) {
+    net.specLive = true;
+    clearTimeout(net.specTimer);
+    netEl('bwErr').textContent = '';
+    homeShow(false); lobEl('matchCard').hidden = true;
+    showConnected();
+  }
+  if (s.lobby) setReport('<strong>Watching ' + game.players[0].name + ' v ' + game.players[1].name + '.</strong> They\'re still setting up the game.');
 }
 function watchFail(msg) {
   const peer = net.peer; net.peer = null;
@@ -6939,7 +6969,7 @@ function watchFail(msg) {
   Object.assign(net, { on: false, host: false, spec: false, me: 0, connected: false, started: false, pending: false });
   hideCard();
   specRestore();
-  if (was) { game.breaker = tossBreaker(); useTable(tableKey); homeShow(true); }
+  if (was) { netEl('over').hidden = true; game.breaker = tossBreaker(); useTable(tableKey); homeShow(true); }
   if (homeOn()) bwShow(true);
   netEl('bwErr').textContent = msg;
   updateUI();

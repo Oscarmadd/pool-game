@@ -2,6 +2,14 @@
 // To add notes: put a new day at the TOP of the list (newest first), or add lines to today's day.
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
+  { date: '2026-12-15', notes: [
+    ['fix', 'Watching a game no longer shows your own daily shot (the gold ring and "Daily shot · try 1 of 3") instead of the game you\'re watching.'],
+    ['fix', 'Watching a game no longer shows your own name ("[your name] to break") for a moment before the game arrives. The table now appears only once the game you\'re watching has loaded, and you\'re told if it never does.'],
+    ['fix', 'Joining an online game straight after the daily shot could leave you playing with the daily shot\'s rules and only two balls on your table. You now always get the host\'s game.'],
+    ['fix', 'Stopping watching puts your own game type, table and cloth back, instead of keeping the ones from the game you watched.'],
+    ['fix', 'Chat names: someone watching always shows under the name they joined with, and a player\'s message can\'t be made to look like it came from someone watching.'],
+    ['fix', 'After a foul the message now says whose second visit it is, instead of "Now your second visit" for everyone.'],
+  ] },
   { date: '2026-12-14', notes: [
     ['new', 'Snooker! When you set up a game, switch from Pool to Snooker at the top. It works for Vs CPU, local play, online, training and free play. New games still start on pool.'],
     ['new', 'The snooker table is full size and measured to the official sizes: 11ft 8½in by 5ft 10in inside the cushions, 52.5 mm balls, the baulk line, the D and all six colour spots where they should be, and tight snooker pockets.'],
