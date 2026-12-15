@@ -922,6 +922,7 @@ svg.coin{width:18px;height:18px;flex:0 0 auto;vertical-align:-3px}
     <h2 id="setTitle">Settings</h2>
     <h3>View</h3>
     <button class="tog" id="pushBtn" aria-pressed="false"><i></i><span>Push-in<small>Camera eases forward a little as you pull the cue back. Straight in, never turns.</small></span></button>
+    <button class="tog" id="aimLineBtn" aria-pressed="true"><i></i><span>Aim line<small>Snooker only. A ball-wide path from the white to the first ball or cushion it meets, with the ghost ball and where both balls go after.</small></span></button>
     <button class="tog" id="tipsBtn" aria-pressed="true"><i></i><span>Tips<small>How-to-play hints under the score.</small></span></button>
     <h3>Frame rate cap</h3>
     <div class="seg" id="fpsSeg" role="group" aria-label="Frame rate cap"><button data-fps="30">30</button><button data-fps="60">60</button><button data-fps="120">120</button><button data-fps="0">No cap</button></div>
@@ -4584,6 +4585,7 @@ function updateAimVisuals() {
   const now = performance.now(), dt = Math.min(0.1, (now - cueTiltT) / 1000);
   cueTiltT = now;
   updatePuff(now);
+  updateAimLine(aiming);
   if (!aiming) { cueWasShown = false; if (!drawFollow(now)) { cueGroup.visible = false; cueFade(1); } return; }
   follow = null;
   if (!cueWasShown) cueEnterT0 = now;   // it's just come back for a new shot: slide it in from behind the white
@@ -4599,6 +4601,153 @@ function updateAimVisuals() {
   const s0 = placeCueStick(cue.x, cue.z, aim.x, aim.z, spin.x, spin.y);
   // pull back further the more power you've dialled in
   setCueBack(s0 + CUE_GAP + power * CUE_PULL + (1 - ee) * CUE_ENTER_DIST);
+}
+// ---- Aim line (snooker only; Settings, on unless turned off): a thin line on the cloth from the white to the first thing it
+// would meet. At a ball: a ring where the white will be at contact (the ghost ball), the object ball's line (longer
+// the fuller the hit) and the white's line off it (longer the thinner the cut). At a cushion: the ring against it.
+// Straight-line geometry only: it doesn't bend for spin, throw or swerve. Only shown on your own shots.
+let aimLineOn = true;
+try { aimLineOn = localStorage.getItem('pool-aimline') !== 'off'; } catch (e) {}
+const aimLineBtn = document.getElementById('aimLineBtn');
+aimLineBtn.setAttribute('aria-pressed', aimLineOn);
+aimLineBtn.addEventListener('click', () => {
+  aimLineOn = !aimLineOn; aimLineBtn.setAttribute('aria-pressed', aimLineOn);
+  try { localStorage.setItem('pool-aimline', aimLineOn ? 'on' : 'off'); } catch (e) {}
+});
+const AIM_Y = 0.0016;
+const aimLine = new THREE.Group(); aimLine.visible = false; scene.add(aimLine);
+// Painted once: soft glowing edges, a faint fill between them and fades along the length. Alpha only (white).
+// across(u) = how bright at u (0..1 across the band), along(v) = how much is left at v (0 start, 1 end).
+function aimTex(across, along, H = 128) {
+  const t = canvasTexture(128, H, (g, w, h) => {
+    const img = g.createImageData(w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4, al = across((x + 0.5) / w) * along((y + 0.5) / h);
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = 255; img.data[i + 3] = Math.round(255 * Math.min(1, al));
+    }
+    g.putImageData(img, 0, 0);
+  });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  return t;
+}
+const aimSoft = (d, s) => Math.exp(-(d * d) / (2 * s * s));
+const bandAcross = (u, fill = 0.13) => { const e = Math.min(Math.abs(u - 0.05), Math.abs(u - 0.95));   // a soft line just inside each edge
+                          return (u > 0.05 && u < 0.95 ? fill : 0) + 0.85 * aimSoft(e, 0.018) + 0.22 * aimSoft(e, 0.06); };
+const AIM_TEX = {
+  main: aimTex(bandAcross, v => 0.35 + 0.65 * Math.min(1, v / 0.25)),            // eases in from under the white
+  fan: aimTex(u => bandAcross(u, 0.24), v => Math.pow(1 - v, 1.4)),                             // fades out where the ball runs on
+  line: aimTex(u => aimSoft(u - 0.5, 0.12) + 0.3 * aimSoft(u - 0.5, 0.3), v => Math.pow(1 - v, 1.2)),
+  ring: canvasTexture(128, 128, (g, w) => {   // the ghost ball's footprint: a bright ring with a soft glow either side
+    const rg = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2), R = 1 / 1.3;   // the ring sits at R of the half-width
+    rg.addColorStop(0, 'rgba(255,255,255,0.08)'); rg.addColorStop(R - 0.16, 'rgba(255,255,255,0.12)');
+    rg.addColorStop(R - 0.04, 'rgba(255,255,255,0.75)'); rg.addColorStop(R, 'rgba(255,255,255,1)');
+    rg.addColorStop(R + 0.05, 'rgba(255,255,255,0.35)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, w, w);
+  }),
+};
+const aimMat = (map, o) => new THREE.MeshBasicMaterial({ color: 0xf2f7ff, map, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide });
+const aimMats = { main: aimMat(AIM_TEX.main, 0.9), obj: aimMat(AIM_TEX.fan, 0.9), white: aimMat(AIM_TEX.line, 0.75),
+                  ring: aimMat(AIM_TEX.ring, 0.95), ghost: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.1, depthWrite: false }) };
+// A flat strip on the cloth from (x1, z1) w1 wide to (x2, z2) w2 wide (a band, or a fan when w2 > w1). Cut into
+// short pieces along its length so the texture doesn't skew across a fan.
+const AIM_SEGS = 12;
+const aimQuad = mat => {
+  const g = new THREE.BufferGeometry(), n = AIM_SEGS + 1, uv = [], idx = [];
+  for (let i = 0; i < n; i++) uv.push(0, i / AIM_SEGS, 1, i / AIM_SEGS);
+  for (let i = 0; i < AIM_SEGS; i++) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); }
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  const m = new THREE.Mesh(g, mat); m.renderOrder = 6; m.frustumCulled = false; aimLine.add(m); return m;
+};
+function setAimQuad(m, x1, z1, w1, x2, z2, w2) {
+  const len = Math.hypot(x2 - x1, z2 - z1);
+  m.visible = len > 0.003;
+  if (!m.visible) return;
+  const px = -(z2 - z1) / len, pz = (x2 - x1) / len, a = m.geometry.attributes.position;
+  for (let i = 0; i <= AIM_SEGS; i++) {
+    const k = i / AIM_SEGS, x = x1 + (x2 - x1) * k, z = z1 + (z2 - z1) * k, w = (w1 + (w2 - w1) * k) / 2;
+    a.setXYZ(i * 2, x + px * w, AIM_Y, z + pz * w); a.setXYZ(i * 2 + 1, x - px * w, AIM_Y, z - pz * w);
+  }
+  a.needsUpdate = true;
+}
+const aimParts = { main: aimQuad(aimMats.main), obj: aimQuad(aimMats.obj), white: aimQuad(aimMats.white), ring: null, ghost: null, r: 0 };
+// How far a ball of radius r rolling from (x, z) along (dx, dz) goes before its centre comes within `reach` of
+// the segment a-b (the segment's ends count as small circles). Infinity if it never does.
+function sweepSeg(x, z, dx, dz, a, b, reach) {
+  let best = Infinity;
+  const hitCircle = (cx, cz, rr) => {
+    const fx = x - cx, fz = z - cz, bb = fx * dx + fz * dz, c = fx * fx + fz * fz - rr * rr, disc = bb * bb - c;
+    if (disc < 0) return;
+    const t = -bb - Math.sqrt(disc);
+    if (t >= -1e-6 && t < best) best = Math.max(0, t);
+  };
+  hitCircle(a[0], a[1], reach); hitCircle(b[0], b[1], reach);
+  const sx = b[0] - a[0], sz = b[1] - a[1], sl = Math.hypot(sx, sz);
+  if (sl > 1e-9) {
+    let nx = -sz / sl, nz = sx / sl;
+    const side = (x - a[0]) * nx + (z - a[1]) * nz;
+    if (side < 0) { nx = -nx; nz = -nz; }
+    const d0 = Math.abs(side), vn = dx * nx + dz * nz;
+    if (vn < 0 && d0 >= reach - 1e-6) {
+      const t = (d0 - reach) / -vn, px = x + dx * t, pz = z + dz * t;
+      const u = ((px - a[0]) * sx + (pz - a[1]) * sz) / (sl * sl);
+      if (u >= 0 && u <= 1 && t < best) best = t;
+    }
+  }
+  return best;
+}
+// What the white meets first along the aim: { t, ball } or { t, cushion } or { t, pocket }
+function aimHit() {
+  const x = cue.x, z = cue.z, dx = aim.x, dz = aim.z;
+  let best = { t: Infinity };
+  for (const b of balls) {
+    if (b === cue || b.potted) continue;
+    const rr = b.r + cue.r, fx = x - b.x, fz = z - b.z, bb = fx * dx + fz * dz, c = fx * fx + fz * fz - rr * rr, disc = bb * bb - c;
+    if (disc < 0) continue;
+    const t = -bb - Math.sqrt(disc);
+    if (t >= -1e-6 && t < best.t) best = { t: Math.max(0, t), ball: b };
+  }
+  for (const [a, b] of WALLS) { const t = sweepSeg(x, z, dx, dz, a, b, cue.r); if (t < best.t) best = { t, cushion: true }; }
+  for (const q of POCKETS) {   // rolling straight into a pocket: stop the line where it would drop
+    const fx = x - q.x, fz = z - q.z, bb = fx * dx + fz * dz, c = fx * fx + fz * fz - q.capture * q.capture, disc = bb * bb - c;
+    if (disc < 0) continue;
+    const t = -bb - Math.sqrt(disc);
+    if (t > 0 && t < best.t) best = { t, pocket: true };
+  }
+  return best;
+}
+function updateAimLine(aiming) {
+  const show = aiming && aimLineOn && !!RULE.snk && myTurn() && !replay.on && !placing;
+  aimLine.visible = show;
+  if (!show) return;
+  if (aimParts.r !== cue.r) {   // the ghost ring and ball are made to the white's size (pool and snooker differ)
+    for (const k of ['ring', 'ghost']) if (aimParts[k]) { aimLine.remove(aimParts[k]); aimParts[k].geometry.dispose(); }
+    aimParts.ring = new THREE.Mesh(new THREE.PlaneGeometry(2.6 * cue.r, 2.6 * cue.r), aimMats.ring);   // ring at 1/1.3 of it = the ball
+    aimParts.ring.rotation.x = -Math.PI / 2; aimParts.ring.renderOrder = 7;
+    aimParts.ghost = new THREE.Mesh(new THREE.SphereGeometry(cue.r, 24, 16), aimMats.ghost);
+    aimParts.ghost.renderOrder = 7;
+    aimLine.add(aimParts.ring, aimParts.ghost); aimParts.r = cue.r;
+  }
+  const h = aimHit(), P = aimParts;
+  if (!isFinite(h.t)) { aimLine.visible = false; return; }
+  const gx = cue.x + aim.x * h.t, gz = cue.z + aim.z * h.t;
+  setAimQuad(P.main, cue.x, cue.z, 2 * cue.r, gx, gz, 2 * cue.r);   // ball wide: everything the white will sweep through
+  P.ring.visible = P.ghost.visible = !h.pocket;
+  P.ring.position.set(gx, AIM_Y + 0.0002, gz);
+  P.ghost.position.set(gx, cue.r, gz);
+  P.obj.visible = P.white.visible = false;
+  if (!h.ball) return;
+  const b = h.ball, d = b.r + cue.r, nx = (b.x - gx) / d, nz = (b.z - gz) / d;   // the line of centres at contact
+  const full = Math.max(0, aim.x * nx + aim.z * nz);                              // 1 = full ball, 0 = the thinnest cut
+  const OBJ_LEN = 0.1 + 0.4 * full, WHITE_LEN = 0.08 + 0.25 * Math.sqrt(Math.max(0, 1 - full * full));
+  // the object ball's path: ball wide where it starts, fanning out more the longer the shot (a small aiming error
+  // at the white grows with distance), so a long pot shows a wider spread of where it could go
+  const spread = 2 * b.r * (0.4 + 1.6 * Math.min(2.5, h.t)) * (OBJ_LEN / 0.4);
+  setAimQuad(P.obj, b.x, b.z, 2 * b.r, b.x + nx * (b.r + OBJ_LEN), b.z + nz * (b.r + OBJ_LEN), 2 * b.r + spread);
+  // the white goes off at right angles to the line of centres (stun), towards the side the aim was on
+  let tx = aim.x - nx * full, tz = aim.z - nz * full; const tl = Math.hypot(tx, tz);
+  if (tl > 1e-4) { tx /= tl; tz /= tl; setAimQuad(P.white, gx, gz, 0.012, gx + tx * (cue.r + WHITE_LEN), gz + tz * (cue.r + WHITE_LEN), 0.012); }
 }
 // The cue coming and going between shots: it slides in from behind the white, and after the follow-through it draws
 // back and fades away. Only for looks (nothing about the shot changes).

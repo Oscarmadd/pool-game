@@ -3,6 +3,7 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-15', notes: [
+    ['new', 'Snooker aim line: a ball-wide path from the white to the first ball or cushion it will hit, with a ring where the white meets the ball. Past the ball, a fan shows where the object ball heads (wider the longer the shot) and a thin line shows where the white goes. Snooker only. Turn it off in Settings (Aim line).'],
     ['fix', 'The "Playing now" list on the Online page no longer shows a game after one of the players has left it. Someone who left a game and started another could show up as playing both at once.'],
     ['fix', 'Frames save to your stats again. Since snooker came in, finishing a frame could say "Couldn\'t save to your stats" and the frame wasn\'t counted.'],
     ['fix', 'Watching a game no longer shows your own daily shot (the gold ring and "Daily shot · try 1 of 3") instead of the game you\'re watching.'],
