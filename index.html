@@ -7643,8 +7643,10 @@ function browseList(state) {
 }
 // Host: what the listing should say right now (none = not listed). Sent a moment after the last change.
 function browseAdvert() {
-  // Listed while waiting for a friend, and again once the match is under way, for people to watch (section 9e)
-  const playing = net.on && net.host && net.started && !net.pending;
+  // Listed while waiting for a friend, and again once the match is under way, for people to watch (section 9e).
+  // Only while your opponent is actually connected: once they leave, the game comes off the list, or it would
+  // still say "you v them" while they're off playing another game (Oscar, 2026-12-15)
+  const playing = net.on && net.host && net.started && !net.pending && net.connected;
   const want = net.on && net.host && (!net.started || playing) && browse.pub && !!net.code;
   if (want) browseJoin();
   if (!want) browse.since = 0; else if (!browse.since) browse.since = Date.now();
