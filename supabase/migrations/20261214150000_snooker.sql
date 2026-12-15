@@ -1,5 +1,5 @@
 -- Snooker (Oscar, 2026-12-14): its own leaderboards, kept apart from pool's. Run after the other migrations.
--- Safe to run again.
+-- Safe to run again. Needs stats.mastery (20261204170000_cue_mastery.sql or 20261215110000_mastery_column.sql).
 --
 --   stats   snooker frames by kind (snk_online, snk_cpu_easy, snk_cpu_medium, snk_cpu_hard) with the same numbers as
 --           pool's; best_visit is the highest break in points and clears counts century breaks. Snooker training by
