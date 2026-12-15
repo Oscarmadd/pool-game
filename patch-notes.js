@@ -3,6 +3,7 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-15', notes: [
+    ['fix', 'The "Playing now" list on the Online page no longer shows a game after one of the players has left it. Someone who left a game and started another could show up as playing both at once.'],
     ['fix', 'Frames save to your stats again. Since snooker came in, finishing a frame could say "Couldn\'t save to your stats" and the frame wasn\'t counted.'],
     ['fix', 'Watching a game no longer shows your own daily shot (the gold ring and "Daily shot · try 1 of 3") instead of the game you\'re watching.'],
     ['fix', 'Watching a game no longer shows your own name ("[your name] to break") for a moment before the game arrives. The table now appears only once the game you\'re watching has loaded, and you\'re told if it never does.'],
