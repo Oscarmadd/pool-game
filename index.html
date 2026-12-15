@@ -10045,8 +10045,8 @@ async function acctFrameEnd() {
                  clears: RULE.snk ? (f.best >= 100 ? 1 : 0) : won && f.visit >= 8 ? 1 : 0, secs: Math.round((performance.now() - f.t0) / 1000), cue: cueKey };
   const send = async () => {
     let r = await acct.sb.rpc('record_frame', full);
-    // The database hasn't had the mastery update yet: save it without the cue
-    if (r.error && /record_frame|function|schema cache/i.test(r.error.message) && r.error.code !== '42501') {
+    // The database hasn't had the mastery update yet (no record_frame with a cue, or no stats.mastery column): save it without the cue
+    if (r.error && /record_frame|function|schema cache|mastery/i.test(r.error.message) && r.error.code !== '42501') {
       const { cue, ...noCue } = full;
       r = await acct.sb.rpc('record_frame', noCue);
     }
