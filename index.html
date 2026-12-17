@@ -5168,6 +5168,10 @@ const cuePivotY = () => cue.r + 0.004 + spin.y * MAX_TIP * cue.r;
 // How steeply the cue has to point down at the white so that, all the way back to the butt (fully drawn
 // back), it passes over the rail, the cushions and any balls behind the white. Worked out for the full
 // draw back, so the angle stays put while you pull the cue back and push it through.
+// Like Shooters Pool, the cue only rises a little for a white near a cushion: it has to clear the cushion and rail
+// further back, but where the cushion is right behind the white (closer than CUSH_SKIP to its middle) the shaft may
+// dip into the top of it. A full-on clearance there meant jacking up 25-35°, which pushed the camera way up or in.
+const CUSH_SKIP = 0.07;
 function cueTiltNeeded() {
   const h0 = cuePivotY(), reach = 0.03 + CUE_PULL + CUE_LEN, CUSH_TOP = 0.036, CLEAR = 0.0015;   // only just skims over
   let need = Math.tan(CUE_TILT_MIN);
@@ -5177,7 +5181,7 @@ function cueTiltNeeded() {
     let H = 0;
     if (ax > CA + RAIL + 0.01 || az > CB + RAIL + 0.01) H = 0;          // past the table: nothing to hit
     else if (ax > CA - BEVEL || az > CB - BEVEL) H = RAIL_TOP;          // over the wooden rail
-    else if (ax > HX || az > HZ) H = CUSH_TOP;                          // over a cushion
+    else if ((ax > HX || az > HZ) && d > CUSH_SKIP) H = CUSH_TOP;       // over a cushion (see CUSH_SKIP)
     for (const b of balls) {
       if (b === cue || b.potted) continue;
       const q = Math.max(0, Math.hypot(b.x - x, b.z - z) - rad);
@@ -6416,19 +6420,29 @@ function updateTopPose(dt = 0) {
   topPose.look.set(0, 0, 0).addScaledVector(topPose.up, shift);
 }
 
-const BACK = 0.62, BACK_MIN = 0.32;   // metres behind the white: normally, and the closest it slides in over a raised cue
+const BACK = 0.62, BACK_MIN = 0.42;   // metres behind the white: normally, and the closest it slides in over a raised cue
+// The camera eases in and out (camBack) and up and down (camRise) slowly, so swinging the aim past a ball right behind
+// the white doesn't throw the camera in and up in a fraction of a second. It goes straight there while the camera isn't
+// settled on the shot yet (swooping down or gliding to the next one).
+let camBack = BACK, camRise = 0, camEaseT = 0;
 function updateCuePose() {
   // Low behind the cue ball, eyes just above the cue, looking along the aim line
   const ahead = 0.9, EYE = 0.16, OVER = 0.03;
   // If the cue is jacked up over a cushion or a ball, the camera slides in along the aim towards the white (down
   // to BACK_MIN) rather than climbing, riding just over the cue (OVER), so it stays about as low as a normal shot
   // and still looks down the cue at the ball. Only past that does it have to rise. It moves in and up, never turns.
+  const nowT = performance.now(), dt = Math.min(0.1, (nowT - camEaseT) / 1000), snap = camBlend < 1 || glideT < 1;
+  camEaseT = nowT;
+  const ek = snap ? 1 : 1 - Math.exp(-dt * 2.5);
   const lift = Math.tan(cueTiltNow), pivot = cuePivotY() - cue.r;
-  const back = Math.min(BACK, Math.max(BACK_MIN, (EYE - OVER - pivot) / lift));
+  camBack += (Math.min(BACK, Math.max(BACK_MIN, (EYE - OVER - pivot) / lift)) - camBack) * ek;
+  const back = camBack;
   // The player can also lift or lower their eye line a little (viewLift, see below): that only moves the
   // camera, never the aim or the shot. It's added on top of the rise over a jacked-up cue, so raising the
   // view always responds straight away; lowering it never takes the camera below what the cue needs.
-  const clear = pivot + back * lift + OVER;
+  const riseTo = pivot + back * lift + OVER;   // up a bit quicker than down, so the cue isn't in the way for long
+  camRise += (riseTo - camRise) * (snap ? 1 : 1 - Math.exp(-dt * (riseTo > camRise ? 5 : 2.5)));
+  const clear = camRise;
   const base = Math.max(EYE, clear);
   // how far down the view can actually go right now (none at all while the cue is jacked up)
   viewLiftMin = Math.max(-1, Math.min(0, (clear - base) / VIEW_DOWN));
