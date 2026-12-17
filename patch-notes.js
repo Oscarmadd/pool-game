@@ -3,6 +3,7 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-17', notes: [
+    ['change', 'With the white near a cushion, the cue now only lifts a little to get over it, like in the pro sims, so the view stays low and further back, looking over the rail at the ball, instead of moving in close.'],
     ['fix', 'The cue view no longer lurches in close to the white when you aim past a ball right behind it. It now moves in less far and eases there gently.'],
     ['change', 'When the cue has to be raised over a cushion or a ball, the view no longer climbs high above the table. It slides in closer to the white and rides just over the cue, so you still look down the cue at the ball. The cue also sits only just high enough to clear what\'s behind it.'],
     ['change', 'Sleeker main menu: slimmer mode list with a thin gold marker on the one you\'re on, the buttons in the top right joined into one bar, and key hints along the bottom.'],
