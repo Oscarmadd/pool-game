@@ -212,57 +212,41 @@ body.notips #hint.tip{display:none}
 /* With the menu up, none of the game's own buttons or readouts show over the table */
 body.home #stage>:not(canvas):not(.page):not(#matchCard):not(#setCard):not(#netCard):not(#notesCard):not(#fbCard):not(#bwCard),body.home footer{visibility:hidden}
 #home[hidden]{display:none}
-#home .htop{position:absolute;top:22px;right:26px;display:flex;gap:2px;align-items:center;padding:4px;border-radius:12px;
-  background:rgba(18,16,14,.62);border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-#home .htop button{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 13px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;
-  color:rgba(239,230,216,.8);background:transparent;border:0;border-radius:8px;transition:background .15s,color .15s}
-#home .htop button:hover{background:rgba(255,255,255,.07);color:#fff}
-#home .htop button+button:not(.signup)::before{content:"";position:absolute;left:-1px;top:11px;bottom:11px;width:1px;background:rgba(255,255,255,.08)}
-#home .htop button{position:relative}
-#home .htop button.signup{background:#f2c230;color:#1b1610;margin:0 2px}
+#home .htop{position:absolute;top:22px;right:26px;display:flex;gap:8px;align-items:center}
+#home .htop button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;
+  background:rgba(22,19,16,.72);border-color:rgba(255,255,255,.1);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#home .htop button:hover{background:rgba(42,36,29,.9);border-color:var(--brass)}
+#home .htop button.signup{background:#f2c230;border-color:#ffd95a;color:#1b1610}
 #home .htop button>svg{width:20px;height:20px;fill:none;stroke:var(--brass);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#home .htop .ico{width:38px;padding:0;justify-content:center}
+#home .htop .ico{width:40px;padding:0;justify-content:center;position:relative}
 #home .htop .avbtn{padding-left:5px;text-transform:none;letter-spacing:.02em}
-#home .htop .avbtn .av{--avs:28px}
+#home .htop .avbtn .av{--avs:30px}
 #home .hl{position:absolute;left:clamp(28px,6vw,96px);top:0;bottom:0;width:min(400px,80vw);display:flex;flex-direction:column;justify-content:center;gap:0;padding:80px 0 40px}
-#home h1{font:700 clamp(56px,6.6vw,88px)/.85 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:0 0 30px;padding-left:16px;text-shadow:0 4px 24px rgba(0,0,0,.7)}
-#home h1::after{content:"";display:block;width:56px;height:3px;margin-top:16px;background:linear-gradient(90deg,var(--brass),rgba(214,168,90,0))}
+#home h1{font:700 clamp(64px,8vw,104px)/.85 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0 0 26px;text-shadow:0 4px 24px rgba(0,0,0,.7)}
 #home .tiles,#home .hsub{display:flex;flex-direction:column;gap:2px}
-#home .hsub{margin-top:18px;padding-top:14px;border-top:1px solid;border-image:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,0)) 1}
-#home .tile,#home .hsub button{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:46px;padding:0 16px;text-align:left;
-  font:600 25px/1 "Barlow Condensed",sans-serif;letter-spacing:.07em;text-transform:uppercase;color:rgba(239,230,216,.58);
+#home .hsub{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+#home .tile,#home .hsub button{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:0 18px;text-align:left;
+  font:700 28px/1 "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:rgba(239,230,216,.72);
   background:transparent;border:0;border-radius:0;transition:color .15s,background .2s,padding .2s}
-#home .hsub button{font-size:17px;min-height:36px;letter-spacing:.1em;color:rgba(239,230,216,.45)}
+#home .hsub button{font-size:20px;min-height:40px;color:rgba(239,230,216,.55)}
 #home .tile b{font:inherit}
 #home .tile span{display:none}
-#home .tile svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.6;transition:opacity .15s,stroke .15s}
-#home .tile:hover svg,#home .tile:focus-visible svg,#home .tile.sel svg{opacity:1;stroke:var(--brass)}
-#home .tile::before,#home .hsub button::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--brass);box-shadow:0 0 10px rgba(214,168,90,.6);transform:scaleY(0);transition:transform .18s}
-#home .tile:hover,#home .tile:focus-visible,#home .tile.sel,#home .hsub button:hover,#home .hsub button:focus-visible{color:#fff;padding-left:24px;
-  background:linear-gradient(90deg,rgba(214,168,90,.16),rgba(214,168,90,.03) 55%,transparent 80%)}
+#home .tile svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+#home .tile::before,#home .hsub button::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;background:var(--brass);transform:scaleY(0);transition:transform .18s}
+#home .tile:hover,#home .tile:focus-visible,#home .tile.sel,#home .hsub button:hover,#home .hsub button:focus-visible{color:#fff;padding-left:26px;
+  background:linear-gradient(90deg,rgba(214,168,90,.28),rgba(214,168,90,.06) 70%,transparent)}
 #home .tile:hover::before,#home .tile:focus-visible::before,#home .tile.sel::before,#home .hsub button:hover::before,#home .hsub button:focus-visible::before{transform:none}
 #home .tile:focus-visible,#home .hsub button:focus-visible{outline:none}
-
-#home .tile.daily::after{content:"Today";margin-left:auto;font:600 11px/1 Barlow,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:rgba(214,168,90,.14);color:var(--brass)}
+#home .tile.daily{color:#e9c785}
+#home .tile.daily::after{content:"Today";margin-left:auto;font:600 12px/1 Barlow,sans-serif;letter-spacing:.1em;padding:4px 7px;border:1px solid rgba(214,168,90,.6);border-radius:4px;color:var(--brass)}
 #home .hsub .dot{top:50%;right:auto;left:calc(100% - 20px);margin-top:-4px}
-#homeInfo{margin:22px 0 0;min-height:3.9em;padding-left:16px;font:400 15px/1.35 Barlow,sans-serif;color:var(--dim);max-width:330px;text-shadow:0 2px 8px rgba(0,0,0,.9)}
-/* key hints along the bottom, like a console front end (keyboard and mouse only) */
-#home .hkeys{position:absolute;left:clamp(28px,6vw,96px);bottom:22px;display:flex;gap:18px;padding-left:16px;font:600 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:rgba(239,230,216,.45)}
-#home .hkeys span{display:flex;align-items:center;gap:6px}
-#home .hkeys kbd{font:600 11px/1 system-ui,sans-serif;padding:3px 6px;border:1px solid rgba(255,255,255,.25);border-bottom-width:2px;border-radius:4px;color:rgba(239,230,216,.75)}
-@media (hover:none),(max-height:640px){#home .hkeys{display:none}}
+#homeInfo{margin:22px 0 0;min-height:3.9em;padding-left:18px;font:400 15px/1.3 Barlow,sans-serif;color:var(--dim);max-width:340px;text-shadow:0 2px 8px rgba(0,0,0,.9)}
 @media(prefers-reduced-motion:reduce){#home .tile,#home .hsub button,#home .tile::before,#home .hsub button::before{transition:none}}
 /* Signed out: the Sign in buttons glow yellow so new players see they can make an account */
 button.signup{background:#f2c230;border-color:#ffd95a;color:#1b1610;box-shadow:0 0 14px rgba(242,194,48,.45)}
 button.signup:hover{background:#ffd447}
 body.home #matchCard,body.home #setCard,body.home #netCard,body.home #notesCard,body.home #fbCard{position:fixed;z-index:21}
-/* Game set-up screens from the main menu (lobby, Online games): the pool hall keeps drifting behind them like it does
-   behind the menu, under the same dark fade, and the panel sits on the left where the list was */
-body.home #matchCard,body.home #bwCard{background:linear-gradient(90deg,rgba(10,9,8,.9) 0,rgba(10,9,8,.78) 40%,rgba(10,9,8,.3) 72%,rgba(10,9,8,.12) 100%),
-    linear-gradient(180deg,rgba(10,9,8,.5) 0,rgba(10,9,8,0) 18%,rgba(10,9,8,0) 75%,rgba(10,9,8,.6) 100%);
-  grid-template-columns:minmax(0,1fr);place-items:center start;padding:24px 24px 24px clamp(28px,6vw,96px)}
-@media(max-width:900px){body.home #matchCard,body.home #bwCard{place-items:center;padding:12px}}
-body.home:has(#matchCard:not([hidden])) #home,body.home:has(#bwCard:not([hidden])) #home{visibility:hidden}
+body.home #matchCard{background:var(--bg)}
 #setCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.6);z-index:5}
 #setCard[hidden]{display:none}
 #setCard .card{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:left;width:400px;max-width:92%}
@@ -516,48 +500,41 @@ body.home:has(#matchCard:not([hidden])) #home,body.home:has(#bwCard:not([hidden]
 @media(prefers-reduced-motion:reduce){.fsw,.citem .cpic.fin::after{animation:none}}
 #matchCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.72);z-index:5;overflow:auto;touch-action:auto}
 #matchCard[hidden],#matchCard [hidden]{display:none}
-#matchCard .card,#bwCard .card{background:rgba(18,16,14,.84);border:1px solid rgba(214,168,90,.35);border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.55);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-#matchCard .card{display:flex;flex-direction:column;gap:18px;align-items:stretch;text-align:left;width:780px;max-width:100%;max-height:100%;overflow:auto;padding:24px 28px}
-#matchCard h2,#bwCard h2{font:700 44px/.9 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 3px 14px rgba(0,0,0,.6)}
+#matchCard .card{display:flex;flex-direction:column;gap:16px;align-items:stretch;text-align:left;width:760px;max-width:94%;max-height:94%;overflow:auto;padding:22px 26px}
 #matchCard .lh{display:flex;align-items:center;gap:12px}
 #matchCard h2{margin:0}
 #matchCard p{margin:0}
-#matchCard .pill{font:500 13px Barlow,sans-serif;color:var(--dim);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:2px 10px}
+#matchCard .pill{font:500 13px Barlow,sans-serif;color:var(--dim);border:1px solid var(--line);border-radius:12px;padding:2px 10px}
 #matchCard .pill.ok{color:#9fd3a9;border-color:#3f6b48}
 #matchCard .lgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px 26px}
 #matchCard .lcol{display:flex;flex-direction:column;gap:18px}
 #matchCard section{display:flex;flex-direction:column;gap:8px}
 #matchCard section[hidden]{display:none}
-#matchCard h3{display:flex;align-items:center;gap:10px;font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);margin:0}
-#matchCard h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(214,168,90,.3),transparent)}
+#matchCard h3{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin:0}
 #matchCard .lbl,#matchCard label{font-size:13px;color:var(--dim);margin-bottom:-4px}
-#matchCard input{font:500 17px Barlow,sans-serif;color:var(--ink);background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.12);border-radius:8px;min-height:44px;padding:0 12px;width:100%}
+#matchCard input{font:500 17px Barlow,sans-serif;color:var(--ink);background:#0f0d0b;border:1px solid #3d352d;border-radius:8px;min-height:44px;padding:0 12px;width:100%}
 #matchCard input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 #matchCard input[disabled]{opacity:.75}
 #matchCard input.code{font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.18em;text-transform:uppercase;text-align:center;width:110px}
-#matchCard .seg{display:flex;gap:6px;flex-wrap:wrap}#matchCard .seg button{flex:1;padding:0 10px;min-height:40px;font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
-  color:rgba(239,230,216,.72);background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:6px;transition:color .15s,background .2s,border-color .15s,box-shadow .15s}
-#matchCard .seg button:not([disabled]):hover{color:#fff;background:rgba(255,255,255,.06);border-color:rgba(214,168,90,.45)}
+#matchCard .seg{display:flex;gap:6px;flex-wrap:wrap}#matchCard .seg button{flex:1;padding:0 8px;min-height:38px;font-size:15px;white-space:nowrap}
 #matchCard #lbMode{display:grid;grid-template-columns:1fr 1fr}
 #matchCard #lbMode[hidden],#matchCard .seg[hidden],#matchCard .seg button[hidden]{display:none}
 #matchCard .seg.col{flex-direction:column}#matchCard .seg.col button{text-align:left}
-#matchCard .seg.gamesw{flex-wrap:nowrap;gap:0;margin-left:auto;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);border-radius:999px;padding:3px}
-#matchCard .seg.gamesw button{flex:none;min-height:32px;padding:0 18px;border:0;border-radius:999px;background:transparent;font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.08em}
-#matchCard .seg.gamesw button[aria-pressed=true]{background:var(--brass);color:#1a140e;box-shadow:none}
-#matchCard .seg button small{font:400 12px Barlow,sans-serif;letter-spacing:.02em;text-transform:none;color:var(--dim);margin-left:8px}
+#matchCard .seg.gamesw{flex-wrap:nowrap;gap:0;margin-left:auto;border:1px solid var(--line);border-radius:999px;padding:3px}
+#matchCard .seg.gamesw button{flex:none;min-height:32px;padding:0 18px;border:0;border-radius:999px;background:transparent;font:600 15px Barlow,sans-serif}
+#matchCard .seg.gamesw button[aria-pressed=true]{background:var(--brass);color:#1a140e}
+#matchCard .seg button small{font:400 12px Barlow,sans-serif;color:var(--dim);margin-left:6px}
 #matchCard .seg button[disabled]{opacity:.4;cursor:default}
 #matchCard .seg button[disabled][aria-pressed=true],#matchCard .swatches button[disabled][aria-pressed=true],#matchCard .tog[disabled][aria-pressed=true]{opacity:1}
-#matchCard .seg button[aria-pressed=true]{color:#fff;border-color:rgba(214,168,90,.55);background:linear-gradient(90deg,rgba(214,168,90,.3),rgba(214,168,90,.08) 75%,rgba(214,168,90,.04));box-shadow:inset 3px 0 0 var(--brass)}
+#matchCard .seg button[aria-pressed=true]{background:#342b20}
 #matchCard .seg.who button{min-height:32px;font-size:13px;padding:0 4px}
-#matchCard .seg.col button{padding-left:14px}
-#matchCard .lp{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(0,0,0,.22)}
+#matchCard .lp{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#16130f}
 #matchCard .lpn{position:relative;display:flex;align-items:center}
 #matchCard .tags{position:absolute;right:8px;display:flex;gap:4px;pointer-events:none}
 #matchCard .tags b{font:600 11px Barlow,sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:9px;background:#2a2520;color:var(--dim)}
 #matchCard .tags b.acc{color:#9fd3a9;background:#1d2b20}
 #matchCard .tags b.you{color:var(--brass);background:#30271a}
-#lbInvite{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px dashed rgba(214,168,90,.35);border-radius:10px;background:rgba(0,0,0,.18)}
+#lbInvite{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px dashed #4a4037;border-radius:10px}
 #lbCodeRow{display:flex;align-items:center;gap:12px}
 #lbCodeRow .big{font:700 40px/1 "Barlow Condensed",sans-serif;letter-spacing:.16em;color:var(--brass)}
 #lbCodeRow button{flex:1}
@@ -569,34 +546,27 @@ body.home:has(#matchCard:not([hidden])) #home,body.home:has(#bwCard:not([hidden]
 #matchCard .swatches button.locked{opacity:.55;display:grid;place-items:center}#matchCard .swatches button.locked svg{display:block}
 #matchCard #lbClothNote:empty{display:none}
 #matchCard .swatches button[hidden]{display:none!important}
-#matchCard .tog{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:10px 12px;min-height:0;font-size:16px;line-height:1.2;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:8px}
-#matchCard .tog:not([disabled]):hover{background:rgba(255,255,255,.06);border-color:rgba(214,168,90,.45)}
-#matchCard .tog[aria-pressed=true]{color:var(--ink);border-color:rgba(255,255,255,.1)}#matchCard .tog[hidden]{display:none}
+#matchCard .tog{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:10px 12px;min-height:0;font-size:16px;line-height:1.2}#matchCard .tog[hidden]{display:none}
 #matchCard .tog small{display:block;font:400 13px/1.3 Barlow,sans-serif;color:var(--dim);margin-top:3px}
 #matchCard .tog i{flex:0 0 auto;position:relative;width:34px;height:20px;margin-top:1px;border-radius:10px;background:#0c0a09;border:1px solid #4a4037;transition:background .15s}
 #matchCard .tog i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--dim);transition:transform .15s,background .15s}
 #matchCard .tog[aria-pressed=true] i{background:color-mix(in srgb,var(--brass) 35%,#0c0a09);border-color:var(--brass)}
 #matchCard .tog[aria-pressed=true] i::after{transform:translateX(14px);background:var(--brass)}
 #matchCard .tog[disabled]{opacity:.55;cursor:default}
-#matchCard .lfoot{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.08);padding-top:16px}
-#matchCard .lfoot>button,#bwCard .bwfoot>button,#bwRefresh{font-size:16px;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
-#matchCard .lfoot>button:hover,#bwCard .bwfoot>button:hover,#bwRefresh:hover{background:rgba(255,255,255,.08);border-color:var(--brass)}
+#matchCard .lfoot{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
 #matchCard .lfoot .row{display:flex;gap:8px;margin-top:6px}
 #matchCard .lfoot #matchNote{flex:1 1 200px;align-self:center}
 #matchCard .small{font-size:13px;color:var(--dim)}
 #matchCard .err{color:#ef8a6d;font-size:15px}
 #matchCard .err:empty{display:none}
-#matchCard .main,#bwCard .main,#matchCard .lfoot>button.main,#bwCard .bwfoot>button.main{background:var(--brass);border-color:#f0c46a;color:#1a140e;box-shadow:0 4px 16px rgba(214,168,90,.25)}
-#matchCard .main:not([disabled]):hover,#bwCard .main:hover,#matchCard .lfoot>button.main:not([disabled]):hover,#bwCard .bwfoot>button.main:hover{background:#e8b552;border-color:#ffd98a}
-#matchStart,#bwCreate{min-height:50px;font-size:20px!important;padding:0 26px}
-#hostBtn{font-size:18px;letter-spacing:.06em;text-transform:uppercase}
+#matchCard .main{border-color:var(--brass);color:var(--brass)}
 #matchCard .main[disabled]{opacity:.45;cursor:default}
 @media(max-width:700px){#matchCard .lgrid{grid-template-columns:1fr}}
 /* Match browser: open public games, from Supabase Realtime presence (section 9d) */
-#bwCard{position:fixed;inset:0;z-index:21;display:grid;place-items:center;background:rgba(10,8,7,.72);overflow:auto;touch-action:auto}
+#bwCard{position:fixed;inset:0;z-index:21;display:grid;place-items:center;background:var(--bg);overflow:auto;touch-action:auto}
 #bwCard[hidden],#bwCard [hidden]{display:none}
 body.home #netCard{z-index:22}
-#bwCard .card{display:flex;flex-direction:column;gap:16px;align-items:stretch;text-align:left;width:740px;max-width:100%;max-height:100%;overflow:auto;padding:24px 28px}
+#bwCard .card{display:flex;flex-direction:column;gap:14px;align-items:stretch;text-align:left;width:720px;max-width:94%;max-height:94%;overflow:auto;padding:22px 26px}
 #bwCard .bwh{display:flex;align-items:center;gap:12px}
 #bwCard h2{margin:0}
 #bwCard .small{font-size:13px;color:var(--dim)}
@@ -605,32 +575,26 @@ body.home #netCard{z-index:22}
 #bwRefresh.spin svg{animation:bwspin .6s linear}
 @keyframes bwspin{to{transform:rotate(360deg)}}
 #bwCard #lbGames{min-height:240px;max-height:46vh}
-#bwCard .bwfoot{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.08);padding-top:16px}
+#bwCard .bwfoot{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
 #bwCard .f{display:flex;flex-direction:column;gap:4px}
 #bwCard label{font-size:13px;color:var(--dim)}
-#bwCard input{font:500 17px Barlow,sans-serif;color:var(--ink);background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.12);border-radius:8px;min-height:44px;padding:0 12px;width:170px}
+#bwCard input{font:500 17px Barlow,sans-serif;color:var(--ink);background:#0f0d0b;border:1px solid #3d352d;border-radius:8px;min-height:44px;padding:0 12px;width:170px}
 #bwCard input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 #bwCard input.code{font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.18em;text-transform:uppercase;text-align:center;width:110px}
 #bwCard .row{display:flex;gap:8px}
-#bwCard .row button,#lbJoin .row button{letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
-#bwCard .row button:hover,#lbJoin .row button:hover{background:rgba(255,255,255,.08);border-color:var(--brass)}
-/* name and code on one line, Back and Create under them on the right */
-#bwCard .bwfoot .grow{flex-basis:100%;height:0}#bwBack{margin-left:auto}
 #bwCard .main{border-color:var(--brass);color:var(--brass)}
 #bwCard .err{color:#ef8a6d;font-size:15px;margin:0}
 #bwCard .err:empty{display:none}
 #lbGames{display:flex;flex-direction:column;gap:6px;overflow:auto}
-#lbGames .g{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:rgba(255,255,255,.03);transition:background .2s,border-color .15s}
-#lbGames .g:hover{background:linear-gradient(90deg,rgba(214,168,90,.16),rgba(214,168,90,.03) 75%);border-color:rgba(214,168,90,.4)}
+#lbGames .g{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border:1px solid var(--line);border-radius:10px;background:#16130f}
 #lbGames .g .sw{flex:0 0 auto;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
 #lbGames .g div{flex:1;line-height:1.25}
-#lbGames .g b{font:600 18px "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+#lbGames .g b{font:600 17px "Barlow Condensed",sans-serif}
 #lbGames .g i{font:600 10px Barlow,sans-serif;font-style:normal;letter-spacing:.03em;text-transform:uppercase;color:#9fd3a9;background:#1d2b20;border-radius:8px;padding:1px 6px;margin-left:6px;vertical-align:2px}
 #lbGames .g small{display:block;font:400 13px Barlow,sans-serif;color:var(--dim)}
-#lbGames .g button{min-height:36px;letter-spacing:.06em;text-transform:uppercase;background:rgba(0,0,0,.3);border-color:var(--brass);color:var(--brass)}
-#lbGames .g button:hover{background:var(--brass);color:#1a140e}
+#lbGames .g button{min-height:36px;border-color:var(--brass);color:var(--brass)}
 #lbGames h3.live{margin:10px 2px 0;font:600 12px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
-#lbGames .none{font-size:13px;color:var(--dim);padding:10px 12px;border:1px dashed rgba(255,255,255,.12);border-radius:8px;margin:0}
+#lbGames .none{font-size:13px;color:var(--dim);padding:10px 12px;border:1px dashed var(--line);border-radius:10px;margin:0}
 /* Table preview: shown while you hover (or tab onto) a table size in the lobby. All drawn to the same scale. */
 #lbPreview{position:fixed;z-index:30;pointer-events:none;background:var(--panel);border:1px solid #4a4037;border-radius:12px;padding:12px 14px 10px;box-shadow:0 16px 40px rgba(0,0,0,.55);width:304px}
 #lbPreview[hidden]{display:none}
@@ -869,73 +833,6 @@ svg.coin{width:18px;height:18px;flex:0 0 auto;vertical-align:-3px}
 #upd strong{color:var(--brass);font-weight:600}
 #upd button{min-height:36px;padding:0 12px;white-space:nowrap}
 #upd .go{border-color:var(--brass);color:var(--brass)}
-/* ---- HUD look for every screen a menu button opens (Settings, Patch notes, Feedback, Leaderboards, Customise, Shop,
-   Avatar, Sign in): the same dark glass, brass edge, uppercase captions and lit choices as the game set-up screen.
-   Kept together here so the older rules above stay as they were. ---- */
-/* Small panels: over the main menu the list hides and the table drifts behind a dark fade */
-body.home:has(#setCard:not([hidden])) #home,body.home:has(#notesCard:not([hidden])) #home,body.home:has(#fbCard:not([hidden])) #home,
-body.home:has(#netCard:not([hidden])) #home,body.home:has(#stage>.page:not([hidden])) #home{visibility:hidden}
-body.home #setCard,body.home #notesCard,body.home #fbCard,body.home #netCard{background:radial-gradient(ellipse at center,rgba(10,9,8,.6),rgba(10,9,8,.85) 75%)}
-#setCard .card,#notesCard .card,#fbCard .card,#netCard .card{background:rgba(18,16,14,.86);border:1px solid rgba(214,168,90,.35);border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.55);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:24px 26px}
-#setCard h2,#notesCard h2,#fbCard h2,#netCard h2{font:700 38px/.95 "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;text-align:left;margin:0 0 6px;text-shadow:0 3px 14px rgba(0,0,0,.6)}
-#setCard h3,#notesList h3{display:flex;align-items:center;gap:10px;letter-spacing:.12em}
-#setCard h3::after,#notesList h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(214,168,90,.3),transparent)}
-#fbCard label,#acctCard label{text-transform:uppercase;letter-spacing:.1em;font:600 12px "Barlow Condensed",sans-serif;color:var(--dim)}
-/* Choice buttons and tabs: glass rows, the picked one lit with the brass bar and fade */
-#setCard .seg button,#fbCard .seg button,#fbInbox .seg button,#boardCard .seg:not(.gamesw) button,#custTabs button,.avtabs button{
-  font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.07em;text-transform:uppercase;color:rgba(239,230,216,.72);
-  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:6px;transition:color .15s,background .2s,border-color .15s}
-#setCard .seg button:hover,#fbCard .seg button:hover,#fbInbox .seg button:hover,#boardCard .seg:not(.gamesw) button:hover,#custTabs button:hover,.avtabs button:hover{color:#fff;background:rgba(255,255,255,.06);border-color:rgba(214,168,90,.45)}
-#setCard .seg button[aria-pressed=true],#fbCard .seg button[aria-pressed=true],#fbInbox .seg button[aria-pressed=true],#boardCard .seg:not(.gamesw) button[aria-pressed=true],
-#custTabs button[aria-pressed=true],.avtabs button[aria-selected=true]{
-  color:#fff;border-color:rgba(214,168,90,.55);background:linear-gradient(90deg,rgba(214,168,90,.3),rgba(214,168,90,.08) 75%,rgba(214,168,90,.04));box-shadow:inset 3px 0 0 var(--brass)}
-.seg.gamesw{border-color:rgba(255,255,255,.14);background:rgba(0,0,0,.3)}
-#boardCard .seg.gamesw button{font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase}
-/* On/off switches */
-#setCard .tog{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:8px}
-#setCard .tog:hover{background:rgba(255,255,255,.06);border-color:rgba(214,168,90,.45)}
-#setCard .tog[aria-pressed=true]{border-color:rgba(255,255,255,.1)}
-/* Text boxes: dark wells */
-#fbCard textarea,#fbCard input,#acctCard input{background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.12)}
-/* Buttons: the one that finishes the panel is solid brass, the rest quiet glass in caps */
-#setClose,#notesClose,#fbCard #fbSend,#netClose,.page .main,#acctGo,#shopDaily:not([disabled]){background:var(--brass);border-color:#f0c46a;color:#1a140e;box-shadow:0 4px 16px rgba(214,168,90,.25);
-  font-size:18px;letter-spacing:.07em;text-transform:uppercase}
-#setClose:hover,#notesClose:hover,#fbCard #fbSend:hover,#netClose:hover,.page .main:not([disabled]):hover,#acctGo:hover,#shopDaily:not([disabled]):hover{background:#e8b552;border-color:#ffd98a}
-#fbClose,#copyBtn,#leaveBtn,.page .ph button:not(.main):not(.link),#fbList .top button{letter-spacing:.07em;text-transform:uppercase;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
-#fbClose:hover,#copyBtn:hover,#leaveBtn:hover,.page .ph button:not(.main):not(.link):hover,#fbList .top button:hover{background:rgba(255,255,255,.08);border-color:var(--brass)}
-#notesList li i{border-radius:999px;border-color:transparent;background:rgba(255,255,255,.06)}
-#notesList li i.new{background:rgba(214,168,90,.14);border-color:transparent}#notesList li i.fix{background:rgba(143,191,138,.12);border-color:transparent}
-/* Full pages: the last picture of the pool hall stays behind them under a dark, blurred fade (it isn't redrawn while a page is up) */
-.page{background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(80,58,30,.35) 0,rgba(43,34,25,0) 70%),rgba(10,9,8,.86)}
-/* ...that picture is a small copy taken as the page opens (pageBack), so it looks blurred without a live blur filter:
-   a full-screen backdrop-filter was worked out again on every frame anything on the page moved, and tanked the frame rate */
-#pageBack{position:fixed;inset:0;z-index:20;width:100%;height:100%;pointer-events:none;background:#0a0908}
-#pageBack[hidden]{display:none}
-.page .ph{background:rgba(18,16,14,.7);border-bottom:1px solid rgba(214,168,90,.28);box-shadow:0 6px 20px rgba(0,0,0,.3)}
-.page .ph h2{font:700 40px/1 "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;text-shadow:0 3px 14px rgba(0,0,0,.6)}
-.page .back{font-size:16px}
-#custCard .ctop{background:rgba(18,16,14,.96);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom-color:rgba(255,255,255,.08)}
-#custCard h3,#shopCard h3,#avRows h3,.scard h3{letter-spacing:.12em}
-/* Tiles and lists inside pages: glass instead of brown boxes */
-.citem,.chalkb,.scard,#fbList article,.avopt{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.09)}
-.citem:hover,.chalkb:hover,.avopt:hover{border-color:rgba(214,168,90,.45);background:rgba(255,255,255,.06)}
-.citem.on,.chalkb.on,.avopt[aria-pressed=true]{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass),0 0 18px rgba(214,168,90,.15);background:linear-gradient(180deg,rgba(214,168,90,.14),rgba(214,168,90,.03))}
-.citem .cpic{background:rgba(0,0,0,.35)}
-.citem.boxed,.avopt.boxed{border-color:color-mix(in srgb,var(--rar) 40%,rgba(255,255,255,.09))}
-#boardWrap{border-color:rgba(255,255,255,.09);background:rgba(255,255,255,.025)}
-#boardTable th,#boardTable td{border-bottom-color:rgba(255,255,255,.06)}
-#boardTable tbody tr:hover td{background:rgba(214,168,90,.06)}
-.sbox{border-color:rgba(255,255,255,.1)}.sbox.premium{border-color:rgba(150,100,230,.5)}
-/* In-game slide-out menu: the same glass and caps */
-#menu{background:rgba(18,16,14,.88);border-right:1px solid rgba(214,168,90,.3);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-#menu h3{display:flex;align-items:center;gap:10px;letter-spacing:.12em}
-#menu h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(214,168,90,.3),transparent)}
-#menu .mh h1,#menu .mh h2{text-transform:uppercase;letter-spacing:.06em}
-#menu .mrow button,#menu section>button:not(.tog){white-space:nowrap;font-size:15px;letter-spacing:.05em;text-transform:uppercase;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
-#menu .mrow button:not([disabled]):hover,#menu section>button:not(.tog):not([disabled]):hover{background:rgba(255,255,255,.08);border-color:var(--brass)}
-#menu .tog{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:8px}
-#menu select{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.12)}
 </style>
 </head>
 <body class="home">
@@ -961,7 +858,6 @@ body.home #setCard,body.home #notesCard,body.home #fbCard,body.home #netCard{bac
     <div class="hsub"><button id="homeCust" class="dotted">Customise<b id="custDot" class="dot" hidden></b></button><button id="homeShop" title="Spend your coins on boxes of tables, cues and more">Shop<b id="homeCoins"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e9b93a" stroke="#a87a1a" stroke-width="1.6"/><path d="M12 8.2v7.6" stroke="#8a5e10" stroke-width="2" stroke-linecap="round"/></svg><span id="homeCoinN">0</span></b></button></div>
     <p id="homeInfo" aria-live="polite"></p>
   </nav>
-  <div class="hkeys" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>Choose</span><span><kbd>Enter</kbd>Select</span></div>
 </div>
 <div id="stage">
   <button id="menuBtn" class="corner" aria-expanded="false" aria-controls="menu" title="Menu (Esc or M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span><kbd>Esc</kbd></button>
@@ -1910,16 +1806,6 @@ function newMatch() {
   game.history = [];
   newFrame(OPTS.brk === 'toss' ? tossBreaker() : OPTS.brk);   // the lobby can pick who breaks first
 }
-// One-off name reset (2026-12-17): a bug let a host's name stick as yours after their game, so everyone's saved
-// names are cleared once. Signed in, your account name takes over (lobbySignedIn); signed out, you type yours again.
-try {
-  if (!localStorage.getItem('pool-name-reset-1')) {
-    localStorage.removeItem('pool-name');
-    const m = JSON.parse(localStorage.getItem('pool-match') || 'null');
-    if (m && typeof m === 'object') { delete m.names; localStorage.setItem('pool-match', JSON.stringify(m)); }
-    localStorage.setItem('pool-name-reset-1', '1');
-  }
-} catch (e) {}
 try {   // names and opponents from last time, for local play
   const m = JSON.parse(localStorage.getItem('pool-match') || 'null');
   if (m) {
@@ -1965,7 +1851,6 @@ const nextView = () => (net.on && game.turn !== net.me) || cpuAt(game.turn) || g
   || (needCall() && game.call < 0) ? 'top' : 'cue';
 
 function newFrame(breaker) {
-  if (RULE.training) breaker = 0;   // training is played from your seat (it could start on seat 2, and a computer's if one was picked last match)
   net.rematch = [false, false];   // online: nobody has asked for a rematch of this one yet
   game.breaker = breaker; game.turn = breaker; game.call = -1;
   game.isBreak = !RULE.training; game.freeShot = false; game.extraVisit = false; game.over = false;
@@ -2567,27 +2452,8 @@ const stage = document.getElementById('stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
-renderer.localClippingEnabled = true;   // the cut-away in the rail when it's in the way of the cue view (updateNotch)
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 stage.prepend(renderer.domElement);
-// Behind a full page (Customise, Shop, Leaderboards...): a small, soft copy of the table as it was when the page
-// opened. Drawn once, scaled up by the browser (which blurs it), so nothing has to be blurred live.
-const pageBack = document.createElement('canvas');
-pageBack.id = 'pageBack'; pageBack.hidden = true;
-stage.append(pageBack);
-function pageBackSync() {
-  const up = !!document.querySelector('#stage>.page:not([hidden])');
-  if (up && pageBack.hidden) {
-    const src = renderer.domElement, w = Math.max(1, Math.round(src.width / 10)), h = Math.max(1, Math.round(src.height / 10));
-    try {
-      renderer.render(scene, camera);   // a fresh picture: WebGL's is only there to copy straight after a draw
-      pageBack.width = w; pageBack.height = h;
-      const g = pageBack.getContext('2d');
-      g.filter = 'blur(1px)'; g.drawImage(src, 0, 0, w, h);
-    } catch (e) {}
-  }
-  pageBack.hidden = !up;
-}
 
 const scene = new THREE.Scene();
 const tablePlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);   // the table surface, used to turn clicks into table positions
@@ -4603,8 +4469,7 @@ const stick = (() => {
 // ping), and the classic for the computer. Two people on one screen both use the one picked here.
 // A mastery finish is a material of its own (metal, gloss and a glow that moves, see finMat).
 function cueLook() {
-  // (training is always yours, even if a computer was picked for the last match)
-  const mine = net.on && !net.spec ? game.turn === net.me : !net.spec && (RULE.training || !game.cpu[game.turn]);
+  const mine = net.on && !net.spec ? game.turn === net.me : !net.spec && !game.cpu[game.turn];
   const sp = net.spec && game.players[game.turn] || {};   // spectators: the host sends both players' cues (section 9e)
   const k = mine ? cueKey : net.spec ? sp.cue || 'classic' : net.on ? net.friendCue || 'classic' : 'classic';
   const fin = mine ? finOf(k) : net.spec ? sp.fin || '' : net.on ? net.friendFin || '' : '';
@@ -4889,100 +4754,10 @@ function updateAimLine(aiming) {
 function cueFade(o) {
   const m = stick.material;
   if (cueFaded && cueFaded !== m) { cueFaded.transparent = false; cueFaded.opacity = 1; cueFaded.depthWrite = true; }   // the look changed mid-fade
-  o *= cueGhost;   // see-through while it's in the camera's way (updateGhosts)
   const see = o < 0.999;
   m.transparent = see; m.opacity = see ? Math.max(0, o) : 1; m.depthWrite = !see;
   cueFaded = see ? m : null;
   stick.castShadow = o > 0.5;   // its shadow goes once it's mostly faded
-}
-// ---- Out of the way: the camera stays low behind the white even when the cue is jacked up, so anything that
-// would block the view goes see-through instead: the cue when the camera is under it or inside it, and any
-// ball sitting between the camera and the white (or right up against the camera). Only for looks, and only
-// on this screen. Each one eases in and out, so nothing pops.
-const GHOST_CUE = 0, GHOST_BALL = 0.2;
-let cueGhost = 1;
-function setGhost(m, g) {
-  const see = g < 0.999;
-  m.transparent = see; m.opacity = see ? g : 1; m.depthWrite = !see;
-}
-function clearGhosts() {   // back to normal at once (the main menu's table)
-  cueGhost = 1; notch.on = false; notchPlanes[3].constant = 100;
-  for (const b of balls) if (b.ghost < 1) { b.ghost = 1; setGhost(b.mesh.material, 1); }
-}
-function updateGhosts(dt) {
-  const k = 1 - Math.exp(-dt * 10), C = camera.position;
-  const low = view === 'cue' && camBlend > 0.5 && !game.over;
-  // The cue: how far the camera's eye is above the cue's centre line, where the cue passes it
-  let cueWant = 1;
-  if (low && cueGroup.visible) {
-    const P = cueGroup.position, ax = Math.cos(cueGroup.rotation.y), az = -Math.sin(cueGroup.rotation.y);
-    const d = (P.x - C.x) * ax + (P.z - C.z) * az, side = Math.abs((P.x - C.x) * az - (P.z - C.z) * ax);
-    if (d > 0.05 && side < 0.25) {
-      const gap = C.y - (P.y + cueTilt.position.y + d * Math.tan(cueTiltNow));
-      cueWant = GHOST_CUE + (1 - GHOST_CUE) * smooth(0.03, 0.055, gap);
-    }
-  }
-  cueGhost += (cueWant - cueGhost) * k;
-  updateNotch(low);
-  if (Math.abs(cueWant - cueGhost) < 0.002) cueGhost = cueWant;
-  // The balls: on (or close to) the line from the camera to the white and nearer than it, or right by the camera
-  const wx = cue.x - C.x, wy = cue.r - C.y, wz = cue.z - C.z, ww = wx * wx + wy * wy + wz * wz;
-  for (const b of balls) {
-    if (b === cue) continue;
-    let want = 1;
-    if (low && state === 'aim' && !b.potted && !cue.potted) {
-      const bx = b.x - C.x, by = b.r - C.y, bz = b.z - C.z;
-      const t = (bx * wx + by * wy + bz * wz) / ww;
-      const off = Math.hypot(bx - wx * t, by - wy * t, bz - wz * t);
-      if ((t > 0 && t < 1 && off < b.r + cue.r) || Math.hypot(bx, by, bz) < 0.15) want = GHOST_BALL;
-    }
-    const g0 = b.ghost === undefined ? 1 : b.ghost;
-    let g = g0 + (want - g0) * k;
-    if (Math.abs(want - g) < 0.002) g = want;
-    b.ghost = g;
-    if (g !== g0 || g < 1) setGhost(b.mesh.material, g);
-  }
-}
-// The rail and cushion behind the white: with the camera this low, a white near the cushion sinks behind them. Then a
-// slot is cut out of them along the aim line, between the white and the camera, so you can see the whole ball. It's done
-// with clipping planes on the table's materials (everything but the cloth and the pocket holes): a piece is cut only
-// where it's behind the white, within NOTCH_W of the aim line and between the cloth and NOTCH_TOP, so the lamp,
-// legs and the rest of the table stay. Switched off by moving the top plane below the floor.
-const NOTCH_W = 0.13, NOTCH_TOP = 0.12;
-const notchPlanes = [0, 1, 2, 3, 4].map(() => new THREE.Plane());
-const notch = { on: false, x: 0, z: 0, ax: 1, az: 0, camX: 0, camZ: 0 };
-const tmpN = new THREE.Vector3(), tmpQ = new THREE.Vector3();
-function notchBlocked(C) {
-  // does the line from the camera to the lower part of the white pass through the cushion or the rail?
-  const W = { x: cue.x, y: cue.r * 0.35, z: cue.z };
-  for (let t = 0.02; t < 1; t += 0.01) {
-    const x = W.x + (C.x - W.x) * t, y = W.y + (C.y - W.y) * t, z = W.z + (C.z - W.z) * t, ax = Math.abs(x), az = Math.abs(z);
-    if (ax > CA + RAIL || az > CB + RAIL) break;              // past the table
-    if ((ax > HX || az > HZ) && y < RAIL_TOP + 0.004) return true;
-  }
-  return false;
-}
-function updateNotch(low) {
-  const C = camera.position;
-  if (low && state === 'aim' && !cue.potted && glideT >= 1) {
-    notch.on = notchBlocked(C);
-    if (notch.on) Object.assign(notch, { x: cue.x, z: cue.z, ax: aim.x, az: aim.z, camX: C.x, camZ: C.z });
-  } else if (notch.on && (!low || Math.hypot(C.x - notch.camX, C.z - notch.camZ) > 0.03)) notch.on = false;   // keep it through the shot until the camera moves off
-  const [back, right, left, top, bottom] = notchPlanes;
-  const sx = notch.az, sz = -notch.ax;   // across the aim
-  tmpQ.set(notch.x - notch.ax * (cue.r + 0.002), 0, notch.z - notch.az * (cue.r + 0.002));
-  back.setFromNormalAndCoplanarPoint(tmpN.set(notch.ax, 0, notch.az), tmpQ);
-  right.setFromNormalAndCoplanarPoint(tmpN.set(sx, 0, sz), tmpQ.clone().add(new THREE.Vector3(sx * NOTCH_W, 0, sz * NOTCH_W)));
-  left.setFromNormalAndCoplanarPoint(tmpN.set(-sx, 0, -sz), tmpQ.clone().add(new THREE.Vector3(-sx * NOTCH_W, 0, -sz * NOTCH_W)));
-  top.set(tmpN.set(0, 1, 0), notch.on ? -NOTCH_TOP : 100);   // off: nothing is under -100 m, so nothing is cut
-  bottom.set(tmpN.set(0, -1, 0), -0.003);                     // keeps the top of the wooden body under the rail
-  tableGroup.traverse(o => {
-    if (!o.material || o.material === feltMat || o.material === holeMat) return;
-    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
-      if (m.clippingPlanes === notchPlanes) continue;
-      m.clippingPlanes = notchPlanes; m.clipIntersection = true; m.needsUpdate = true;
-    }
-  });
 }
 // Put the cue on the white at (x, z), pointing along (ax, az), with the tip at spin spot (sx, sy).
 // Returns how far back along the cue's line the ball's surface is, so the tip rests just off it whatever the angle.
@@ -6013,18 +5788,33 @@ function updateTopPose(dt = 0) {
   topPose.look.set(0, 0, 0).addScaledVector(topPose.up, shift);
 }
 
+const BACK = 0.62, BACK_MIN = 0.32;   // metres behind the white: normally, and the closest it slides in over a raised cue
 function updateCuePose() {
   // Low behind the cue ball, eyes just above the cue, looking along the aim line
-  const back = 0.62, ahead = 0.9;
-  // It stays this low even when the cue is jacked up over a rail or a ball: the cue (and any ball between
-  // the camera and the white) goes see-through instead of the camera rising over it (see updateGhosts).
+  const ahead = 0.9, EYE = 0.16, OVER = 0.03;
+  // If the cue is jacked up over a cushion or a ball, the camera slides in along the aim towards the white (down
+  // to BACK_MIN) rather than climbing, riding just over the cue (OVER), so it stays about as low as a normal shot
+  // and still looks down the cue at the ball. Only past that does it have to rise. It moves in and up, never turns.
+  const lift = Math.tan(cueTiltNow), pivot = cuePivotY() - cue.r;
+  const back = Math.min(BACK, Math.max(BACK_MIN, (EYE - OVER - pivot) / lift));
   // The player can also lift or lower their eye line a little (viewLift, see below): that only moves the
-  // camera, never the aim or the shot.
-  viewLiftMin = -1;
-  const height = 0.16 + viewLift * (viewLift > 0 ? VIEW_UP : VIEW_DOWN);
+  // camera, never the aim or the shot. It's added on top of the rise over a jacked-up cue, so raising the
+  // view always responds straight away; lowering it never takes the camera below what the cue needs.
+  const clear = pivot + back * lift + OVER;
+  const base = Math.max(EYE, clear);
+  // how far down the view can actually go right now (none at all while the cue is jacked up)
+  viewLiftMin = Math.max(-1, Math.min(0, (clear - base) / VIEW_DOWN));
+  const height = Math.max(clear, base + viewLift * (viewLift > 0 ? VIEW_UP : VIEW_DOWN));
   const bk = back - pushNow * PUSH_IN;   // optional push-in: straight forward along the aim, never a turn
   cuePose.pos.set(cue.x - aim.x * bk, cue.r + height, cue.z - aim.z * bk);
-  cuePose.look.set(cue.x + aim.x * ahead, 0, cue.z + aim.z * ahead);
+  // Look down at a point on the cloth ahead. When the camera has slid in or risen over a raised cue, tip the view down
+  // by just as much more as it takes to keep the white at the same spot on screen as on a normal shot (on a normal
+  // shot this comes out exactly at "ahead" past the white).
+  const hN = EYE + viewLift * (viewLift > 0 ? VIEW_UP : VIEW_DOWN), bk0 = BACK - pushNow * PUSH_IN;
+  const below = Math.atan(hN / bk0) - Math.atan((hN + cue.r) / (bk0 + ahead));   // how far below the middle the white sits
+  const pitch = Math.max(0.02, Math.atan(height / bk) - below);
+  const far = (cue.r + height) / Math.tan(pitch) - bk;
+  cuePose.look.set(cue.x + aim.x * far, 0, cue.z + aim.z * far);
   cuePose.fov = camera.aspect < 0.9 ? 64 : 50;   // a bit wider on a phone
 }
 
@@ -6451,7 +6241,6 @@ function viewChanged() {
   const v = viewNums; v.length = 0; fadeNums.length = 0;
   const gl = renderer.getContext();
   v.push(gl.drawingBufferWidth, gl.drawingBufferHeight, ...camera.matrixWorld.elements, ...camera.projectionMatrix.elements);
-  for (const pl of notchPlanes) v.push(pl.normal.x, pl.normal.z, pl.constant);   // the cut-away in the rail (updateNotch)
   (function walk(o) {
     if (!o.visible) return;
     v.push(o.id, ...o.matrixWorld.elements);
@@ -6470,7 +6259,6 @@ function viewChanged() {
 // and back). It only slides sideways: it never turns, tilts or zooms. Still if the system asks for less motion.
 const HOME_DRIFT = 0.55, HOME_PERIOD = 50, homeStill = matchMedia('(prefers-reduced-motion: reduce)');
 function homeCam(now) {
-  if (notch.on || cueGhost < 1 || balls.some(b => b.ghost < 1)) clearGhosts();
   const x = homeStill.matches ? 0 : Math.sin(now / 1000 * 2 * Math.PI / HOME_PERIOD) * HOME_DRIFT;
   camera.up.set(0, 1, 0);
   camera.position.set(x, 0.52, 2.0);
@@ -6565,7 +6353,6 @@ function frame(now) {
   cueLook();
   updateAimVisuals();
   updateCamera(dt);
-  updateGhosts(dt);
   updateHand(dt);
   updateFxVisuals(dt);
   callDraw(now);
@@ -6578,9 +6365,8 @@ function frame(now) {
   const atHome = document.body.classList.contains('home');
   if (atHome) homeCam(now);
   // On the main menu the table is drawn behind it, at most 30 times a second (the camera drifts slowly, so that's
-  // plenty). Nothing is drawn while a full page (account, leaderboards, customise...) covers everything, in a game too:
-  // the page shows a still copy of the table instead (pageBack)
-  if (pageBack.hidden && (!atHome || (!homeEl.hidden && now - lastDraw >= 32))) {
+  // plenty), and not at all while a full page (account, leaderboards, customise...) covers everything
+  if (!atHome || (!homeEl.hidden && !document.querySelector('#stage>.page:not([hidden])') && now - lastDraw >= 32)) {
     const change = viewChanged();
     if (change === 2 || (change === 1 && now - lastDraw >= PULSE_EVERY - 4) || now - lastDraw > REDRAW_EVERY) {
       if (shadowsChanged()) renderer.shadowMap.needsUpdate = true;
@@ -6975,11 +6761,7 @@ async function joinGame(code) {
   const connect = () => attach(peerConnect());
   peer.on('open', () => {
     if (net.connected) return;   // just a blip with the broker; our game connection is fine
-    if (!net.on) {
-      // The host's names (theirs as player 1) replace yours while you're their guest: keep yours to put back (guestRestore)
-      net.guestKeep = { names: game.players.map(p => p.name), cpu: [...game.cpu] };
-      Object.assign(net, { on: true, host: false, me: 1, connected: false, started: false, seq: 0 });
-    }
+    if (!net.on) Object.assign(net, { on: true, host: false, me: 1, connected: false, started: false, seq: 0 });
     connect();
   });
   peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => { if (!peer.destroyed && peer.disconnected) peer.reconnect(); }, 1500); });
@@ -7052,7 +6834,6 @@ function leaveOnline(tell) {
     homeShow(true);
     return;
   }
-  guestRestore();
   lobbyLeft(wasGuest);
   browseAdvert();
   updateUI();
@@ -7094,7 +6875,6 @@ function netFail(msg) {
   const peer = net.peer; net.peer = null;
   if (peer) { try { peer.destroy(); } catch (e) {} }
   Object.assign(net, { on: false, host: false, connected: false, started: false, pending: false });
-  guestRestore();
   specCloseAll();
   hideCard();
   lobbyStatus('');
@@ -7216,10 +6996,6 @@ function attachSpec(conn) {
     if (!m || typeof m !== 'object' || !net.specs.includes(s)) return;
     if (m.t === 'hello') {
       s.name = cleanName(m.name, 'Someone');
-      // A spectator never shows under a player's name (or another spectator's): theirs gets a number, like a guest's does
-      const taken = n => [lobbyMyName(), net.friend, ...net.specs.filter(o => o !== s && o.ready).map(o => o.name)]
-        .some(t => t && t.toLowerCase() === n.toLowerCase());
-      if (taken(s.name)) { const b = s.name.slice(0, 14); let i = 2; while (taken(b + ' ' + i) && i < 99) i++; s.name = b + ' ' + i; }
       s.ready = true;
       try { conn.send({ t: 'ver', v: BUILD, name: lobbyMyName() }); } catch (e) {}   // section 15: a spectator on an old page gets told to refresh
       try { conn.send(fullState()); } catch (e) {}   // mid-shot, the shot's result brings them up to date
@@ -7316,14 +7092,6 @@ async function watchGame(code) {
     watchFail(err2.type === 'peer-unavailable' ? 'No game found with code ' + code + '. It may have finished.' : "Couldn't reach the online service. Try again in a moment.");
   });
   setTimeout(() => { if (net.peer === peer && !net.started) watchFail("Couldn't connect to that game. One of your networks may be blocking direct connections."); }, 20000);
-}
-// Done being someone's guest: your own names come back. Without this the host's name stayed as player 1, and the
-// next local or Vs CPU game (or Create game) took it as yours, so you went on to join and watch games under it.
-function guestRestore() {
-  const k = net.guestKeep; net.guestKeep = null;
-  if (!k) return;
-  game.players.forEach((p, i) => { p.name = k.names[i]; p.frames = 0; p.group = null; delete p.cue; delete p.fin; delete p.chalk; });
-  game.cpu = k.cpu;
 }
 // Done watching: your own player names (and computer opponents) come back, so the players' names never stick to you
 function specRestore() {
@@ -11171,8 +10939,6 @@ setTimeout(() => updCheck(true), 10000);   // a page the browser had cached find
 // same rules as the stats: frames against the computer or online (never two people on one screen, never free play
 // or a frame the admin panel spoiled), and training shots. What you've picked is kept in this browser.
 const chal = { lastKey: '', prev: null };
-// Any full page opening or closing swaps the still copy of the table behind it in and out (pageBack)
-{ const mo = new MutationObserver(pageBackSync); for (const pg of document.querySelectorAll('#stage>.page')) mo.observe(pg, { attributes: true, attributeFilter: ['hidden'] }); }
 const custEl = id => document.getElementById(id);
 // Has your account's progress come in yet? (until then a saved pick isn't taken away)
 const chalKnown = () => !acctOn() || (acct.ready && (!acct.user || !!acct.stats));
