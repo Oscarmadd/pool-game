@@ -4,7 +4,6 @@
 window.PATCH_NOTES = [
   { date: '2026-12-17', notes: [
     ['new', 'New venue: the Arena. Play under TV lights on a sleek black tournament table, with a purple-lit stage, advertising boards round it and a crowd in the stands. The old pool hall is still there: Settings → Venue → Bar.'],
-    ['new', 'Graphics setting (Settings → Graphics). High gives lights and shiny highlights a soft glow and darkens the corners a touch. Low draws the table the old way, for older computers.'],
     ['change', 'With the white near a cushion, the cue now only lifts a little to get over it, like in the pro sims, so the view stays low and further back, looking over the rail at the ball, instead of moving in close.'],
     ['fix', 'The cue view no longer lurches in close to the white when you aim past a ball right behind it. It now moves in less far and eases there gently.'],
     ['change', 'When the cue has to be raised over a cushion or a ball, the view no longer climbs high above the table. It slides in closer to the white and rides just over the cue, so you still look down the cue at the ball. The cue also sits only just high enough to clear what\'s behind it.'],

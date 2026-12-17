@@ -1031,9 +1031,6 @@ body.home #setCard,body.home #notesCard,body.home #fbCard,body.home #netCard{bac
     <h3>Venue</h3>
     <div class="seg" id="venueSeg" role="group" aria-label="Venue"><button data-v="arena">Arena</button><button data-v="bar">Bar</button></div>
     <p class="note">Where you play: a tournament arena with the sleek black table, or the old pool hall with the wooden one. Just on your screen.</p>
-    <h3>Graphics</h3>
-    <div class="seg" id="gfxSeg" role="group" aria-label="Graphics quality"><button data-g="high">High</button><button data-g="low">Low</button></div>
-    <p class="note">High adds a soft glow round lights and shiny highlights. Low is lighter on an older computer.</p>
     <h3>Frame rate cap</h3>
     <div class="seg" id="fpsSeg" role="group" aria-label="Frame rate cap"><button data-fps="30">30</button><button data-fps="60">60</button><button data-fps="120">120</button><button data-fps="0">No cap</button></div>
     <p class="note">Most frames drawn per second. Lower uses less CPU and battery; shots play out the same either way.</p>
@@ -1684,12 +1681,11 @@ const CHALKS = { blue: { name: 'Blue', rgb: [52, 92, 150] }, green: { name: 'Gre
                  gold: { name: 'Gold', rgb: [226, 180, 60], box: 3 } };
 let chalkKey = 'blue';
 try { const c = localStorage.getItem('pool-chalk'); if (CHALKS[c]) chalkKey = c; } catch (e) {}
-// Where the table stands (Settings → Graphics), just on your own screen: 'arena' is a TV tournament stage with the sleek
-// black tournament table (section 2c), 'bar' the old pool hall with the wooden table. gfxHigh: the glow round bright
-// lights and highlights (section 2b); Low draws the table straight to the screen as before.
+// Where the table stands (Settings → Venue), just on your own screen: 'arena' is a TV tournament stage with the sleek
+// black tournament table (section 2c), 'bar' the old pool hall with the wooden table.
 const VENUES = ['arena', 'bar'];
-let venue = 'arena', gfxHigh = true;
-try { const v = localStorage.getItem('pool-venue'); if (VENUES.includes(v)) venue = v; gfxHigh = localStorage.getItem('pool-gfx') !== 'low'; } catch (e) {}
+let venue = 'arena';
+try { const v = localStorage.getItem('pool-venue'); if (VENUES.includes(v)) venue = v; } catch (e) {}
 const proTable = () => venue === 'arena';
 // How rare a box item is (section 16b)
 const RARITY = [{ name: 'Common', col: '#b8c2cc' }, { name: 'Rare', col: '#4aa3ff' }, { name: 'Epic', col: '#b46cff' }, { name: 'Legendary', col: '#ffb52e' }];
@@ -2694,7 +2690,7 @@ function envMapFor(v) {
   }
   return envMaps[v];
 }
-// A screen-filling triangle pair for copying and post-processing (section 2b uses it too)
+// A screen-filling pair of triangles, for copying one venue's reflection map into roomEnv
 const quadScene = new THREE.Scene(), quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null);
 quad.frustumCulled = false; quadScene.add(quad);
@@ -2717,95 +2713,8 @@ function envShow(v) {
 }
 envShow('bar');
 
-// ================================================================
-// 2b. GLOW (Settings → Graphics: High). The table is drawn into an off-screen picture first, exactly as it would be
-// on screen (same colours, same blending), instead of straight to the screen. Its brightest parts (a lamp panel, the
-// shine on a ball or on the lacquer) are copied out, blurred over a chain of ever smaller copies (each a quarter the
-// size of the one before, so it's cheap) and added back as a soft glow, with a faint darkening towards the corners.
-// Low, or a browser without WebGL 2, draws straight to the screen as before. drawScene is the one place that draws.
-// ================================================================
-const post = { ok: null, w: 0, h: 0, main: null, mips: [] };
-const BLOOM = { threshold: 0.9, knee: 0.07, strength: 0.7, levels: 5 };
-const postFS = (body, extra = '') => new THREE.ShaderMaterial({ vertexShader: QUAD_VS, depthTest: false, depthWrite: false,
-  uniforms: { src: { value: null }, px: { value: new THREE.Vector2() }, base: { value: null }, glow: { value: BLOOM.strength },
-              th: { value: BLOOM.threshold }, knee: { value: BLOOM.knee } },
-  fragmentShader: `uniform sampler2D src; uniform sampler2D base; uniform vec2 px; uniform float glow, th, knee; varying vec2 vUv;\n${extra}\nvoid main() {\n${body}\n}` });
-// bright parts only, averaged down to half size (four taps at once thanks to the linear filtering). The picture is
-// already in screen colours, so "bright" means close to white: only real highlights and lights get past this.
-const bloomPre = postFS(`
-  vec3 c = (texture2D(src, vUv + px * vec2(-1.0, -1.0)).rgb + texture2D(src, vUv + px * vec2(1.0, -1.0)).rgb +
-            texture2D(src, vUv + px * vec2(-1.0, 1.0)).rgb + texture2D(src, vUv + px * vec2(1.0, 1.0)).rgb) * 0.25;
-  float br = dot(c, vec3(0.2126, 0.7152, 0.0722));   // brightness, not the strongest colour: a yellow ball mustn't glow
-  gl_FragColor = vec4(c * smoothstep(th, th + knee, br), 1.0);`);
-// dual-filter blur: down (5 taps) and up (8 taps), each half a texel off so the linear filtering does the rest
-const bloomDown = postFS(`
-  vec3 c = texture2D(src, vUv).rgb * 4.0;
-  c += texture2D(src, vUv - px).rgb + texture2D(src, vUv + px).rgb + texture2D(src, vUv + vec2(px.x, -px.y)).rgb + texture2D(src, vUv - vec2(px.x, -px.y)).rgb;
-  gl_FragColor = vec4(c / 8.0, 1.0);`);
-const bloomUp = postFS(`
-  vec3 c = texture2D(src, vUv + vec2(-px.x * 2.0, 0.0)).rgb + texture2D(src, vUv + vec2(px.x * 2.0, 0.0)).rgb +
-           texture2D(src, vUv + vec2(0.0, -px.y * 2.0)).rgb + texture2D(src, vUv + vec2(0.0, px.y * 2.0)).rgb;
-  c += (texture2D(src, vUv + px).rgb + texture2D(src, vUv - px).rgb + texture2D(src, vUv + vec2(px.x, -px.y)).rgb + texture2D(src, vUv - vec2(px.x, -px.y)).rgb) * 2.0;
-  gl_FragColor = vec4(c / 12.0, 1.0);`);
-bloomUp.blending = THREE.AdditiveBlending; bloomUp.transparent = true;   // each level adds onto the bigger one below it
-const bloomOut = postFS(`
-  vec3 c = texture2D(base, vUv).rgb + texture2D(src, vUv).rgb * glow;
-  vec2 d = vUv - 0.5; c *= 1.0 - 0.2 * smoothstep(0.25, 0.75, dot(d, d) * 2.0);   // faint vignette
-  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;   // dither: no banding in the glow
-  gl_FragColor = vec4(c, 1.0);`);
-function postCan() {
-  if (post.ok === null) post.ok = !!renderer.capabilities.isWebGL2;
-  return post.ok;
-}
-function postSize(w, h) {
-  if (post.w === w && post.h === h) return;
-  postFree();
-  post.w = w; post.h = h;
-  // the glow copies keep fractions (no banding) where the browser can draw into them
-  const fl = renderer.extensions.get('EXT_color_buffer_float') ? THREE.HalfFloatType : THREE.UnsignedByteType;
-  const opt = { type: fl, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false };
-  // Screen colours, so it blends exactly as on screen. The stencil is unused: asking for it gets a 24-bit depth buffer
-  // (three.js otherwise gives 16 bits here, far too coarse from up in the overhead view: the diamonds flickered under the rail)
-  post.main = new THREE.WebGLMultisampleRenderTarget(w, h, { format: THREE.RGBAFormat, encoding: THREE.sRGBEncoding, stencilBuffer: true });
-  post.main.samples = 4;
-  post.mips = [];
-  for (let i = 1, mw = w, mh = h; i <= BLOOM.levels; i++) {
-    mw = Math.max(1, mw >> 1); mh = Math.max(1, mh >> 1);
-    post.mips.push(new THREE.WebGLRenderTarget(mw, mh, opt));
-  }
-}
-// Low: hand back the memory the off-screen pictures took
-function postFree() {
-  if (post.main) post.main.dispose();
-  for (const m of post.mips) m.dispose();
-  post.main = null; post.mips = []; post.w = post.h = 0;
-}
-const postBuf = new THREE.Vector2();
-function drawScene() {
-  if (!gfxHigh || !postCan()) { renderer.render(scene, camera); return; }
-  renderer.getDrawingBufferSize(postBuf);
-  postSize(postBuf.x, postBuf.y);
-  renderer.setRenderTarget(post.main);
-  renderer.render(scene, camera);
-  const ac = renderer.autoClear;
-  renderer.autoClear = false;
-  // bright parts down to half size, then smaller and smaller
-  let src = post.main;
-  for (let i = 0; i < post.mips.length; i++) {
-    const m = i ? bloomDown : bloomPre, dst = post.mips[i];
-    m.uniforms.src.value = src.texture; m.uniforms.px.value.set((i ? 0.5 : 1) / src.width, (i ? 0.5 : 1) / src.height);
-    quadPass(m, dst);
-    src = dst;
-  }
-  // and back up, each level adding its blur onto the next bigger one
-  for (let i = post.mips.length - 1; i > 0; i--) {
-    bloomUp.uniforms.src.value = post.mips[i].texture; bloomUp.uniforms.px.value.set(0.5 / post.mips[i].width, 0.5 / post.mips[i].height);
-    quadPass(bloomUp, post.mips[i - 1]);
-  }
-  bloomOut.uniforms.base.value = post.main.texture; bloomOut.uniforms.src.value = post.mips[0].texture;
-  quadPass(bloomOut, null);
-  renderer.autoClear = ac;
-}
+// The one place the table is drawn (the screen path; a glow pass was tried in PR #149 and cost too many frames)
+function drawScene() { renderer.render(scene, camera); }
 
 // --- Procedural textures (drawn on a canvas, so no image files needed) ---
 function canvasTexture(w, h, draw, repeat) {
@@ -6337,24 +6246,16 @@ fpsSeg.addEventListener('click', e => {
   fpsCap = +b.dataset.fps; showFps();
   try { localStorage.setItem('pool-fps', fpsCap); } catch (e) {}
 });
-// Venue and graphics quality (remembered in this browser; sections 2b and 2c)
-const venueSeg = document.getElementById('venueSeg'), gfxSeg = document.getElementById('gfxSeg');
+// Venue (remembered in this browser; section 2c)
+const venueSeg = document.getElementById('venueSeg');
 function showGfx() {
   for (const b of venueSeg.children) b.setAttribute('aria-pressed', b.dataset.v === venue);
-  for (const b of gfxSeg.children) b.setAttribute('aria-pressed', (b.dataset.g === 'high') === gfxHigh);
 }
 showGfx();
 venueSeg.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.dataset.v === venue) return;
   useVenue(b.dataset.v); showGfx();
   try { localStorage.setItem('pool-venue', venue); } catch (e) {}
-});
-gfxSeg.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  gfxHigh = b.dataset.g === 'high'; showGfx();
-  if (!gfxHigh) postFree();
-  lastDraw = -1e9;   // nothing in the scene changed, so draw again now rather than at the next safety redraw
-  try { localStorage.setItem('pool-gfx', gfxHigh ? 'high' : 'low'); } catch (e) {}
 });
 
 // ================================================================
