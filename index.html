@@ -212,41 +212,57 @@ body.notips #hint.tip{display:none}
 /* With the menu up, none of the game's own buttons or readouts show over the table */
 body.home #stage>:not(canvas):not(.page):not(#matchCard):not(#setCard):not(#netCard):not(#notesCard):not(#fbCard):not(#bwCard),body.home footer{visibility:hidden}
 #home[hidden]{display:none}
-#home .htop{position:absolute;top:22px;right:26px;display:flex;gap:8px;align-items:center}
-#home .htop button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;
-  background:rgba(22,19,16,.72);border-color:rgba(255,255,255,.1);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#home .htop button:hover{background:rgba(42,36,29,.9);border-color:var(--brass)}
-#home .htop button.signup{background:#f2c230;border-color:#ffd95a;color:#1b1610}
+#home .htop{position:absolute;top:22px;right:26px;display:flex;gap:2px;align-items:center;padding:4px;border-radius:12px;
+  background:rgba(18,16,14,.62);border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#home .htop button{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 13px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;
+  color:rgba(239,230,216,.8);background:transparent;border:0;border-radius:8px;transition:background .15s,color .15s}
+#home .htop button:hover{background:rgba(255,255,255,.07);color:#fff}
+#home .htop button+button:not(.signup)::before{content:"";position:absolute;left:-1px;top:11px;bottom:11px;width:1px;background:rgba(255,255,255,.08)}
+#home .htop button{position:relative}
+#home .htop button.signup{background:#f2c230;color:#1b1610;margin:0 2px}
 #home .htop button>svg{width:20px;height:20px;fill:none;stroke:var(--brass);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#home .htop .ico{width:40px;padding:0;justify-content:center;position:relative}
+#home .htop .ico{width:38px;padding:0;justify-content:center}
 #home .htop .avbtn{padding-left:5px;text-transform:none;letter-spacing:.02em}
-#home .htop .avbtn .av{--avs:30px}
+#home .htop .avbtn .av{--avs:28px}
 #home .hl{position:absolute;left:clamp(28px,6vw,96px);top:0;bottom:0;width:min(400px,80vw);display:flex;flex-direction:column;justify-content:center;gap:0;padding:80px 0 40px}
-#home h1{font:700 clamp(64px,8vw,104px)/.85 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0 0 26px;text-shadow:0 4px 24px rgba(0,0,0,.7)}
+#home h1{font:700 clamp(56px,6.6vw,88px)/.85 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:0 0 30px;padding-left:16px;text-shadow:0 4px 24px rgba(0,0,0,.7)}
+#home h1::after{content:"";display:block;width:56px;height:3px;margin-top:16px;background:linear-gradient(90deg,var(--brass),rgba(214,168,90,0))}
 #home .tiles,#home .hsub{display:flex;flex-direction:column;gap:2px}
-#home .hsub{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
-#home .tile,#home .hsub button{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:0 18px;text-align:left;
-  font:700 28px/1 "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:rgba(239,230,216,.72);
+#home .hsub{margin-top:18px;padding-top:14px;border-top:1px solid;border-image:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,0)) 1}
+#home .tile,#home .hsub button{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:46px;padding:0 16px;text-align:left;
+  font:600 25px/1 "Barlow Condensed",sans-serif;letter-spacing:.07em;text-transform:uppercase;color:rgba(239,230,216,.58);
   background:transparent;border:0;border-radius:0;transition:color .15s,background .2s,padding .2s}
-#home .hsub button{font-size:20px;min-height:40px;color:rgba(239,230,216,.55)}
+#home .hsub button{font-size:17px;min-height:36px;letter-spacing:.1em;color:rgba(239,230,216,.45)}
 #home .tile b{font:inherit}
 #home .tile span{display:none}
-#home .tile svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
-#home .tile::before,#home .hsub button::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;background:var(--brass);transform:scaleY(0);transition:transform .18s}
-#home .tile:hover,#home .tile:focus-visible,#home .tile.sel,#home .hsub button:hover,#home .hsub button:focus-visible{color:#fff;padding-left:26px;
-  background:linear-gradient(90deg,rgba(214,168,90,.28),rgba(214,168,90,.06) 70%,transparent)}
+#home .tile svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.6;transition:opacity .15s,stroke .15s}
+#home .tile:hover svg,#home .tile:focus-visible svg,#home .tile.sel svg{opacity:1;stroke:var(--brass)}
+#home .tile::before,#home .hsub button::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--brass);box-shadow:0 0 10px rgba(214,168,90,.6);transform:scaleY(0);transition:transform .18s}
+#home .tile:hover,#home .tile:focus-visible,#home .tile.sel,#home .hsub button:hover,#home .hsub button:focus-visible{color:#fff;padding-left:24px;
+  background:linear-gradient(90deg,rgba(214,168,90,.16),rgba(214,168,90,.03) 55%,transparent 80%)}
 #home .tile:hover::before,#home .tile:focus-visible::before,#home .tile.sel::before,#home .hsub button:hover::before,#home .hsub button:focus-visible::before{transform:none}
 #home .tile:focus-visible,#home .hsub button:focus-visible{outline:none}
-#home .tile.daily{color:#e9c785}
-#home .tile.daily::after{content:"Today";margin-left:auto;font:600 12px/1 Barlow,sans-serif;letter-spacing:.1em;padding:4px 7px;border:1px solid rgba(214,168,90,.6);border-radius:4px;color:var(--brass)}
+
+#home .tile.daily::after{content:"Today";margin-left:auto;font:600 11px/1 Barlow,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:rgba(214,168,90,.14);color:var(--brass)}
 #home .hsub .dot{top:50%;right:auto;left:calc(100% - 20px);margin-top:-4px}
-#homeInfo{margin:22px 0 0;min-height:3.9em;padding-left:18px;font:400 15px/1.3 Barlow,sans-serif;color:var(--dim);max-width:340px;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+#homeInfo{margin:22px 0 0;min-height:3.9em;padding-left:16px;font:400 15px/1.35 Barlow,sans-serif;color:var(--dim);max-width:330px;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+/* key hints along the bottom, like a console front end (keyboard and mouse only) */
+#home .hkeys{position:absolute;left:clamp(28px,6vw,96px);bottom:22px;display:flex;gap:18px;padding-left:16px;font:600 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:rgba(239,230,216,.45)}
+#home .hkeys span{display:flex;align-items:center;gap:6px}
+#home .hkeys kbd{font:600 11px/1 system-ui,sans-serif;padding:3px 6px;border:1px solid rgba(255,255,255,.25);border-bottom-width:2px;border-radius:4px;color:rgba(239,230,216,.75)}
+@media (hover:none),(max-height:640px){#home .hkeys{display:none}}
 @media(prefers-reduced-motion:reduce){#home .tile,#home .hsub button,#home .tile::before,#home .hsub button::before{transition:none}}
 /* Signed out: the Sign in buttons glow yellow so new players see they can make an account */
 button.signup{background:#f2c230;border-color:#ffd95a;color:#1b1610;box-shadow:0 0 14px rgba(242,194,48,.45)}
 button.signup:hover{background:#ffd447}
 body.home #matchCard,body.home #setCard,body.home #netCard,body.home #notesCard,body.home #fbCard{position:fixed;z-index:21}
-body.home #matchCard{background:var(--bg)}
+/* Game set-up screens from the main menu (lobby, Online games): the pool hall keeps drifting behind them like it does
+   behind the menu, under the same dark fade, and the panel sits on the left where the list was */
+body.home #matchCard,body.home #bwCard{background:linear-gradient(90deg,rgba(10,9,8,.9) 0,rgba(10,9,8,.78) 40%,rgba(10,9,8,.3) 72%,rgba(10,9,8,.12) 100%),
+    linear-gradient(180deg,rgba(10,9,8,.5) 0,rgba(10,9,8,0) 18%,rgba(10,9,8,0) 75%,rgba(10,9,8,.6) 100%);
+  grid-template-columns:minmax(0,1fr);place-items:center start;padding:24px 24px 24px clamp(28px,6vw,96px)}
+@media(max-width:900px){body.home #matchCard,body.home #bwCard{place-items:center;padding:12px}}
+body.home:has(#matchCard:not([hidden])) #home,body.home:has(#bwCard:not([hidden])) #home{visibility:hidden}
 #setCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.6);z-index:5}
 #setCard[hidden]{display:none}
 #setCard .card{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:left;width:400px;max-width:92%}
@@ -500,41 +516,48 @@ body.home #matchCard{background:var(--bg)}
 @media(prefers-reduced-motion:reduce){.fsw,.citem .cpic.fin::after{animation:none}}
 #matchCard{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,8,7,.72);z-index:5;overflow:auto;touch-action:auto}
 #matchCard[hidden],#matchCard [hidden]{display:none}
-#matchCard .card{display:flex;flex-direction:column;gap:16px;align-items:stretch;text-align:left;width:760px;max-width:94%;max-height:94%;overflow:auto;padding:22px 26px}
+#matchCard .card,#bwCard .card{background:rgba(18,16,14,.84);border:1px solid rgba(214,168,90,.35);border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.55);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#matchCard .card{display:flex;flex-direction:column;gap:18px;align-items:stretch;text-align:left;width:780px;max-width:100%;max-height:100%;overflow:auto;padding:24px 28px}
+#matchCard h2,#bwCard h2{font:700 44px/.9 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 3px 14px rgba(0,0,0,.6)}
 #matchCard .lh{display:flex;align-items:center;gap:12px}
 #matchCard h2{margin:0}
 #matchCard p{margin:0}
-#matchCard .pill{font:500 13px Barlow,sans-serif;color:var(--dim);border:1px solid var(--line);border-radius:12px;padding:2px 10px}
+#matchCard .pill{font:500 13px Barlow,sans-serif;color:var(--dim);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:2px 10px}
 #matchCard .pill.ok{color:#9fd3a9;border-color:#3f6b48}
 #matchCard .lgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px 26px}
 #matchCard .lcol{display:flex;flex-direction:column;gap:18px}
 #matchCard section{display:flex;flex-direction:column;gap:8px}
 #matchCard section[hidden]{display:none}
-#matchCard h3{font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);margin:0}
+#matchCard h3{display:flex;align-items:center;gap:10px;font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);margin:0}
+#matchCard h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(214,168,90,.3),transparent)}
 #matchCard .lbl,#matchCard label{font-size:13px;color:var(--dim);margin-bottom:-4px}
-#matchCard input{font:500 17px Barlow,sans-serif;color:var(--ink);background:#0f0d0b;border:1px solid #3d352d;border-radius:8px;min-height:44px;padding:0 12px;width:100%}
+#matchCard input{font:500 17px Barlow,sans-serif;color:var(--ink);background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.12);border-radius:8px;min-height:44px;padding:0 12px;width:100%}
 #matchCard input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 #matchCard input[disabled]{opacity:.75}
 #matchCard input.code{font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.18em;text-transform:uppercase;text-align:center;width:110px}
-#matchCard .seg{display:flex;gap:6px;flex-wrap:wrap}#matchCard .seg button{flex:1;padding:0 8px;min-height:38px;font-size:15px;white-space:nowrap}
+#matchCard .seg{display:flex;gap:6px;flex-wrap:wrap}#matchCard .seg button{flex:1;padding:0 10px;min-height:40px;font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
+  color:rgba(239,230,216,.72);background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:6px;transition:color .15s,background .2s,border-color .15s,box-shadow .15s}
+#matchCard .seg button:not([disabled]):hover{color:#fff;background:rgba(255,255,255,.06);border-color:rgba(214,168,90,.45)}
 #matchCard #lbMode{display:grid;grid-template-columns:1fr 1fr}
 #matchCard #lbMode[hidden],#matchCard .seg[hidden],#matchCard .seg button[hidden]{display:none}
 #matchCard .seg.col{flex-direction:column}#matchCard .seg.col button{text-align:left}
-#matchCard .seg.gamesw{flex-wrap:nowrap;gap:0;margin-left:auto;border:1px solid var(--line);border-radius:999px;padding:3px}
-#matchCard .seg.gamesw button{flex:none;min-height:32px;padding:0 18px;border:0;border-radius:999px;background:transparent;font:600 15px Barlow,sans-serif}
-#matchCard .seg.gamesw button[aria-pressed=true]{background:var(--brass);color:#1a140e}
-#matchCard .seg button small{font:400 12px Barlow,sans-serif;color:var(--dim);margin-left:6px}
+#matchCard .seg.gamesw{flex-wrap:nowrap;gap:0;margin-left:auto;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);border-radius:999px;padding:3px}
+#matchCard .seg.gamesw button{flex:none;min-height:32px;padding:0 18px;border:0;border-radius:999px;background:transparent;font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.08em}
+#matchCard .seg.gamesw button[aria-pressed=true]{background:var(--brass);color:#1a140e;box-shadow:none}
+#matchCard .seg button small{font:400 12px Barlow,sans-serif;letter-spacing:.02em;text-transform:none;color:var(--dim);margin-left:8px}
 #matchCard .seg button[disabled]{opacity:.4;cursor:default}
 #matchCard .seg button[disabled][aria-pressed=true],#matchCard .swatches button[disabled][aria-pressed=true],#matchCard .tog[disabled][aria-pressed=true]{opacity:1}
-#matchCard .seg button[aria-pressed=true]{background:#342b20}
+#matchCard .seg button[aria-pressed=true]{color:#fff;border-color:rgba(214,168,90,.55);background:linear-gradient(90deg,rgba(214,168,90,.3),rgba(214,168,90,.08) 75%,rgba(214,168,90,.04));box-shadow:inset 3px 0 0 var(--brass)}
 #matchCard .seg.who button{min-height:32px;font-size:13px;padding:0 4px}
-#matchCard .lp{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#16130f}
+#matchCard .seg.col button{padding-left:14px}
+#matchCard .lp{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid rgba(255,255,255,.08);border-radius:10px;background:rgba(0,0,0,.22)}
 #matchCard .lpn{position:relative;display:flex;align-items:center}
 #matchCard .tags{position:absolute;right:8px;display:flex;gap:4px;pointer-events:none}
 #matchCard .tags b{font:600 11px Barlow,sans-serif;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:9px;background:#2a2520;color:var(--dim)}
 #matchCard .tags b.acc{color:#9fd3a9;background:#1d2b20}
 #matchCard .tags b.you{color:var(--brass);background:#30271a}
-#lbInvite{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px dashed #4a4037;border-radius:10px}
+#lbInvite{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px dashed rgba(214,168,90,.35);border-radius:10px;background:rgba(0,0,0,.18)}
 #lbCodeRow{display:flex;align-items:center;gap:12px}
 #lbCodeRow .big{font:700 40px/1 "Barlow Condensed",sans-serif;letter-spacing:.16em;color:var(--brass)}
 #lbCodeRow button{flex:1}
@@ -546,27 +569,34 @@ body.home #matchCard{background:var(--bg)}
 #matchCard .swatches button.locked{opacity:.55;display:grid;place-items:center}#matchCard .swatches button.locked svg{display:block}
 #matchCard #lbClothNote:empty{display:none}
 #matchCard .swatches button[hidden]{display:none!important}
-#matchCard .tog{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:10px 12px;min-height:0;font-size:16px;line-height:1.2}#matchCard .tog[hidden]{display:none}
+#matchCard .tog{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:10px 12px;min-height:0;font-size:16px;line-height:1.2;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:8px}
+#matchCard .tog:not([disabled]):hover{background:rgba(255,255,255,.06);border-color:rgba(214,168,90,.45)}
+#matchCard .tog[aria-pressed=true]{color:var(--ink);border-color:rgba(255,255,255,.1)}#matchCard .tog[hidden]{display:none}
 #matchCard .tog small{display:block;font:400 13px/1.3 Barlow,sans-serif;color:var(--dim);margin-top:3px}
 #matchCard .tog i{flex:0 0 auto;position:relative;width:34px;height:20px;margin-top:1px;border-radius:10px;background:#0c0a09;border:1px solid #4a4037;transition:background .15s}
 #matchCard .tog i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--dim);transition:transform .15s,background .15s}
 #matchCard .tog[aria-pressed=true] i{background:color-mix(in srgb,var(--brass) 35%,#0c0a09);border-color:var(--brass)}
 #matchCard .tog[aria-pressed=true] i::after{transform:translateX(14px);background:var(--brass)}
 #matchCard .tog[disabled]{opacity:.55;cursor:default}
-#matchCard .lfoot{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+#matchCard .lfoot{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.08);padding-top:16px}
+#matchCard .lfoot>button,#bwCard .bwfoot>button,#bwRefresh{font-size:16px;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
+#matchCard .lfoot>button:hover,#bwCard .bwfoot>button:hover,#bwRefresh:hover{background:rgba(255,255,255,.08);border-color:var(--brass)}
 #matchCard .lfoot .row{display:flex;gap:8px;margin-top:6px}
 #matchCard .lfoot #matchNote{flex:1 1 200px;align-self:center}
 #matchCard .small{font-size:13px;color:var(--dim)}
 #matchCard .err{color:#ef8a6d;font-size:15px}
 #matchCard .err:empty{display:none}
-#matchCard .main{border-color:var(--brass);color:var(--brass)}
+#matchCard .main,#bwCard .main,#matchCard .lfoot>button.main,#bwCard .bwfoot>button.main{background:var(--brass);border-color:#f0c46a;color:#1a140e;box-shadow:0 4px 16px rgba(214,168,90,.25)}
+#matchCard .main:not([disabled]):hover,#bwCard .main:hover,#matchCard .lfoot>button.main:not([disabled]):hover,#bwCard .bwfoot>button.main:hover{background:#e8b552;border-color:#ffd98a}
+#matchStart,#bwCreate{min-height:50px;font-size:20px!important;padding:0 26px}
+#hostBtn{font-size:18px;letter-spacing:.06em;text-transform:uppercase}
 #matchCard .main[disabled]{opacity:.45;cursor:default}
 @media(max-width:700px){#matchCard .lgrid{grid-template-columns:1fr}}
 /* Match browser: open public games, from Supabase Realtime presence (section 9d) */
-#bwCard{position:fixed;inset:0;z-index:21;display:grid;place-items:center;background:var(--bg);overflow:auto;touch-action:auto}
+#bwCard{position:fixed;inset:0;z-index:21;display:grid;place-items:center;background:rgba(10,8,7,.72);overflow:auto;touch-action:auto}
 #bwCard[hidden],#bwCard [hidden]{display:none}
 body.home #netCard{z-index:22}
-#bwCard .card{display:flex;flex-direction:column;gap:14px;align-items:stretch;text-align:left;width:720px;max-width:94%;max-height:94%;overflow:auto;padding:22px 26px}
+#bwCard .card{display:flex;flex-direction:column;gap:16px;align-items:stretch;text-align:left;width:740px;max-width:100%;max-height:100%;overflow:auto;padding:24px 28px}
 #bwCard .bwh{display:flex;align-items:center;gap:12px}
 #bwCard h2{margin:0}
 #bwCard .small{font-size:13px;color:var(--dim)}
@@ -575,26 +605,32 @@ body.home #netCard{z-index:22}
 #bwRefresh.spin svg{animation:bwspin .6s linear}
 @keyframes bwspin{to{transform:rotate(360deg)}}
 #bwCard #lbGames{min-height:240px;max-height:46vh}
-#bwCard .bwfoot{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+#bwCard .bwfoot{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.08);padding-top:16px}
 #bwCard .f{display:flex;flex-direction:column;gap:4px}
 #bwCard label{font-size:13px;color:var(--dim)}
-#bwCard input{font:500 17px Barlow,sans-serif;color:var(--ink);background:#0f0d0b;border:1px solid #3d352d;border-radius:8px;min-height:44px;padding:0 12px;width:170px}
+#bwCard input{font:500 17px Barlow,sans-serif;color:var(--ink);background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.12);border-radius:8px;min-height:44px;padding:0 12px;width:170px}
 #bwCard input:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 #bwCard input.code{font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.18em;text-transform:uppercase;text-align:center;width:110px}
 #bwCard .row{display:flex;gap:8px}
+#bwCard .row button,#lbJoin .row button{letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
+#bwCard .row button:hover,#lbJoin .row button:hover{background:rgba(255,255,255,.08);border-color:var(--brass)}
+/* name and code on one line, Back and Create under them on the right */
+#bwCard .bwfoot .grow{flex-basis:100%;height:0}#bwBack{margin-left:auto}
 #bwCard .main{border-color:var(--brass);color:var(--brass)}
 #bwCard .err{color:#ef8a6d;font-size:15px;margin:0}
 #bwCard .err:empty{display:none}
 #lbGames{display:flex;flex-direction:column;gap:6px;overflow:auto}
-#lbGames .g{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border:1px solid var(--line);border-radius:10px;background:#16130f}
+#lbGames .g{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:rgba(255,255,255,.03);transition:background .2s,border-color .15s}
+#lbGames .g:hover{background:linear-gradient(90deg,rgba(214,168,90,.16),rgba(214,168,90,.03) 75%);border-color:rgba(214,168,90,.4)}
 #lbGames .g .sw{flex:0 0 auto;width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.4)}
 #lbGames .g div{flex:1;line-height:1.25}
-#lbGames .g b{font:600 17px "Barlow Condensed",sans-serif}
+#lbGames .g b{font:600 18px "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase}
 #lbGames .g i{font:600 10px Barlow,sans-serif;font-style:normal;letter-spacing:.03em;text-transform:uppercase;color:#9fd3a9;background:#1d2b20;border-radius:8px;padding:1px 6px;margin-left:6px;vertical-align:2px}
 #lbGames .g small{display:block;font:400 13px Barlow,sans-serif;color:var(--dim)}
-#lbGames .g button{min-height:36px;border-color:var(--brass);color:var(--brass)}
+#lbGames .g button{min-height:36px;letter-spacing:.06em;text-transform:uppercase;background:rgba(0,0,0,.3);border-color:var(--brass);color:var(--brass)}
+#lbGames .g button:hover{background:var(--brass);color:#1a140e}
 #lbGames h3.live{margin:10px 2px 0;font:600 12px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
-#lbGames .none{font-size:13px;color:var(--dim);padding:10px 12px;border:1px dashed var(--line);border-radius:10px;margin:0}
+#lbGames .none{font-size:13px;color:var(--dim);padding:10px 12px;border:1px dashed rgba(255,255,255,.12);border-radius:8px;margin:0}
 /* Table preview: shown while you hover (or tab onto) a table size in the lobby. All drawn to the same scale. */
 #lbPreview{position:fixed;z-index:30;pointer-events:none;background:var(--panel);border:1px solid #4a4037;border-radius:12px;padding:12px 14px 10px;box-shadow:0 16px 40px rgba(0,0,0,.55);width:304px}
 #lbPreview[hidden]{display:none}
@@ -833,6 +869,69 @@ svg.coin{width:18px;height:18px;flex:0 0 auto;vertical-align:-3px}
 #upd strong{color:var(--brass);font-weight:600}
 #upd button{min-height:36px;padding:0 12px;white-space:nowrap}
 #upd .go{border-color:var(--brass);color:var(--brass)}
+/* ---- HUD look for every screen a menu button opens (Settings, Patch notes, Feedback, Leaderboards, Customise, Shop,
+   Avatar, Sign in): the same dark glass, brass edge, uppercase captions and lit choices as the game set-up screen.
+   Kept together here so the older rules above stay as they were. ---- */
+/* Small panels: over the main menu the list hides and the table drifts behind a dark fade */
+body.home:has(#setCard:not([hidden])) #home,body.home:has(#notesCard:not([hidden])) #home,body.home:has(#fbCard:not([hidden])) #home,
+body.home:has(#netCard:not([hidden])) #home,body.home:has(#stage>.page:not([hidden])) #home{visibility:hidden}
+body.home #setCard,body.home #notesCard,body.home #fbCard,body.home #netCard{background:radial-gradient(ellipse at center,rgba(10,9,8,.6),rgba(10,9,8,.85) 75%)}
+#setCard .card,#notesCard .card,#fbCard .card,#netCard .card{background:rgba(18,16,14,.86);border:1px solid rgba(214,168,90,.35);border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.55);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:24px 26px}
+#setCard h2,#notesCard h2,#fbCard h2,#netCard h2{font:700 38px/.95 "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;text-align:left;margin:0 0 6px;text-shadow:0 3px 14px rgba(0,0,0,.6)}
+#setCard h3,#notesList h3{display:flex;align-items:center;gap:10px;letter-spacing:.12em}
+#setCard h3::after,#notesList h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(214,168,90,.3),transparent)}
+#fbCard label,#acctCard label{text-transform:uppercase;letter-spacing:.1em;font:600 12px "Barlow Condensed",sans-serif;color:var(--dim)}
+/* Choice buttons and tabs: glass rows, the picked one lit with the brass bar and fade */
+#setCard .seg button,#fbCard .seg button,#fbInbox .seg button,#boardCard .seg:not(.gamesw) button,#custTabs button,.avtabs button{
+  font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.07em;text-transform:uppercase;color:rgba(239,230,216,.72);
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:6px;transition:color .15s,background .2s,border-color .15s}
+#setCard .seg button:hover,#fbCard .seg button:hover,#fbInbox .seg button:hover,#boardCard .seg:not(.gamesw) button:hover,#custTabs button:hover,.avtabs button:hover{color:#fff;background:rgba(255,255,255,.06);border-color:rgba(214,168,90,.45)}
+#setCard .seg button[aria-pressed=true],#fbCard .seg button[aria-pressed=true],#fbInbox .seg button[aria-pressed=true],#boardCard .seg:not(.gamesw) button[aria-pressed=true],
+#custTabs button[aria-pressed=true],.avtabs button[aria-selected=true]{
+  color:#fff;border-color:rgba(214,168,90,.55);background:linear-gradient(90deg,rgba(214,168,90,.3),rgba(214,168,90,.08) 75%,rgba(214,168,90,.04));box-shadow:inset 3px 0 0 var(--brass)}
+.seg.gamesw{border-color:rgba(255,255,255,.14);background:rgba(0,0,0,.3)}
+#boardCard .seg.gamesw button{font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+/* On/off switches */
+#setCard .tog{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:8px}
+#setCard .tog:hover{background:rgba(255,255,255,.06);border-color:rgba(214,168,90,.45)}
+#setCard .tog[aria-pressed=true]{border-color:rgba(255,255,255,.1)}
+/* Text boxes: dark wells */
+#fbCard textarea,#fbCard input,#acctCard input{background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.12)}
+/* Buttons: the one that finishes the panel is solid brass, the rest quiet glass in caps */
+#setClose,#notesClose,#fbCard #fbSend,#netClose,.page .main,#acctGo,#shopDaily:not([disabled]){background:var(--brass);border-color:#f0c46a;color:#1a140e;box-shadow:0 4px 16px rgba(214,168,90,.25);
+  font-size:18px;letter-spacing:.07em;text-transform:uppercase}
+#setClose:hover,#notesClose:hover,#fbCard #fbSend:hover,#netClose:hover,.page .main:not([disabled]):hover,#acctGo:hover,#shopDaily:not([disabled]):hover{background:#e8b552;border-color:#ffd98a}
+#fbClose,#copyBtn,#leaveBtn,.page .ph button:not(.main):not(.link),#fbList .top button{letter-spacing:.07em;text-transform:uppercase;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
+#fbClose:hover,#copyBtn:hover,#leaveBtn:hover,.page .ph button:not(.main):not(.link):hover,#fbList .top button:hover{background:rgba(255,255,255,.08);border-color:var(--brass)}
+#notesList li i{border-radius:999px;border-color:transparent;background:rgba(255,255,255,.06)}
+#notesList li i.new{background:rgba(214,168,90,.14);border-color:transparent}#notesList li i.fix{background:rgba(143,191,138,.12);border-color:transparent}
+/* Full pages: the last picture of the pool hall stays behind them under a dark, blurred fade (it isn't redrawn while a page is up) */
+.page{background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(80,58,30,.35) 0,rgba(43,34,25,0) 70%),rgba(10,9,8,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.page .ph{background:rgba(18,16,14,.7);border-bottom:1px solid rgba(214,168,90,.28);box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.page .ph h2{font:700 40px/1 "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;text-shadow:0 3px 14px rgba(0,0,0,.6)}
+.page .back{font-size:16px}
+#custCard .ctop{background:rgba(18,16,14,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom-color:rgba(255,255,255,.08)}
+#custCard h3,#shopCard h3,#avRows h3,.scard h3{letter-spacing:.12em}
+/* Tiles and lists inside pages: glass instead of brown boxes */
+.citem,.chalkb,.scard,#fbList article,.avopt{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.09)}
+.citem:hover,.chalkb:hover,.avopt:hover{border-color:rgba(214,168,90,.45);background:rgba(255,255,255,.06)}
+.citem.on,.chalkb.on,.avopt[aria-pressed=true]{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass),0 0 18px rgba(214,168,90,.15);background:linear-gradient(180deg,rgba(214,168,90,.14),rgba(214,168,90,.03))}
+.citem .cpic{background:rgba(0,0,0,.35)}
+.citem.boxed,.avopt.boxed{border-color:color-mix(in srgb,var(--rar) 40%,rgba(255,255,255,.09))}
+#boardWrap{border-color:rgba(255,255,255,.09);background:rgba(255,255,255,.025)}
+#boardTable th,#boardTable td{border-bottom-color:rgba(255,255,255,.06)}
+#boardTable tbody tr:hover td{background:rgba(214,168,90,.06)}
+.sbox{border-color:rgba(255,255,255,.1)}.sbox.premium{border-color:rgba(150,100,230,.5)}
+/* In-game slide-out menu: the same glass and caps */
+#menu{background:rgba(18,16,14,.88);border-right:1px solid rgba(214,168,90,.3);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#menu h3{display:flex;align-items:center;gap:10px;letter-spacing:.12em}
+#menu h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(214,168,90,.3),transparent)}
+#menu .mh h1,#menu .mh h2{text-transform:uppercase;letter-spacing:.06em}
+#menu .mrow button,#menu section>button:not(.tog){white-space:nowrap;font-size:15px;letter-spacing:.05em;text-transform:uppercase;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+#menu .mrow button:not([disabled]):hover,#menu section>button:not(.tog):not([disabled]):hover{background:rgba(255,255,255,.08);border-color:var(--brass)}
+#menu .tog{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);border-radius:8px}
+#menu select{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.12)}
 </style>
 </head>
 <body class="home">
@@ -858,6 +957,7 @@ svg.coin{width:18px;height:18px;flex:0 0 auto;vertical-align:-3px}
     <div class="hsub"><button id="homeCust" class="dotted">Customise<b id="custDot" class="dot" hidden></b></button><button id="homeShop" title="Spend your coins on boxes of tables, cues and more">Shop<b id="homeCoins"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e9b93a" stroke="#a87a1a" stroke-width="1.6"/><path d="M12 8.2v7.6" stroke="#8a5e10" stroke-width="2" stroke-linecap="round"/></svg><span id="homeCoinN">0</span></b></button></div>
     <p id="homeInfo" aria-live="polite"></p>
   </nav>
+  <div class="hkeys" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>Choose</span><span><kbd>Enter</kbd>Select</span></div>
 </div>
 <div id="stage">
   <button id="menuBtn" class="corner" aria-expanded="false" aria-controls="menu" title="Menu (Esc or M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span><kbd>Esc</kbd></button>
