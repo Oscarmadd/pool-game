@@ -4693,6 +4693,10 @@ const cuePivotY = () => cue.r + 0.004 + spin.y * MAX_TIP * cue.r;
 // How steeply the cue has to point down at the white so that, all the way back to the butt (fully drawn
 // back), it passes over the rail, the cushions and any balls behind the white. Worked out for the full
 // draw back, so the angle stays put while you pull the cue back and push it through.
+// Like Shooters Pool, the cue only rises a little for a white near a cushion: it has to clear the cushion and rail
+// further back, but where the cushion is right behind the white (closer than CUSH_SKIP to its middle) the shaft may
+// dip into the top of it. A full-on clearance there meant jacking up 25-35°, which pushed the camera way up or in.
+const CUSH_SKIP = 0.07;
 function cueTiltNeeded() {
   const h0 = cuePivotY(), reach = 0.03 + CUE_PULL + CUE_LEN, CUSH_TOP = 0.036, CLEAR = 0.0015;   // only just skims over
   let need = Math.tan(CUE_TILT_MIN);
@@ -4702,7 +4706,7 @@ function cueTiltNeeded() {
     let H = 0;
     if (ax > CA + RAIL + 0.01 || az > CB + RAIL + 0.01) H = 0;          // past the table: nothing to hit
     else if (ax > CA - BEVEL || az > CB - BEVEL) H = RAIL_TOP;          // over the wooden rail
-    else if (ax > HX || az > HZ) H = CUSH_TOP;                          // over a cushion
+    else if ((ax > HX || az > HZ) && d > CUSH_SKIP) H = CUSH_TOP;       // over a cushion (see CUSH_SKIP)
     for (const b of balls) {
       if (b === cue || b.potted) continue;
       const q = Math.max(0, Math.hypot(b.x - x, b.z - z) - rad);
