@@ -3,6 +3,7 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-17', notes: [
+    ['change', 'When the cue has to be raised over a cushion or a ball, the view now stays low behind the white instead of rising with the cue. The cue sits only just high enough to clear what\'s behind, and anything in the way of the view (the cue, a ball, or the rail and cushion behind the white) goes see-through or is cut away so you can see the whole ball.'],
     ['change', 'Sleeker main menu: slimmer mode list with a thin gold marker on the one you\'re on, the buttons in the top right joined into one bar, and key hints along the bottom.'],
     ['change', 'Settings, Patch notes, Feedback, Leaderboards, Customise, Shop, Your avatar, Sign in and the in-game Menu all have the same new look: dark glass panels with a gold edge, the option you\'ve picked lit in gold, and one clear gold button for the main action.'],
     ['change', 'The game set-up screen (after you pick a mode) and the Online games page have a new look to match the rest of the game: the pool hall stays in view behind them, and the choices, Back and Start buttons are styled like the main menu.'],

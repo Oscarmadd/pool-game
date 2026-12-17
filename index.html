@@ -2567,6 +2567,7 @@ const stage = document.getElementById('stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
+renderer.localClippingEnabled = true;   // the cut-away in the rail when it's in the way of the cue view (updateNotch)
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 stage.prepend(renderer.domElement);
 // Behind a full page (Customise, Shop, Leaderboards...): a small, soft copy of the table as it was when the page
@@ -4694,7 +4695,7 @@ const cuePivotY = () => cue.r + 0.004 + spin.y * MAX_TIP * cue.r;
 // back), it passes over the rail, the cushions and any balls behind the white. Worked out for the full
 // draw back, so the angle stays put while you pull the cue back and push it through.
 function cueTiltNeeded() {
-  const h0 = cuePivotY(), reach = 0.03 + CUE_PULL + CUE_LEN, CUSH_TOP = 0.036, CLEAR = 0.004;
+  const h0 = cuePivotY(), reach = 0.03 + CUE_PULL + CUE_LEN, CUSH_TOP = 0.036, CLEAR = 0.0015;   // only just skims over
   let need = Math.tan(CUE_TILT_MIN);
   for (let d = 0.01; d < reach; d += 0.008) {
     const x = cue.x - aim.x * d, z = cue.z - aim.z * d, ax = Math.abs(x), az = Math.abs(z);
@@ -4888,10 +4889,100 @@ function updateAimLine(aiming) {
 function cueFade(o) {
   const m = stick.material;
   if (cueFaded && cueFaded !== m) { cueFaded.transparent = false; cueFaded.opacity = 1; cueFaded.depthWrite = true; }   // the look changed mid-fade
+  o *= cueGhost;   // see-through while it's in the camera's way (updateGhosts)
   const see = o < 0.999;
   m.transparent = see; m.opacity = see ? Math.max(0, o) : 1; m.depthWrite = !see;
   cueFaded = see ? m : null;
   stick.castShadow = o > 0.5;   // its shadow goes once it's mostly faded
+}
+// ---- Out of the way: the camera stays low behind the white even when the cue is jacked up, so anything that
+// would block the view goes see-through instead: the cue when the camera is under it or inside it, and any
+// ball sitting between the camera and the white (or right up against the camera). Only for looks, and only
+// on this screen. Each one eases in and out, so nothing pops.
+const GHOST_CUE = 0, GHOST_BALL = 0.2;
+let cueGhost = 1;
+function setGhost(m, g) {
+  const see = g < 0.999;
+  m.transparent = see; m.opacity = see ? g : 1; m.depthWrite = !see;
+}
+function clearGhosts() {   // back to normal at once (the main menu's table)
+  cueGhost = 1; notch.on = false; notchPlanes[3].constant = 100;
+  for (const b of balls) if (b.ghost < 1) { b.ghost = 1; setGhost(b.mesh.material, 1); }
+}
+function updateGhosts(dt) {
+  const k = 1 - Math.exp(-dt * 10), C = camera.position;
+  const low = view === 'cue' && camBlend > 0.5 && !game.over;
+  // The cue: how far the camera's eye is above the cue's centre line, where the cue passes it
+  let cueWant = 1;
+  if (low && cueGroup.visible) {
+    const P = cueGroup.position, ax = Math.cos(cueGroup.rotation.y), az = -Math.sin(cueGroup.rotation.y);
+    const d = (P.x - C.x) * ax + (P.z - C.z) * az, side = Math.abs((P.x - C.x) * az - (P.z - C.z) * ax);
+    if (d > 0.05 && side < 0.25) {
+      const gap = C.y - (P.y + cueTilt.position.y + d * Math.tan(cueTiltNow));
+      cueWant = GHOST_CUE + (1 - GHOST_CUE) * smooth(0.03, 0.055, gap);
+    }
+  }
+  cueGhost += (cueWant - cueGhost) * k;
+  updateNotch(low);
+  if (Math.abs(cueWant - cueGhost) < 0.002) cueGhost = cueWant;
+  // The balls: on (or close to) the line from the camera to the white and nearer than it, or right by the camera
+  const wx = cue.x - C.x, wy = cue.r - C.y, wz = cue.z - C.z, ww = wx * wx + wy * wy + wz * wz;
+  for (const b of balls) {
+    if (b === cue) continue;
+    let want = 1;
+    if (low && state === 'aim' && !b.potted && !cue.potted) {
+      const bx = b.x - C.x, by = b.r - C.y, bz = b.z - C.z;
+      const t = (bx * wx + by * wy + bz * wz) / ww;
+      const off = Math.hypot(bx - wx * t, by - wy * t, bz - wz * t);
+      if ((t > 0 && t < 1 && off < b.r + cue.r) || Math.hypot(bx, by, bz) < 0.15) want = GHOST_BALL;
+    }
+    const g0 = b.ghost === undefined ? 1 : b.ghost;
+    let g = g0 + (want - g0) * k;
+    if (Math.abs(want - g) < 0.002) g = want;
+    b.ghost = g;
+    if (g !== g0 || g < 1) setGhost(b.mesh.material, g);
+  }
+}
+// The rail and cushion behind the white: with the camera this low, a white near the cushion sinks behind them. Then a
+// slot is cut out of them along the aim line, between the white and the camera, so you can see the whole ball. It's done
+// with clipping planes on the table's materials (everything but the cloth and the pocket holes): a piece is cut only
+// where it's behind the white, within NOTCH_W of the aim line and between the cloth and NOTCH_TOP, so the lamp,
+// legs and the rest of the table stay. Switched off by moving the top plane below the floor.
+const NOTCH_W = 0.13, NOTCH_TOP = 0.12;
+const notchPlanes = [0, 1, 2, 3, 4].map(() => new THREE.Plane());
+const notch = { on: false, x: 0, z: 0, ax: 1, az: 0, camX: 0, camZ: 0 };
+const tmpN = new THREE.Vector3(), tmpQ = new THREE.Vector3();
+function notchBlocked(C) {
+  // does the line from the camera to the lower part of the white pass through the cushion or the rail?
+  const W = { x: cue.x, y: cue.r * 0.35, z: cue.z };
+  for (let t = 0.02; t < 1; t += 0.01) {
+    const x = W.x + (C.x - W.x) * t, y = W.y + (C.y - W.y) * t, z = W.z + (C.z - W.z) * t, ax = Math.abs(x), az = Math.abs(z);
+    if (ax > CA + RAIL || az > CB + RAIL) break;              // past the table
+    if ((ax > HX || az > HZ) && y < RAIL_TOP + 0.004) return true;
+  }
+  return false;
+}
+function updateNotch(low) {
+  const C = camera.position;
+  if (low && state === 'aim' && !cue.potted && glideT >= 1) {
+    notch.on = notchBlocked(C);
+    if (notch.on) Object.assign(notch, { x: cue.x, z: cue.z, ax: aim.x, az: aim.z, camX: C.x, camZ: C.z });
+  } else if (notch.on && (!low || Math.hypot(C.x - notch.camX, C.z - notch.camZ) > 0.03)) notch.on = false;   // keep it through the shot until the camera moves off
+  const [back, right, left, top, bottom] = notchPlanes;
+  const sx = notch.az, sz = -notch.ax;   // across the aim
+  tmpQ.set(notch.x - notch.ax * (cue.r + 0.002), 0, notch.z - notch.az * (cue.r + 0.002));
+  back.setFromNormalAndCoplanarPoint(tmpN.set(notch.ax, 0, notch.az), tmpQ);
+  right.setFromNormalAndCoplanarPoint(tmpN.set(sx, 0, sz), tmpQ.clone().add(new THREE.Vector3(sx * NOTCH_W, 0, sz * NOTCH_W)));
+  left.setFromNormalAndCoplanarPoint(tmpN.set(-sx, 0, -sz), tmpQ.clone().add(new THREE.Vector3(-sx * NOTCH_W, 0, -sz * NOTCH_W)));
+  top.set(tmpN.set(0, 1, 0), notch.on ? -NOTCH_TOP : 100);   // off: nothing is under -100 m, so nothing is cut
+  bottom.set(tmpN.set(0, -1, 0), -0.003);                     // keeps the top of the wooden body under the rail
+  tableGroup.traverse(o => {
+    if (!o.material || o.material === feltMat || o.material === holeMat) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (m.clippingPlanes === notchPlanes) continue;
+      m.clippingPlanes = notchPlanes; m.clipIntersection = true; m.needsUpdate = true;
+    }
+  });
 }
 // Put the cue on the white at (x, z), pointing along (ax, az), with the tip at spin spot (sx, sy).
 // Returns how far back along the cue's line the ball's surface is, so the tip rests just off it whatever the angle.
@@ -5925,15 +6016,12 @@ function updateTopPose(dt = 0) {
 function updateCuePose() {
   // Low behind the cue ball, eyes just above the cue, looking along the aim line
   const back = 0.62, ahead = 0.9;
-  // and if the cue is jacked up over a rail or a ball, rise gently so we stay above it rather than inside it
+  // It stays this low even when the cue is jacked up over a rail or a ball: the cue (and any ball between
+  // the camera and the white) goes see-through instead of the camera rising over it (see updateGhosts).
   // The player can also lift or lower their eye line a little (viewLift, see below): that only moves the
-  // camera, never the aim or the shot. It's added on top of the rise over a jacked-up cue, so raising the
-  // view always responds straight away; lowering it never takes the camera below what the cue needs.
-  const clear = cuePivotY() - cue.r + back * Math.tan(cueTiltNow) + 0.05;
-  const base = Math.max(0.16, clear);
-  // how far down the view can actually go right now (none at all while the cue is jacked up)
-  viewLiftMin = Math.max(-1, Math.min(0, (clear - base) / VIEW_DOWN));
-  const height = Math.max(clear, base + viewLift * (viewLift > 0 ? VIEW_UP : VIEW_DOWN));
+  // camera, never the aim or the shot.
+  viewLiftMin = -1;
+  const height = 0.16 + viewLift * (viewLift > 0 ? VIEW_UP : VIEW_DOWN);
   const bk = back - pushNow * PUSH_IN;   // optional push-in: straight forward along the aim, never a turn
   cuePose.pos.set(cue.x - aim.x * bk, cue.r + height, cue.z - aim.z * bk);
   cuePose.look.set(cue.x + aim.x * ahead, 0, cue.z + aim.z * ahead);
@@ -6363,6 +6451,7 @@ function viewChanged() {
   const v = viewNums; v.length = 0; fadeNums.length = 0;
   const gl = renderer.getContext();
   v.push(gl.drawingBufferWidth, gl.drawingBufferHeight, ...camera.matrixWorld.elements, ...camera.projectionMatrix.elements);
+  for (const pl of notchPlanes) v.push(pl.normal.x, pl.normal.z, pl.constant);   // the cut-away in the rail (updateNotch)
   (function walk(o) {
     if (!o.visible) return;
     v.push(o.id, ...o.matrixWorld.elements);
@@ -6381,6 +6470,7 @@ function viewChanged() {
 // and back). It only slides sideways: it never turns, tilts or zooms. Still if the system asks for less motion.
 const HOME_DRIFT = 0.55, HOME_PERIOD = 50, homeStill = matchMedia('(prefers-reduced-motion: reduce)');
 function homeCam(now) {
+  if (notch.on || cueGhost < 1 || balls.some(b => b.ghost < 1)) clearGhosts();
   const x = homeStill.matches ? 0 : Math.sin(now / 1000 * 2 * Math.PI / HOME_PERIOD) * HOME_DRIFT;
   camera.up.set(0, 1, 0);
   camera.position.set(x, 0.52, 2.0);
@@ -6475,6 +6565,7 @@ function frame(now) {
   cueLook();
   updateAimVisuals();
   updateCamera(dt);
+  updateGhosts(dt);
   updateHand(dt);
   updateFxVisuals(dt);
   callDraw(now);
