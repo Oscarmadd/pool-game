@@ -1806,6 +1806,16 @@ function newMatch() {
   game.history = [];
   newFrame(OPTS.brk === 'toss' ? tossBreaker() : OPTS.brk);   // the lobby can pick who breaks first
 }
+// One-off name reset (2026-12-17): a bug let a host's name stick as yours after their game, so everyone's saved
+// names are cleared once. Signed in, your account name takes over (lobbySignedIn); signed out, you type yours again.
+try {
+  if (!localStorage.getItem('pool-name-reset-1')) {
+    localStorage.removeItem('pool-name');
+    const m = JSON.parse(localStorage.getItem('pool-match') || 'null');
+    if (m && typeof m === 'object') { delete m.names; localStorage.setItem('pool-match', JSON.stringify(m)); }
+    localStorage.setItem('pool-name-reset-1', '1');
+  }
+} catch (e) {}
 try {   // names and opponents from last time, for local play
   const m = JSON.parse(localStorage.getItem('pool-match') || 'null');
   if (m) {

@@ -2,6 +2,9 @@
 // To add notes: put a new day at the TOP of the list (newest first), or add lines to today's day.
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
+  { date: '2026-12-17', notes: [
+    ['fix', 'Names have been reset once to clear up the name mix-up: signed in, you play under your account name again. Signed out, type your name again on the Online page.'],
+  ] },
   { date: '2026-12-16', notes: [
     ['fix', 'After playing in someone else\'s online game, your next game could take their name as yours, so you went on to play and watch games under their name. Leaving a game you joined now puts your own names back.'],
     ['fix', 'Someone watching can no longer show under a player\'s name: if their name matches a player\'s (or another spectator\'s), it gets a number added.'],
