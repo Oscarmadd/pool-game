@@ -1659,10 +1659,10 @@ const railOf = k => RAILS[(CLOTHS[k] || {}).rail] || RAILS.walnut;
 // A cloth with its own wood (or decorations) is a whole table
 const clothLabel = (k, short) => CLOTHS[k].theme || CLOTHS[k].rail ? CLOTHS[k].name + ' table' : CLOTHS[k].name + (short ? '' : ' cloth');
 let clothKey = 'green';
-// Christmas: the festive table is free for everyone and every match starts on it (Oscar, 2026-12-04). You can still
-// pick another cloth in the lobby for that match. Set to false after Christmas: Green goes back to being the default.
+// Christmas: the festive table is free for everyone while this is on. It is no longer forced on (Oscar, 2026-12-17):
+// everyone plays on the table they have equipped, and Green is the default for anyone who hasn't picked one.
 const FESTIVE = true;
-const defaultCloth = () => FESTIVE ? 'xmas' : 'green';
+const defaultCloth = () => 'green';
 // Cue finishes (section 6 paints them). Classic is everyone's; the rest are unlocked by challenges.
 const CUES = { classic: { name: 'Classic' }, ebony: { name: 'Ebony & maple' }, birdseye: { name: "Bird's-eye" },
                champion: { name: 'Champion' }, candy: { name: 'Candy cane' },
@@ -1795,7 +1795,12 @@ try { cueFin = JSON.parse(localStorage.getItem('pool-fin') || '{}') || {}; } cat
 const finOf = k => cueFin[k] === 'owner' ? (isOwner() ? 'owner' : '') : cueFin[k] in TIER_IX && mHas(TIER_IX[cueFin[k]], k) ? cueFin[k] : '';
 try { const o = JSON.parse(localStorage.getItem('pool-lobby') || 'null');
       if (o) { OPTS.call = o.call !== false; if (['toss', 0, 1].includes(o.brk)) OPTS.brk = o.brk; if (CLOTHS[o.cloth]) clothKey = o.cloth; } } catch (e) {}
-if (FESTIVE) clothKey = 'xmas';
+// Until 2026-12-17 every match was put on the Christmas table, and starting a game saved it as your pick. Undo that
+// once: a saved 'xmas' goes back to Green (pick Christmas again in Customise if you want it).
+try { if (!localStorage.getItem('pool-xmas-unforced')) {
+        const o = JSON.parse(localStorage.getItem('pool-lobby') || 'null');
+        if (o && o.cloth === 'xmas') { o.cloth = 'green'; localStorage.setItem('pool-lobby', JSON.stringify(o)); if (clothKey === 'xmas') clothKey = 'green'; }
+        localStorage.setItem('pool-xmas-unforced', '1'); } } catch (e) {}
 // Calling the black (section 12b): once a player has cleared their group, they have to call a pocket before each
 // shot at the black, and the black going in any other pocket loses the frame.
 const needCall = () => OPTS.call && !!RULE.groupNames && !RULE.training && !game.isBreak && !game.over
@@ -7765,7 +7770,7 @@ function lobbyPrefs() {
   try { o = JSON.parse(localStorage.getItem('pool-lobby') || '{}') || {}; t = localStorage.getItem('pool-table'); m = localStorage.getItem('pool-rules'); } catch (e) {}
   if (LOBBY_MODES.includes(m) && modeGame(m) === 'snooker') m = modeIn(m, 'pool');
   return { mode: LOBBY_MODES.includes(m) ? m : 'blackball', table: TABLES[t] && !isSnkTable(t) ? t : 'uk7',
-           cloth: FESTIVE ? 'xmas' : CLOTHS[o.cloth] && clothOwned(o.cloth) ? o.cloth : defaultCloth(),
+           cloth: CLOTHS[o.cloth] && clothOwned(o.cloth) ? o.cloth : defaultCloth(),
            call: o.call !== false, brk: ['toss', 0, 1].includes(o.brk) ? o.brk : 'toss' };
 }
 // A new online game always starts from the standard settings (Oscar, 2026-12-08): blackball, 7ft UK table, call the
@@ -11807,7 +11812,7 @@ function custOpen(on) {
   setMenu(false);
   custEl('custNote').textContent = '';
   custEl('custIntro').textContent = (FESTIVE
-    ? 'For Christmas, every match starts on the festive table (you can switch in the match lobby). '
+    ? 'Green, the Christmas table and the classic cue are yours from the start. '
     : 'Green and the classic cue are yours from the start. ') + 'Others are unlocked by challenges, or come from boxes in the Shop.';
   custRender();
   // Everything unlocked so far has now been seen: the dot goes
