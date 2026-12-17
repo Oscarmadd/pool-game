@@ -3,6 +3,7 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-17', notes: [
+    ['change', 'Sleeker main menu: slimmer mode list with a thin gold marker on the one you\'re on, the buttons in the top right joined into one bar, and key hints along the bottom.'],
     ['change', 'The game set-up screen (after you pick a mode) and the Online games page have a new look to match the rest of the game: the pool hall stays in view behind them, and the choices, Back and Start buttons are styled like the main menu.'],
     ['fix', 'Names have been reset once to clear up the name mix-up: signed in, you play under your account name again. Signed out, type your name again on the Online page.'],
   ] },

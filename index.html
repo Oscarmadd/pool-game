@@ -212,35 +212,45 @@ body.notips #hint.tip{display:none}
 /* With the menu up, none of the game's own buttons or readouts show over the table */
 body.home #stage>:not(canvas):not(.page):not(#matchCard):not(#setCard):not(#netCard):not(#notesCard):not(#fbCard):not(#bwCard),body.home footer{visibility:hidden}
 #home[hidden]{display:none}
-#home .htop{position:absolute;top:22px;right:26px;display:flex;gap:8px;align-items:center}
-#home .htop button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;
-  background:rgba(22,19,16,.72);border-color:rgba(255,255,255,.1);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#home .htop button:hover{background:rgba(42,36,29,.9);border-color:var(--brass)}
-#home .htop button.signup{background:#f2c230;border-color:#ffd95a;color:#1b1610}
+#home .htop{position:absolute;top:22px;right:26px;display:flex;gap:2px;align-items:center;padding:4px;border-radius:12px;
+  background:rgba(18,16,14,.62);border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#home .htop button{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 13px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;
+  color:rgba(239,230,216,.8);background:transparent;border:0;border-radius:8px;transition:background .15s,color .15s}
+#home .htop button:hover{background:rgba(255,255,255,.07);color:#fff}
+#home .htop button+button:not(.signup)::before{content:"";position:absolute;left:-1px;top:11px;bottom:11px;width:1px;background:rgba(255,255,255,.08)}
+#home .htop button{position:relative}
+#home .htop button.signup{background:#f2c230;color:#1b1610;margin:0 2px}
 #home .htop button>svg{width:20px;height:20px;fill:none;stroke:var(--brass);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#home .htop .ico{width:40px;padding:0;justify-content:center;position:relative}
+#home .htop .ico{width:38px;padding:0;justify-content:center}
 #home .htop .avbtn{padding-left:5px;text-transform:none;letter-spacing:.02em}
-#home .htop .avbtn .av{--avs:30px}
+#home .htop .avbtn .av{--avs:28px}
 #home .hl{position:absolute;left:clamp(28px,6vw,96px);top:0;bottom:0;width:min(400px,80vw);display:flex;flex-direction:column;justify-content:center;gap:0;padding:80px 0 40px}
-#home h1{font:700 clamp(64px,8vw,104px)/.85 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0 0 26px;text-shadow:0 4px 24px rgba(0,0,0,.7)}
+#home h1{font:700 clamp(56px,6.6vw,88px)/.85 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:0 0 30px;padding-left:16px;text-shadow:0 4px 24px rgba(0,0,0,.7)}
+#home h1::after{content:"";display:block;width:56px;height:3px;margin-top:16px;background:linear-gradient(90deg,var(--brass),rgba(214,168,90,0))}
 #home .tiles,#home .hsub{display:flex;flex-direction:column;gap:2px}
-#home .hsub{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
-#home .tile,#home .hsub button{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:0 18px;text-align:left;
-  font:700 28px/1 "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:rgba(239,230,216,.72);
+#home .hsub{margin-top:18px;padding-top:14px;border-top:1px solid;border-image:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,0)) 1}
+#home .tile,#home .hsub button{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:46px;padding:0 16px;text-align:left;
+  font:600 25px/1 "Barlow Condensed",sans-serif;letter-spacing:.07em;text-transform:uppercase;color:rgba(239,230,216,.58);
   background:transparent;border:0;border-radius:0;transition:color .15s,background .2s,padding .2s}
-#home .hsub button{font-size:20px;min-height:40px;color:rgba(239,230,216,.55)}
+#home .hsub button{font-size:17px;min-height:36px;letter-spacing:.1em;color:rgba(239,230,216,.45)}
 #home .tile b{font:inherit}
 #home .tile span{display:none}
-#home .tile svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
-#home .tile::before,#home .hsub button::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;background:var(--brass);transform:scaleY(0);transition:transform .18s}
-#home .tile:hover,#home .tile:focus-visible,#home .tile.sel,#home .hsub button:hover,#home .hsub button:focus-visible{color:#fff;padding-left:26px;
-  background:linear-gradient(90deg,rgba(214,168,90,.28),rgba(214,168,90,.06) 70%,transparent)}
+#home .tile svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.6;transition:opacity .15s,stroke .15s}
+#home .tile:hover svg,#home .tile:focus-visible svg,#home .tile.sel svg{opacity:1;stroke:var(--brass)}
+#home .tile::before,#home .hsub button::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:var(--brass);box-shadow:0 0 10px rgba(214,168,90,.6);transform:scaleY(0);transition:transform .18s}
+#home .tile:hover,#home .tile:focus-visible,#home .tile.sel,#home .hsub button:hover,#home .hsub button:focus-visible{color:#fff;padding-left:24px;
+  background:linear-gradient(90deg,rgba(214,168,90,.16),rgba(214,168,90,.03) 55%,transparent 80%)}
 #home .tile:hover::before,#home .tile:focus-visible::before,#home .tile.sel::before,#home .hsub button:hover::before,#home .hsub button:focus-visible::before{transform:none}
 #home .tile:focus-visible,#home .hsub button:focus-visible{outline:none}
-#home .tile.daily{color:#e9c785}
-#home .tile.daily::after{content:"Today";margin-left:auto;font:600 12px/1 Barlow,sans-serif;letter-spacing:.1em;padding:4px 7px;border:1px solid rgba(214,168,90,.6);border-radius:4px;color:var(--brass)}
+
+#home .tile.daily::after{content:"Today";margin-left:auto;font:600 11px/1 Barlow,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:rgba(214,168,90,.14);color:var(--brass)}
 #home .hsub .dot{top:50%;right:auto;left:calc(100% - 20px);margin-top:-4px}
-#homeInfo{margin:22px 0 0;min-height:3.9em;padding-left:18px;font:400 15px/1.3 Barlow,sans-serif;color:var(--dim);max-width:340px;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+#homeInfo{margin:22px 0 0;min-height:3.9em;padding-left:16px;font:400 15px/1.35 Barlow,sans-serif;color:var(--dim);max-width:330px;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+/* key hints along the bottom, like a console front end (keyboard and mouse only) */
+#home .hkeys{position:absolute;left:clamp(28px,6vw,96px);bottom:22px;display:flex;gap:18px;padding-left:16px;font:600 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:rgba(239,230,216,.45)}
+#home .hkeys span{display:flex;align-items:center;gap:6px}
+#home .hkeys kbd{font:600 11px/1 system-ui,sans-serif;padding:3px 6px;border:1px solid rgba(255,255,255,.25);border-bottom-width:2px;border-radius:4px;color:rgba(239,230,216,.75)}
+@media (hover:none),(max-height:640px){#home .hkeys{display:none}}
 @media(prefers-reduced-motion:reduce){#home .tile,#home .hsub button,#home .tile::before,#home .hsub button::before{transition:none}}
 /* Signed out: the Sign in buttons glow yellow so new players see they can make an account */
 button.signup{background:#f2c230;border-color:#ffd95a;color:#1b1610;box-shadow:0 0 14px rgba(242,194,48,.45)}
@@ -884,6 +894,7 @@ svg.coin{width:18px;height:18px;flex:0 0 auto;vertical-align:-3px}
     <div class="hsub"><button id="homeCust" class="dotted">Customise<b id="custDot" class="dot" hidden></b></button><button id="homeShop" title="Spend your coins on boxes of tables, cues and more">Shop<b id="homeCoins"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#e9b93a" stroke="#a87a1a" stroke-width="1.6"/><path d="M12 8.2v7.6" stroke="#8a5e10" stroke-width="2" stroke-linecap="round"/></svg><span id="homeCoinN">0</span></b></button></div>
     <p id="homeInfo" aria-live="polite"></p>
   </nav>
+  <div class="hkeys" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd>Choose</span><span><kbd>Enter</kbd>Select</span></div>
 </div>
 <div id="stage">
   <button id="menuBtn" class="corner" aria-expanded="false" aria-controls="menu" title="Menu (Esc or M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span><kbd>Esc</kbd></button>
