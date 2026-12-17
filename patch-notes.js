@@ -6,6 +6,8 @@ window.PATCH_NOTES = [
     ['change', 'Sleeker main menu: slimmer mode list with a thin gold marker on the one you\'re on, the buttons in the top right joined into one bar, and key hints along the bottom.'],
     ['change', 'Settings, Patch notes, Feedback, Leaderboards, Customise, Shop, Your avatar, Sign in and the in-game Menu all have the same new look: dark glass panels with a gold edge, the option you\'ve picked lit in gold, and one clear gold button for the main action.'],
     ['change', 'The game set-up screen (after you pick a mode) and the Online games page have a new look to match the rest of the game: the pool hall stays in view behind them, and the choices, Back and Start buttons are styled like the main menu.'],
+    ['fix', 'Training uses your own cue again. After a match against the computer, training could start with the classic cue until your first pot.'],
+    ['fix', 'Customise, Shop, Leaderboards and the other full pages no longer slow the game down. The blurred pool hall behind them is now a still picture instead of being blurred live.'],
     ['fix', 'Names have been reset once to clear up the name mix-up: signed in, you play under your account name again. Signed out, type your name again on the Online page.'],
   ] },
   { date: '2026-12-16', notes: [
