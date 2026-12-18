@@ -3,6 +3,7 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-18', notes: [
+    ['fix', 'Leaving someone\'s online lobby before the game starts takes you back to the Online page, instead of into an empty lobby of your own. Their game stays open and goes back in Open games, so someone else can join it.'],
     ['fix', 'Joining online games works again for players who couldn\'t connect: mobile data and some home networks need a relay server to link the two players, and the old one had gone offline. The game now uses a new one.'],
     ['change', 'Clicking Join on the Online page now says "Connecting to …" until you\'re in their lobby, instead of opening an empty lobby of your own. If it can\'t connect, the reason shows on the Online page, and Back stops trying.'],
     ['fix', 'The camera no longer goes inside the cue when you swing the aim quickly past a ball next to the white. It now rises with the cue so it always stays just above it.'],
