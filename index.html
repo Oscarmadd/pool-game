@@ -7370,6 +7370,15 @@ function dropped(left) {
   net.connected = false;
   net.rematch = [false, false];   // a rematch needs you both here: ask again once they're back
   const who = otherName();
+  // Still in the lobby before the first frame (section 9b): nothing to come back to. The guest goes back to the
+  // Online page, and the host's game opens up again for someone else instead of sitting on "X left" (Oscar, 2026-12-18)
+  if (net.host && net.pending && !net.spec) { lobbyFriendGone(who, left); return; }
+  if (!net.host && !net.spec && lobbyPending() && left) {
+    leaveOnline(false);
+    if (lobEl('bwCard').hidden) bwShow(true);
+    bwNote(who + ' closed their game.', true);
+    return;
+  }
   if (net.spec) {
     if (left) showCard('The game has ended', game.players[0].name + ' closed the game.', ['leaveBtn']);
     else { showCard('Connection lost', 'Trying to get back to the game…', ['leaveBtn']); scheduleRetry(); }
@@ -7391,8 +7400,26 @@ function dropped(left) {
   updateUI();
 }
 
+// Host: your friend left the lobby before the first frame. Back to waiting, listed in Open games again.
+function lobbyFriendGone(who, left) {
+  const c = net.conn; net.conn = null;
+  if (c) { try { c.close(); } catch (e) {} }
+  clearTimeout(net.verTimer);
+  Object.assign(net, { connected: false, started: false, pending: false, friend: '', friendSigned: false, friendUid: '', rematch: [false, false] });
+  friendAv(null);
+  game.players[1].name = 'Player 2';
+  if (lob) { lob.who = ['', 'online']; lob.names[1] = ''; }
+  if (typeof chatClear !== 'undefined') chatClear();
+  hideCard();
+  watchersChanged();
+  if (!lobbyIsOpen()) { lobEl('matchCard').hidden = false; setMenu(false); }
+  lobbyRender();
+  netError(who + (left ? ' left' : ' lost their connection') + '. Your game is open again for someone else to join.');
+  updateUI();
+}
 // Stop playing online. The table stays as it is (Leave game then goes back to the main menu).
 function leaveOnline(tell) {
+  const lobbyGuestLeft = net.on && !net.host && !net.spec && lobbyPending();   // left the host's lobby before the first frame
   if (tell) netSend({ t: 'bye' });
   else if (net.host) specSend({ t: 'bye' });   // the spectators always hear that the game's over
   clearTimeout(net.retry);
@@ -7414,6 +7441,14 @@ function leaveOnline(tell) {
     return;
   }
   guestRestore();
+  if (lobbyGuestLeft) {   // back to the Online page you joined from, not an empty lobby of your own (Oscar, 2026-12-18)
+    lobView = null; lobMsg = ''; lob = null;
+    lobEl('matchCard').hidden = true;
+    if (!homeOn()) homeShow(true);
+    bwShow(true);
+    updateUI();
+    return;
+  }
   lobbyLeft(wasGuest);
   browseAdvert();
   updateUI();
