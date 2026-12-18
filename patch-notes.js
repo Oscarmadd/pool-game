@@ -2,6 +2,9 @@
 // To add notes: put a new day at the TOP of the list (newest first), or add lines to today's day.
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
+  { date: '2026-12-18', notes: [
+    ['fix', 'The camera no longer goes inside the cue when you swing the aim quickly past a ball next to the white. It now rises with the cue so it always stays just above it.'],
+  ] },
   { date: '2026-12-17', notes: [
     ['change', 'Matches no longer start on the Christmas table by default. You play on the table you have equipped in Customise (Green if you never picked one). The Christmas table is still free: pick it in Customise if you want it.'],
     ['new', 'New venue: the Arena. Play under TV lights on a sleek black tournament table, with a purple-lit stage, advertising boards round it and a crowd in the stands. The old pool hall is still there: Settings → Venue → Bar.'],

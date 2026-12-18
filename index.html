@@ -6346,8 +6346,11 @@ function updateCuePose() {
   // The player can also lift or lower their eye line a little (viewLift, see below): that only moves the
   // camera, never the aim or the shot. It's added on top of the rise over a jacked-up cue, so raising the
   // view always responds straight away; lowering it never takes the camera below what the cue needs.
-  const riseTo = pivot + back * lift + OVER;   // up a bit quicker than down, so the cue isn't in the way for long
-  camRise += (riseTo - camRise) * (snap ? 1 : 1 - Math.exp(-dt * (riseTo > camRise ? 5 : 2.5)));
+  // It goes up as fast as the cue does (never below it: swinging the aim quickly past a ball behind the white lifts
+  // the cue faster than an eased rise, and the camera ended up inside the shaft) and comes back down slowly. The cue's
+  // own tilt is eased (see updateAimVisuals), so the climb is still smooth.
+  const riseTo = pivot + back * lift + OVER;
+  camRise = snap || riseTo > camRise ? riseTo : camRise + (riseTo - camRise) * (1 - Math.exp(-dt * 2.5));
   const clear = camRise;
   const base = Math.max(EYE, clear);
   // how far down the view can actually go right now (none at all while the cue is jacked up)
