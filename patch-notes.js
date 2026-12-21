@@ -3,7 +3,7 @@
 // Each line is [kind, text]. kind is 'new', 'fix' or 'change'. Write it for players: plain words, no code names.
 window.PATCH_NOTES = [
   { date: '2026-12-21', notes: [
-    ['fix', 'When the accounts server isn\'t answering, Sign in and Make an account now say so after a few seconds, instead of staying greyed out. A dropped connection no longer signs you out or says your own username is taken.'],
+    ['fix', 'When the accounts server isn\'t answering, Sign in and Make an account now say so after about 20 seconds, instead of staying greyed out. A dropped connection no longer signs you out or says your own username is taken.'],
   ] },
   { date: '2026-12-18', notes: [
     ['change', 'The white ball now has six small red spots, so you can see it spin and roll.'],
