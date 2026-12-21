@@ -4676,7 +4676,7 @@ const cueRadius = d => 0.0065 + 0.0075 * d / CUE_LEN;   // straight taper, ~13 m
 const cueTexs = {};
 const cueTexFor = (k, fin, chalk) => {
   const ch = CHALKS[chalk] && chalk !== 'blue' ? chalk : '', id = k + ':' + (fin || '') + ':' + ch, S = CUE_LOOKS[k] || CUE_LOOKS.classic;
-  return cueTexs[id] || (cueTexs[id] = paintCue(Object.assign({}, S, fin ? { fin: FINISHES[fin] } : {}, ch ? { chalk: CHALKS[ch].rgb } : {})));
+  return cueTexs[id] || (cueTexs[id] = paintCue(Object.assign({}, S, fin ? { fin: FINISHES[fin], accent: OWNER_ACCENT[k] || OWNER_ACCENT.classic } : {}, ch ? { chalk: CHALKS[ch].rgb } : {})));
 };
 // What each finish looks like. wood(k) = forearm/sleeve colour from the grain value k; point = the inlaid points;
 // veneer = [outer, middle] lines round each point; wrap = the linen; rings = the thin rings by the joint and wrap;
@@ -4807,11 +4807,38 @@ const FINISHES = {
                     k * (255 * n[0] + 190 * n[1] + 170 * n[2]) + 255 * star];
           } },
 };
-// The owner's finish: Dark Matter recoloured to deep red, crimson and ember orange, with embers for stars
+// The owner's finish: a red Dark Matter that's made from each cue's own design, so every cue looks different with it.
+// The butt keeps the cue's own pattern (its points, veneers, rings, wrap, stripes, scales or flames), its dark parts
+// turned to black and crimson and its light parts lit up in that cue's accent colour (OWNER_ACCENT). The shaft is red
+// Dark Matter space whose second swirl is the accent colour, so you can tell cues apart when you're down on a shot too.
+// paintCue hands base and glow the cue's plain colour at that spot (pc, because `plain` is set) and the accent (A).
+const OWNER_ACCENT = { classic: [255, 214, 150], ebony: [255, 186, 80], birdseye: [80, 150, 255], champion: [255, 196, 60],
+                       candy: [90, 240, 140], walnut: [255, 140, 50], maple: [255, 226, 150], midnight: [160, 186, 255],
+                       cobalt: [50, 130, 255], jade: [50, 236, 150], crimson: [255, 96, 170], tiger: [255, 150, 30],
+                       carbon: [206, 214, 236], sakura: [255, 140, 210], dragon: [255, 204, 70], inferno: [255, 226, 70] };
 {
-  const red = c => [Math.max(c[0], c[2]), 0.28 * c[1] + 0.12 * c[0], 0.16 * c[2] + 0.05 * c[1]];
   const D = FINISHES.dark;
-  FINISHES.owner = { all: true, rm: D.rm, base: (u, d, h, p) => red(D.base(u, d, h, p)), glow: (u, d, h, p) => red(D.glow(u, d, h, p)) };
+  const lum = c => Math.min(1, Math.max(0, ((0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255 - 0.04) / 0.82));
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  const BLACK = [5, 2, 3], CRIMSON = [150, 14, 22];
+  // the cue's own light and dark, from black through crimson up to the accent colour
+  const ramp = (L, A) => L < 0.55 ? mix(BLACK, CRIMSON, Math.pow(L / 0.55, 1.2)) : mix(CRIMSON, A, (L - 0.55) / 0.45);
+  const star = (u, d, h) => { const st = h.n2(u * 96, d * 700, 96, 33); return st > 0.9 ? Math.min(1, (st - 0.9) * 14) : 0; };
+  FINISHES.owner = { all: true, plain: true, rm: D.rm,
+    base: (u, d, h, part, pc, A) => {
+      const n = h.neb(u, d);
+      if (part === 'shaft') return [8 + 46 * n[0] + 44 * n[2] + 0.12 * A[0] * n[1], 2 + 6 * n[0] + 10 * n[2] + 0.12 * A[1] * n[1],
+                                    3 + 4 * n[0] + 3 * n[2] + 0.12 * A[2] * n[1]];
+      const c = ramp(lum(pc), A), k = part === 'wood' ? 1 : 0.4;   // a little red space showing through the dark wood
+      return [c[0] + k * 40 * n[0], c[1] + k * 4 * n[0], c[2] + k * 6 * n[0]];
+    },
+    glow: (u, d, h, part, pc, A) => {
+      const n = h.neb(u, d), s = star(u, d, h);
+      if (part === 'shaft') return [255 * n[0] + 230 * n[2] + 1.6 * A[0] * n[1] + s * (128 + A[0] / 2), 34 * n[0] + 70 * n[2] + 1.6 * A[1] * n[1] + s * (128 + A[1] / 2),
+                                    30 * n[0] + 10 * n[2] + 1.6 * A[2] * n[1] + s * (128 + A[2] / 2)];   // stars in the accent colour
+      const L = lum(pc), lit = Math.max(0, Math.min(1, (L - 0.45) / 0.4)), k = part === 'wood' ? 1 : 0.35;
+      return [A[0] * 0.85 * lit + k * (230 * n[0] + 180 * n[2]), A[1] * 0.85 * lit + k * (24 * n[0] + 56 * n[2]), A[2] * 0.85 * lit + k * 24 * n[0]];
+    } };
 }
 // Bird's-eye maple: little dark eyes scattered through pale wood
 function birdEye(u, d) {
@@ -4873,10 +4900,15 @@ function paintCue(S) {
   const F = S.fin, fin = { on: 0, u: 0, d: 0 };
   // the finish covers the forearm and sleeve wood and the shaft (so you see it when you're down on a shot);
   // one marked `all` covers the points, veneers, rings, joint and wrap too
-  const finCol = (u, d, part) => { fin.on = 1; fin.u = u; fin.d = d; fin.part = part; return F.base(u, d, fh, part); };
-  const FA = F && F.all;
-  // colour of the cue at u (0..1 round it) and d (metres from the tip); x, y are the canvas pixel
-  const col = (u, d, x, y) => {
+  // (a finish marked `plain` also gets the cue's own colour there, pc, and its accent colour: the owner finish)
+  const finCol = (u, d, part) => {
+    fin.on = 1; fin.u = u; fin.d = d; fin.part = part;
+    fin.pc = F.plain ? plainCol(u, d, fin.x, fin.y) : null;
+    return F.base(u, d, fh, part, fin.pc, S.accent);
+  };
+  // colour of the cue at u (0..1 round it) and d (metres from the tip); x, y are the canvas pixel.
+  // makeCol(F) paints it with the finish F (none: the plain cue).
+  const makeCol = F => { const FA = F && F.all; return (u, d, x, y) => {
     if (d < P.tip) {                             // leather tip, chalked (blue unless you've picked another chalk)
       const n = noise(u * 32 + y * 0.7, 32, 9) * 0.3, C = S.chalk || CHALKS.blue.rgb;
       return [C[0] + 40 * n, C[1] + 50 * n, C[2] + 50 * n];
@@ -4935,7 +4967,8 @@ function paintCue(S) {
       return S.sleeve(k, u, d);
     }
     return [14, 14, 14];                         // rubber bumper
-  };
+  }; };
+  const col = makeCol(F), plainCol = makeCol(null);
   let mc, mimg, gc, gimg;
   if (F) {   // the finish's two extra maps, the same size and layout
     mc = document.createElement('canvas'); mc.width = W; mc.height = H; mimg = mc.getContext('2d').createImageData(W, H);
@@ -4948,12 +4981,12 @@ function paintCue(S) {
     for (let x = 0; x < W; x++) {
       let r = 0, gr = 0, b = 0, fm = 0, ro = 0, me = 0, gl0 = 0, gl1 = 0, gl2 = 0;
       for (let s = 0; s < ss; s++) {
-        fin.on = 0;
+        fin.on = 0; fin.x = x; fin.y = y;
         const c = col((x + (s + 0.5) / ss) / W, d, x, y);
         r += c[0]; gr += c[1]; b += c[2];
         if (!F) continue;
         if (fin.on) {
-          const q = F.rm(fin.u, fin.d, fh, fin.part), e = F.glow(fin.u, fin.d, fh, fin.part);
+          const q = F.rm(fin.u, fin.d, fh, fin.part), e = F.glow(fin.u, fin.d, fh, fin.part, fin.pc, S.accent);
           fm += 1; ro += q[0]; me += q[1]; gl0 += e[0]; gl1 += e[1]; gl2 += e[2];
         } else ro += d < P.shaft ? 0.38 : 0.34;   // wood, wrap and inlays as on a plain cue
       }
