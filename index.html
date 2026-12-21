@@ -10760,6 +10760,16 @@ function loadSupabase() {
     document.head.append(s);
   });
 }
+// Requests to the accounts server give up after 20 s, so a server that isn't answering shows a message
+// instead of leaving Sign in greyed out for ever
+function acctFetch(url, o = {}) {
+  if (o.signal || typeof AbortController === 'undefined') return fetch(url, o);
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 20000);
+  return fetch(url, { ...o, signal: c.signal }).finally(() => clearTimeout(t));
+}
+// What to show when the accounts server couldn't be reached
+const acctNetErr = m => /fetch|abort|network|timed? ?out|load failed|503|unavailable/i.test(m || '');
+const ACCT_DOWN = 'Can\'t reach the accounts server right now. Try again in a minute.';
 async function acctInit() {
   if (!acctOn()) return;
   acctEl('acctSec').hidden = false;
@@ -10767,7 +10777,7 @@ async function acctInit() {
   acctShow();
   try {
     await loadSupabase();
-    acct.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    acct.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }, global: { fetch: acctFetch } });
     acct.sb.auth.onAuthStateChange((ev, session) => {
       if (ev === 'PASSWORD_RECOVERY') { acct.recovering = true; setTimeout(() => acctOpen('newpw'), 0); }
       const u = session ? session.user : null;
@@ -10783,16 +10793,46 @@ async function acctInit() {
   acctShow();
 }
 // Your name and stats. The first time after making an account, the name you picked becomes your profile.
-async function acctLoadMe() {
+// One load at a time: two at once (start-up and the sign-in event) could both try to make the profile.
+function acctLoadMe() {
+  if (acct.loading) { acct.loadAgain = true; return acct.loading; }
+  acct.loading = (async () => {
+    try { do { acct.loadAgain = false; await acctLoadMe1(); } while (acct.loadAgain); }
+    finally { acct.loading = null; }
+  })();
+  return acct.loading;
+}
+// Your profile row: { p } (null = there isn't one yet), or { error } when the database couldn't be read
+async function acctProfile(id) {
+  let r = await acct.sb.from('profiles').select('name,avatar').eq('id', id).maybeSingle();
+  if (r.error && /avatar/.test(r.error.message || '')) r = await acct.sb.from('profiles').select('name').eq('id', id).maybeSingle();   // no avatars in the database yet
+  return r.error ? { error: r.error } : { p: r.data };
+}
+async function acctLoadMe1() {
   if (!acct.sb || !acct.user) return;
   const id = acct.user.id;
-  let { data: p, error: pe } = await acct.sb.from('profiles').select('name,avatar').eq('id', id).maybeSingle();
-  if (pe) ({ data: p } = await acct.sb.from('profiles').select('name').eq('id', id).maybeSingle());   // no avatars in the database yet
+  let r = await acctProfile(id);
+  // Couldn't read it (an old sign-in token, say, after the computer slept): get a fresh token and try once more
+  if (r.error) { try { await acct.sb.auth.refreshSession(); } catch (e) {} if (!acct.user || acct.user.id !== id) return; r = await acctProfile(id); }
+  if (!acct.user || acct.user.id !== id) return;
+  if (r.error) {
+    // Still can't: stay signed in under the name you signed up with. Never treat this as a new account,
+    // because that used to sign you out and say your own username was taken.
+    acct.name = acct.name || (acct.user.user_metadata && acct.user.user_metadata.name) || '';
+    acct.loadErr = r.error.message || 'unknown error';
+    acctShow();
+    if (!acctEl('acctCard').hidden && acct.mode === 'me') acctMode('me');
+    return;
+  }
+  acct.loadErr = '';
+  const p = r.p;
   avFromAccount(p);   // section 17: your account's avatar
   if (!p) {
     const want = acct.user.user_metadata && acct.user.user_metadata.name;
     const { error } = want ? await acct.sb.rpc('set_name', { n: want }) : { error: { message: 'Pick a name' } };
-    if (error) { await acct.sb.auth.signOut(); acct.user = null; acct.name = ''; acctShow(); acctOpen('up', 'That username was taken just as you made it. Pick another.'); return; }
+    if (error && /can.t be changed/i.test(error.message || '')) return acctLoadMe1();   // it was made after all (by another tab): read it
+    if (error && /taken|Pick a name/i.test(error.message || '')) { await acct.sb.auth.signOut(); acct.user = null; acct.name = ''; acctShow(); acctOpen('up', 'That username was taken just as you made it. Pick another.'); return; }
+    if (error) { acct.name = want; acct.loadErr = error.message || 'unknown error'; acctShow(); return; }   // try again next time
     acct.name = want;
   } else acct.name = p.name;
   const { data: st } = await acct.sb.from('stats').select('*').eq('user_id', id).maybeSingle();
@@ -10819,7 +10859,8 @@ function acctShow() {
   btn.classList.toggle('signup', !acct.user && acct.ready);   // new players: Sign in shows in yellow
   if (acct.user) {
     line.innerHTML = 'Signed in as <b></b>. Wins against the computer, online frames and training pots are saved.';
-    line.querySelector('b').textContent = acct.name || acct.user.email || 'you';
+    line.querySelector('b').textContent = acct.name || 'you';
+    if (acct.loadErr) line.append(' ' + (acctNetErr(acct.loadErr) ? 'The accounts server isn\'t answering right now, so your stats can\'t load or save.' : 'Your account couldn\'t load (' + acct.loadErr + ').'));
     btn.textContent = 'Account';
   } else {
     line.textContent = 'Sign in to keep your wins and training pots, and get on the leaderboards.';
@@ -11018,7 +11059,7 @@ const fmtNum = (x, d = 1) => x == null ? '–' : x.toFixed(d).replace(/\.0$/, ''
 const fmtTime = t => !t ? '–' : t < 3600 ? Math.max(1, Math.round(t / 60)) + ' min' : Math.floor(t / 3600) + ' h ' + Math.round(t % 3600 / 60) + ' min';
 function acctStatsHTML() {
   const s = acct.stats;
-  if (!s) return '<p class="small">Loading your stats…</p>';
+  if (!s) return '<p class="small">' + (acct.loadErr ? 'Your stats couldn\'t load: the accounts server isn\'t answering right now. Try again in a minute.' : 'Loading your stats…') + '</p>';
   const dl = rows => '<dl>' + rows.map(([a, b]) => '<div style="display:contents"><dt>' + a + '</dt><dd>' + b + '</dd></div>').join('') + '</dl>';
   const frameCard = (k, title, wide) => {
     const o = frameStats(s, k), sn = /^snk_/.test(k), onl = /online$/.test(k);
@@ -11068,14 +11109,15 @@ async function acctSubmit() {
   try {
     if (m === 'in') {
       const { error } = await acct.sb.auth.signInWithPassword({ email: byEmail ? name : userEmail(name), password: pass });
-      if (error) return err(/invalid/i.test(error.message) ? 'That username and password don\'t match an account.' : error.message);
+      if (error) return err(/invalid/i.test(error.message) ? 'That username and password don\'t match an account.' : acctNetErr(error.message) ? ACCT_DOWN : error.message);
       acctEl('acctPass').value = '';
       acctOpen(false);
     } else if (m === 'up') {
-      const { data: free } = await acct.sb.rpc('name_free', { n: name });
-      if (free === false) return err('Someone already has that username. Try another.');
+      const { data: free, error: fe } = await acct.sb.rpc('name_free', { n: name });
+      if (fe && acctNetErr(fe.message)) return err(ACCT_DOWN);
+      if (free === false) return err('Someone already has that username. If it\'s yours, sign in instead.');
       const { data, error } = await acct.sb.auth.signUp({ email: userEmail(name), password: pass, options: { data: { name } } });
-      if (error) return err(/registered|exists/i.test(error.message) ? 'Someone already has that username. Try another.' : error.message);
+      if (error) return err(/registered|exists/i.test(error.message) ? 'Someone already has that username. If it\'s yours, sign in instead.' : acctNetErr(error.message) ? ACCT_DOWN : error.message);
       acctEl('acctPass').value = '';
       if (data.session) acctOpen(false);   // signed straight in (Confirm email is off in Supabase, as it must be for usernames)
       else acctMode('check', 'Your account was made, but Supabase is still set to confirm emails, so it can\'t sign you in. Turn off Confirm email in Supabase (README).');
@@ -11085,7 +11127,7 @@ async function acctSubmit() {
       acctEl('acctPass').value = '';
       acctOpen('me', 'Password changed.');
     }
-  } catch (e) { err(e.message || String(e)); }
+  } catch (e) { err(acctNetErr(e.message || String(e)) ? ACCT_DOWN : e.message || String(e)); }
   finally { delete card.dataset.busy; }
 }
 acctEl('acctForm').addEventListener('submit', e => { e.preventDefault(); acctSubmit(); });
